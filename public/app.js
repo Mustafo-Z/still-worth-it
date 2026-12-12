@@ -50,6 +50,7 @@
     venue: { badge: 'Official', sheet: "Posted by the place's own account" },
     tourism: { badge: 'Official', sheet: 'Posted by a Dubai tourism account' },
     brand: { badge: 'Brand', sheet: 'Posted by a business account' },
+    media: { badge: 'Media', sheet: 'Posted by a magazine, news or city-guide account' },
     paid: { badge: 'Ad', sheet: 'Marked as an ad in the post' },
     campaign: { badge: 'Campaign', sheet: 'Part of a campaign' },
     promo: { badge: 'Promo', sheet: 'Not marked as an ad, but sells' },
@@ -61,6 +62,7 @@
     { key: 'promo', label: 'Likely promo', of: ['promo'] },
     { key: 'paid', label: 'Ads and campaigns', of: ['paid', 'campaign'] },
     { key: 'brand', label: 'Businesses', of: ['brand'] },
+    { key: 'media', label: 'Media', of: ['media'] },
     { key: 'venue', label: 'Official', of: ['venue', 'tourism'] }
   ];
   function pct(x) { return x > 0 && x < 0.005 ? '<1%' : Math.round(x * 100) + '%'; }
@@ -75,7 +77,7 @@
     if (t.flags.indexOf('thin') >= 0) notes.push(t.voices === 0 ? 'No regular visitor has posted about it in the last ' + DATA.recentDays + ' days.'
       : 'Only ' + t.voices + ' regular visitor' + (t.voices === 1 ? '' : 's') + ' posted about it in the last ' + DATA.recentDays + ' days. That is too few to be sure.');
     if (t.oneVoice) notes.push('@' + t.oneVoice.handle + ' posted ' + t.oneVoice.videos + ' of the ' + t.oneVoice.of + ' recent videos, so one account sets the picture.');
-    if (t.flags.indexOf('promoHeavy') >= 0) notes.push(pct(t.soldShare) + ' of recent views are on posts by the place, brands, ads or promos, not regular visitors.');
+    if (t.flags.indexOf('promoHeavy') >= 0) notes.push(pct(t.soldShare) + ' of recent views are on posts by the place, brands, media, ads or promos, not regular visitors.');
     if (t.flags.indexOf('trendShift') >= 0) notes.push('Counting only visitors, views read ' + t.labelVisitors + ', not ' + t.labelAll + '. Posts by the place and ads change the trend.');
     return '<section class="who"><h2>Who is behind the recent views</h2>' +
       '<div class="stack" role="img" aria-label="Share of views in the last ' + DATA.recentDays + ' days by who posted">' +
@@ -151,10 +153,10 @@
   }
   function shareLine(p) {
     var s = p.stats.split || {}, total = p.stats.views || 1;
-    var sold = (s.venue || 0) + (s.tourism || 0) + (s.brand || 0) + (s.paid || 0) + (s.campaign || 0) + (s.promo || 0);
+    var sold = (s.venue || 0) + (s.tourism || 0) + (s.brand || 0) + (s.paid || 0) + (s.campaign || 0) + (s.promo || 0) + (s.media || 0);
     var pct = Math.round(100 * sold / total);
     if (pct < 5) return '<p class="share ok">Almost all of these views are on posts by regular visitors.</p>';
-    return '<p class="share' + (pct >= 40 ? ' warn' : '') + '"><b class="num">' + pct + '%</b> of these views are on posts by the place itself, Dubai tourism accounts, brands, ads, campaigns or promos.</p>';
+    return '<p class="share' + (pct >= 40 ? ' warn' : '') + '"><b class="num">' + pct + '%</b> of these views are on posts by the place itself, Dubai tourism accounts, brands, media, ads, campaigns or promos.</p>';
   }
   // Weekly series and totals for the posts currently shown (all, or visitors only).
   function view(p) {
@@ -271,7 +273,7 @@
       '<div class="stat"><span>Last ' + DATA.recentDays + ' days</span><b class="num">' + V.recent + ' videos</b></div>' +
       '<div class="stat"><span>In total</span><b class="num">' + shown(p).length + ' videos</b></div></div>' +
       indexBlock(p) +
-      '<p class="foot">Each point is the total views on the videos posted that week. Drag along the chart to see each week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>' +
+      '<p class="foot">Each point is the total views on the videos posted that week. Drag along the chart to see each week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, magazines and news pages, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>' +
       '<div class="ctabar"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div>';
     chart(p, V);
     indexChart(p);

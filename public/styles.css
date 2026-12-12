@@ -54,6 +54,7 @@ h2 + .srcseg{margin:0 0 12px}
 .src{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;vertical-align:middle;white-space:nowrap}
 .src.venue,.src.tourism{background:#E4EEFD;color:#1D5FD1}
 .src.brand{background:#EFE8FC;color:#7A4FD6}
+.src.media{background:#E0F4F5;color:#0B7A84}
 .src.paid,.src.campaign{background:#FFF1D6;color:#B26A00}
 .src.promo{background:#FDE7E7;color:#C62828}
 .src.crowd{background:#111111;color:#fff}
@@ -135,7 +136,7 @@ h2 + .srcseg{margin:0 0 12px}
 /* who is behind the recent views */
 .who .stack{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--g50)}
 .stack span,.legend i{display:block}
-.w-visitor{background:#00B86B}.w-promo{background:#C62828}.w-paid{background:#F0A23B}.w-brand{background:#7A4FD6}.w-venue{background:#1D5FD1}
+.w-visitor{background:#00B86B}.w-promo{background:#C62828}.w-paid{background:#F0A23B}.w-brand{background:#7A4FD6}.w-media{background:#0E9AA7}.w-venue{background:#1D5FD1}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--g700)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px}
@@ -301,7 +302,7 @@ h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;
 .quote p{font-size:16px;font-weight:500;font-style:italic}
 .quote .thumb{filter:grayscale(1) contrast(1.15)}
 .who .stack{height:16px;gap:0;border:2px solid var(--ink)}
-.w-visitor{background:var(--ink)}.w-promo{background:var(--stamp)}.w-paid{background:var(--hl)}.w-brand{background:#8C8676}.w-venue{background:#C9C3B3}
+.w-visitor{background:var(--ink)}.w-promo{background:var(--stamp)}.w-paid{background:var(--hl)}.w-brand{background:#8C8676}.w-media{background:#6F8E93}.w-venue{background:#C9C3B3}
 .legend{font-size:12px}
 .legend i{border:1.5px solid var(--ink)}
 .notes li{background:var(--hl);color:var(--ink);font-size:13px;border:1.5px solid var(--ink)}
@@ -339,7 +340,7 @@ h1,.call,.big .v,.brand h1,.row .t b,.stat b,.cta,.card .views,.empty b,.lines l
 .lines li::before{font-size:20px;top:15px}
 .card .views{font-size:18px;font-weight:700}
 .pill.Rising{color:#1F6B4A}.pill.Steady{color:#17382F}.pill.Seasonal{color:#8A5A1E}.pill.Cooling{color:#B5651D}.pill.Peaked{color:#C2461A}
-.w-visitor{background:var(--ink)}.w-promo{background:var(--stamp)}.w-paid{background:var(--hl)}.w-brand{background:#A8A08A}.w-venue{background:#D8CFBB}
+.w-visitor{background:var(--ink)}.w-promo{background:var(--stamp)}.w-paid{background:var(--hl)}.w-brand{background:#A8A08A}.w-media{background:#9DB3B6}.w-venue{background:#D8CFBB}
 .chart path[stroke="#E4E4E4"],.chart line[stroke="#E4E4E4"]{stroke:#D8CFBB}
 .row .thumb,.srcs .thumb,.quote .thumb{filter:sepia(.55) saturate(.8) contrast(1.05)}
 

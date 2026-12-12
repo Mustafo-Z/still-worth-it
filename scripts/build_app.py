@@ -67,7 +67,7 @@ EXCLUDE = {
 MONTHS = "January February March April May June July August September October November December".split()
 # Who posted it. Rule from data/sourced/README.md (verdicts branch): venue, tourism or brand accounts,
 # then paid disclosures in the caption or transcript; everything else is a regular visitor's post.
-TOURISM = {"visit.dubai", "visitdubai.ar", "visitdubai.ru", "visitdubai.af", "dubai.official", "dubaifestivals"}
+TOURISM = {"visitpalmjumeirah", "dxbfitchallenge", "visit.dubai", "visitdubai.ar", "visitdubai.ru", "visitdubai.af", "dubai.official", "dubaifestivals"}
 VENUE = {"kagura": {"kaguradxb", "kaguradxbuae"}, "fix-dessert-chocolatier": {"fixdessertchocolatier"}, "global-village": {"globalvillageuae", "fiestastreetgv"},
          "museum-of-the-future": {"museumofthefuture"}, "ain-dubai": {"aindubai"},
          "dubai-miracle-garden": {"dubaimiraclegarden", "dubaimiraclegarden1"}, "house-of-hype": {"househype", "houseofhype.dxb"},
@@ -77,11 +77,15 @@ VENUE = {"kagura": {"kaguradxb", "kaguradxbuae"}, "fix-dessert-chocolatier": {"f
          "ibn-battuta-mall": {"ibnbattutamall"}, "palm-jumeirah-mall": {"palmjumeirahmall"},
          "mall-of-the-emirates": {"malloftheemirates"}, "alserkal-avenue": {"alserkalavenue"}, "marq-dubai": {"marqdubai"},
          "cloud-22": {"cloud22dubai"}, "raspoutine-dubai": {"raspoutine.dubai"}}
-BRANDS = {"organic.beauty.ae", "theqapp_uae", "alamia.spices", "dubairoyaltourism", "dsk.travels.dubai", "cobonedubai",
+BRANDS = {"kiriarabia", "persilshampooarabia", "anghami", "trypuff", "carnistore", "organic.beauty.ae", "theqapp_uae", "alamia.spices", "dubairoyaltourism", "dsk.travels.dubai", "cobonedubai",
           "du", "makemytrip", "wondergifts.ae", "mehzclavibes", "apronsandhammers", "etchstudio.ae", "pearlslilyevents", "dreamdubai", "emirates"}
 PAID_RE = re.compile(r"(?i)#ad\b|\bad\b|#?sponsored\b|#?gifted\b|paid partnership|collab with")
 # Read by hand: the caption invites people to join a campaign run with the place, with prizes for views.
-CAMPAIGN = {"90f25f": "#LearnOnTikTok campaign with the museum, prizes for views"}
+CAMPAIGN = {"90f25f": "#LearnOnTikTok campaign with the museum, prizes for views",
+            "b85da": "Promotes the DORCO SLEEK pop-up touring the malls"}
+# Lifestyle and news publishers. They cover openings, often on invitation, so they are not visitors either.
+MEDIA = {"timeoutdubai", "curlytalesme", "savoirflair", "ahlanlivedubai", "marieclairearabia", "jamaloukimag",
+         "gulfbuzz", "mojeh_magazine", "lovindubai", "dubaidailydeals", "uae_barq", "rumba.dxb"}
 NOT_PAID = {"83de4e": '"AD 139" is the price in dirhams, not an ad'}
 
 def source_of(slug, r):
@@ -91,6 +95,7 @@ def source_of(slug, r):
     if h in VENUE.get(slug, ()): return "venue", None
     if h in TOURISM: return "tourism", None
     if h in BRANDS: return "brand", None
+    if h in MEDIA: return "media", None
     m = PAID_RE.search(video_text(r))
     if m and not any(r["id"].endswith(x) for x in NOT_PAID): return "paid", m.group(0)
     src = bias.extra(r, video_text(r))
