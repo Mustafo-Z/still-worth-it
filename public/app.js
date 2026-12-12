@@ -830,7 +830,92 @@
       (p.verdict ? '<p class="pop-sum">' + esc(p.summary) + '</p>' : '') +
       (notes.length ? '<ul class="pop-notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
       '<div class="pop-go"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'See the videos behind it' : 'See the videos') + '</button>' +
-      '<button class="pop-alt" data-place="' + p.slug + '">See the trend</button></div></div></div>';
+      '<button class="pop-alt" data-replay="' + p.slug + '">Replay the hype, month by month</button><button class="pop-alt" data-place="' + p.slug + '">See the trend</button></div></div></div>';
+  }
+
+  /* ---------- replay: one place's views month by month, from real videos ---------- */
+  var replayT = null;
+  function replayData(p) {
+    var by = {};
+    p.videos.forEach(function (v) {
+      if (!complete(v)) return;
+      var k = v.date.slice(0, 7), m = by[k] || (by[k] = { k: k, views: 0, hype: 0, n: 0, top: null });
+      m.views += v.views; m.n++; if (v.source) m.hype += v.views;
+      if (!m.top || v.views > m.top.views) m.top = v;
+    });
+    var keys = Object.keys(by).sort(), out = [];
+    if (!keys.length) return out;
+    var y = +keys[0].slice(0, 4), mo = +keys[0].slice(5), last = keys[keys.length - 1];
+    for (;;) {
+      var k = y + '-' + (mo < 10 ? '0' : '') + mo;
+      out.push(by[k] || { k: k, views: 0, hype: 0, n: 0, top: null });
+      if (k >= last) break;
+      if (++mo > 12) { mo = 1; y++; }
+    }
+    out = out.filter(function (m) { return m.n; }); // months with no pulled videos are skipped, not shown as zero
+    var peak = 0;
+    out.forEach(function (m, i) { if (m.views > out[peak].views) peak = i; });
+    var popped = false;
+    out.forEach(function (m, i) {
+      m.ratio = m.views / (out[peak].views || 1);
+      if (i < peak) m.stage = m.ratio < 0.15 ? ['Under the radar', 'low'] : ['Heating up', 'bal'];
+      else if (i === peak) m.stage = ['Peak hype', 'over'];
+      else if (m.ratio < 0.1) { m.stage = ['Popped', 'gone']; m.pop = !popped; popped = true; }
+      else m.stage = popped ? ['Popped', 'gone'] : ['Cooling off', 'bal'];
+    });
+    return out;
+  }
+  function renderReplay(p) {
+    var ms = replayData(p), i = -1, COL = { low: '#1F7A4D', bal: '#C9962B', over: '#C2461A', gone: '#A39E8D' };
+    var air = '';
+    for (var j = 0; j < 16; j++) air += '<i style="--a:' + (j * 22.5 + (j % 3) * 6) + 'deg;--d:' + (50 + (j * 37) % 80) + 'px;--s:' + (6 + (j * 5) % 12) + 'px"></i>';
+    app.innerHTML = '<div class="hype rp">' + topBar(p.name) +
+      '<h1 class="ptitle">The hype, replayed</h1>' +
+      '<p class="reason">Views on the videos about ' + esc(p.name) + ' that we pulled, by the month they were posted. The bubble is drawn to scale against its biggest month. Months with no videos are skipped.</p>' +
+      '<div class="rp-card"><div class="rp-top"><b class="rp-month" id="rpm"></b><span class="rp-stage" id="rps"></span></div>' +
+      '<div class="rp-stagebox"><span class="rp-b" id="rpb"><b class="num" id="rpv"></b></span><span class="rp-air" id="rpa">' + air + '</span></div>' +
+      '<p class="rp-line" id="rpl"></p>' +
+      '<div class="rp-top3" id="rpt"></div>' +
+      '<div class="rp-bars" id="rpbars">' + ms.map(function (m, n) {
+        return '<button data-rp="' + n + '" aria-label="' + monthName(m.k) + '"><i style="height:' + Math.max(3, Math.round(44 * Math.sqrt(m.ratio))) + 'px"></i></button>';
+      }).join('') + '</div>' +
+      '<div class="axis"><span>' + monthName(ms[0].k) + '</span><span>' + monthName(ms[ms.length - 1].k) + '</span></div></div>' +
+      '<div class="pop-go"><button class="pop-alt" id="rpagain">Play again</button>' +
+      '<button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div></div>';
+    var B = document.getElementById('rpb'), bars = app.querySelectorAll('#rpbars button');
+    function show(n) {
+      i = n;
+      var m = ms[n], k = m.stage[1], size = m.views ? Math.max(44, 200 * Math.sqrt(m.ratio)) : 0;
+      B.style.setProperty('--c', COL[k]); B.style.width = B.style.height = size + 'px';
+      B.className = 'rp-b ' + k;
+      document.getElementById('rpa').style.setProperty('--c', COL.over);
+      if (m.pop) { var A = document.getElementById('rpa'); A.classList.remove('go'); void A.offsetWidth; A.classList.add('go'); }
+      document.getElementById('rpv').textContent = m.views ? fmt(m.views) : '';
+      document.getElementById('rpm').textContent = monthName(m.k);
+      var S = document.getElementById('rps'); S.textContent = m.stage[0]; S.style.setProperty('--c', COL[k]);
+      document.getElementById('rpl').innerHTML = m.n
+        ? '<b class="num">' + fmt(m.views) + '</b> views on ' + m.n + ' video' + (m.n === 1 ? '' : 's') + (m.hype ? ' · <b class="num">' + Math.round(100 * m.hype / m.views) + '%</b> on posts by the place, brands, ads or promos' : ' · all from regular visitors')
+        : 'No videos from this month in what we pulled.';
+      document.getElementById('rpt').innerHTML = m.top
+        ? '<button class="rp-vid" data-video="' + m.top.id + '"><span class="thumb" style="background-image:url(' + m.top.thumb + ')"></span><span><b>@' + esc(m.top.handle) + '</b><small>' + PLAT[m.top.platform] + ' · ' + fmt(m.top.views) + ' views · ' + day(m.top.date) + '</small><em>Most viewed that month</em></span></button>'
+        : '';
+      bars.forEach(function (b, x) { b.classList.toggle('on', x === n); b.classList.toggle('past', x < n); });
+    }
+    function play(from) {
+      clearTimeout(replayT);
+      (function step(n) {
+        if (!document.getElementById('rpb')) return;
+        show(n);
+        if (n < ms.length - 1) replayT = setTimeout(function () { step(n + 1); }, ms[n].pop ? 1700 : 1100);
+      })(from);
+    }
+    document.getElementById('rpbars').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rp]'); if (!b) return;
+      clearTimeout(replayT); show(+b.getAttribute('data-rp'));
+    });
+    document.getElementById('rpagain').addEventListener('click', function () { play(0); });
+    show(0);
+    replayT = setTimeout(function () { play(1); }, 900);
   }
 
   /* ---------- router ---------- */
@@ -845,7 +930,8 @@
     closeSheet();
     var q = params(), p = q.place && place(q.place);
     // The bubble screens drop the receipt frame (devina-ui prototype).
-    document.body.classList.toggle('hype-mode', (!p && q.view === 'bubbles') || (!!p && q.view === 'pop'));
+    document.body.classList.toggle('hype-mode', (!p && q.view === 'bubbles') || (!!p && (q.view === 'pop' || q.view === 'replay')));
+    clearTimeout(replayT);
     if (!p) {
       if (q.view === 'search' || q.list) { document.title = 'Search · Still Worth It?'; return renderSearch(); }
       if (q.view === 'heat') { document.title = 'Hype map · Still Worth It?'; return renderHeat(q.cat); }
@@ -856,6 +942,7 @@
     document.title = p.name + ' · Still Worth It?';
     if (q.view === 'verdict') return renderVerdict(p, q.when === 'then' ? 'then' : 'now');
     if (q.view === 'pop') return renderPop(p);
+    if (q.view === 'replay') return renderReplay(p);
     renderPlace(p);
   }
   document.addEventListener('click', function (e) {
@@ -866,6 +953,8 @@
     if (s && storyEl) return storyEl.step(s.hasAttribute('data-sprev') ? -1 : 1);
     var sc = e.target.closest('[data-sclose]');
     if (sc) { closeStory(); if (!sc.hasAttribute('data-place')) return; }
+    var rpl = e.target.closest('[data-replay]');
+    if (rpl) return go({ place: rpl.getAttribute('data-replay'), view: 'replay', from: 'bubbles' });
     var hb = e.target.closest('[data-pop],[data-list]');
     if (hb) return hb.hasAttribute('data-list') ? go({ view: 'search' }) : go({ place: hb.getAttribute('data-pop'), view: 'pop', from: 'bubbles' });
     var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-range],[data-video],[data-close],[data-go],[data-heat],[data-cell],[data-nav],[data-feat]');
@@ -908,6 +997,7 @@
     if (t.hasAttribute('data-back')) {
       if (!q.place) return go({});
       if (q.view === 'pop') return go({ view: 'bubbles' });
+      if (q.view === 'replay') return go({ place: q.place, view: 'pop', from: 'bubbles' });
       if (q.view === 'verdict') return go({ place: q.place, src: q.src, from: from, cat: fcat });
       if (from === 'bubbles') return go({ place: q.place, view: 'pop', from: 'bubbles' });
       if (from === 'heat') return go({ view: 'heat', cat: fcat });
