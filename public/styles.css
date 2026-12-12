@@ -141,3 +141,57 @@ h2 + .srcseg{margin:0 0 12px}
 .notes{list-style:none;margin:12px 0 0;padding:0}
 .notes li{position:relative;padding:10px 12px 10px 34px;margin-top:6px;border-radius:12px;background:#FFF6E6;color:#6B4200;font-size:14px}
 .notes li::before{content:"!";position:absolute;left:12px;top:10px;width:16px;height:16px;border-radius:999px;background:#B26A00;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* polish pass, from Mobbin refs: OpenTable and Gojek (list rows), Wealthfront and Rainbow (chart), AllTrails and Klook (summary card) */
+*{-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1{letter-spacing:-.03em}
+.brand{padding:32px 0 20px}
+.brand h1{font-size:34px}
+.brand p{font-size:15px;line-height:1.45}
+.search{height:52px;padding:0 16px;border-radius:16px;transition:background .15s}
+.chip{transition:background .15s,border-color .15s,transform .1s}
+.chip:active{transform:scale(.97);border-color:var(--ink)}
+.row{gap:14px;padding:14px 0;transition:opacity .15s}
+.row:active{opacity:.6}
+.row .thumb{width:56px;height:56px;border-radius:14px}
+.row .t b{font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t .meta{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .pills{flex:none;flex-direction:column;align-items:flex-end;gap:4px}
+.row .pill{height:24px;padding:0 10px;font-size:12px}
+.rows li:last-child .row{border-bottom:0}
+.pill{font-weight:600;letter-spacing:.01em}
+.head h1{font-size:30px}
+.reason{font-size:15px;line-height:1.45}
+.big .v{font-size:48px;letter-spacing:-.04em}
+.chart path{stroke-linecap:round}
+.stat{border-radius:16px;padding:14px 12px}
+.stat b{font-size:17px;letter-spacing:-.01em;line-height:1.2}
+.stat span{display:block;margin-top:4px;line-height:1.3}
+.cta{height:56px;border-radius:16px;font-weight:600;letter-spacing:-.01em;transition:transform .1s,opacity .15s}
+.cta:active{transform:scale(.98)}
+.seg{border-radius:14px}
+.seg button{border-radius:10px;font-weight:600;transition:background .15s,color .15s}
+.call{font-size:34px;letter-spacing:-.03em;line-height:1.08;margin:12px 0 12px}
+.call + .sub{line-height:1.5}
+.lines{display:grid;gap:8px}
+.lines li{padding:14px;border:1px solid var(--g200);border-radius:16px}
+.lines p{line-height:1.4;font-weight:500;letter-spacing:-.005em}
+.srcs .thumb{border-radius:10px;box-shadow:0 0 0 2px var(--bg)}
+.tag{height:34px;font-weight:500}
+.quote{padding:14px;border-radius:16px;margin-top:8px}
+.quote p{font-weight:500;line-height:1.4}
+.notes li{border-radius:14px}
+.who .stack{height:14px;gap:2px;background:none}
+.who .stack span{border-radius:4px}
+.card .thumb{border-radius:16px}
+.card .thumb::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
+.card .views{z-index:1;font-size:14px}
+.card .plat{background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card{transition:transform .12s}
+.card:active{transform:scale(.98)}
+.sheet{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.sheet .box{border-radius:24px 24px 0 0;padding-top:20px;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
