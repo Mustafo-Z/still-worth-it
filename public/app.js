@@ -272,7 +272,7 @@
       '<div class="stat"><span>In total</span><b class="num">' + shown(p).length + ' videos</b></div></div>' +
       indexBlock(p) +
       '<p class="foot">Each point is the total views on the videos posted that week. Drag along the chart to see each week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>' +
-      '<div class="dock"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div>';
+      '<div class="ctabar"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div>';
     chart(p, V);
     indexChart(p);
   }
@@ -377,7 +377,9 @@
         ? '<button class="weektop" data-video="' + v.id + '">' + thumb(v, true) + '<span class="t"><b>Top that week: @' + esc(v.handle) + ' ' + srcBadge(v) + '</b><span class="meta num">' + metaLine(v) + '</span></span></button>'
         : '<div class="weektop"><span class="t meta">No videos posted that week</span></div>';
     }
+    var counting = false;
     function at(e) {
+      counting = false;
       var r = el.getBoundingClientRect();
       var f = (e.clientX - r.left - r.width * padX / W) / (r.width * (W - 2 * padX) / W);
       show(Math.max(0, Math.min(n - 1, Math.round(f * (n - 1)))));
@@ -388,6 +390,17 @@
     el.addEventListener('pointerup', function () { down = false; });
     el.addEventListener('pointercancel', function () { down = false; });
     show(null);
+    // Count the headline number up to its real total on load; any touch on the chart stops it.
+    if (V.views && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      var t0 = null; counting = true; bigv.textContent = '0';
+      requestAnimationFrame(function step(ts) {
+        if (!counting || !bigv.isConnected) return;
+        t0 = t0 || ts;
+        var k = Math.min(1, (ts - t0) / 700);
+        bigv.textContent = fmt(k < 1 ? Math.round(V.views * (1 - Math.pow(1 - k, 3))) : V.views);
+        if (k < 1) requestAnimationFrame(step); else counting = false;
+      });
+    }
   }
 
   /* ---------- verdict ---------- */
