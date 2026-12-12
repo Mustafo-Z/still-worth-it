@@ -190,6 +190,7 @@
     for (var k in params) if (params[k]) q.push(k + '=' + encodeURIComponent(params[k]));
     var url = location.pathname + (q.length ? '?' + q.join('&') : '');
     history[replace ? 'replaceState' : 'pushState'](null, '', url);
+    ENTER = !replace;
     render();
     window.scrollTo(0, 0);
   }
@@ -228,10 +229,18 @@
     el.innerHTML = '<ul class="rows grp">' + list.map(function (p) {
       var ranked = p.videos.filter(complete).sort(function (a, b) { return b.views - a.views; });
       var top = ranked.filter(function (v) { return v.thumb && !v.source; })[0] || ranked.filter(function (v) { return v.thumb; })[0] || ranked[0];
-      return '<li><button class="row" data-place="' + p.slug + '">' + thumb(top, true) +
+      return '<li data-tone="' + tone(p) + '"><button class="row" data-place="' + p.slug + '">' + thumb(top, true) +
         '<span class="t"><b>' + esc(p.name) + '</b><span class="meta num">' + p.stats.videos + ' videos · ' + fmt(p.stats.views) + ' views</span></span>' +
-        pill(p, 'trend') + '<svg class="chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button></li>';
+        '<span class="trend">' + spark(p) + pill(p, 'trend') + '</span><svg class="chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button></li>';
     }).join('') + '</ul>';
+  }
+
+  // The weekly views line, small, for the home list.
+  function spark(p) {
+    var ws = p.weeks, n = ws.length, max = Math.max.apply(null, ws.map(function (w) { return w.views; })) || 1;
+    if (n < 2) return '';
+    var d = ws.map(function (w, i) { return (i ? 'L' : 'M') + (2 + 52 * i / (n - 1)).toFixed(1) + ',' + (22 - 19 * w.views / max).toFixed(1); }).join(' ');
+    return '<svg class="spark" width="56" height="24" viewBox="0 0 56 24" fill="none" aria-hidden="true"><path d="' + d + '"/></svg>';
   }
 
   /* ---------- place ---------- */
@@ -307,7 +316,7 @@
         var h = (H - 8) * m[k[0]].views / max;
         if (!h) return;
         y -= h;
-        svg += '<rect class="b" data-i="' + i + '" x="' + (padX + i * bw + 1).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + k[1] + '"/>';
+        svg += '<rect class="b" style="animation-delay:' + (i * 25) + 'ms" data-i="' + i + '" x="' + (padX + i * bw + 1).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + k[1] + '"/>';
       });
     });
     el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + svg + '</svg>';
@@ -345,14 +354,14 @@
     var area = line + ' L' + x(n - 1).toFixed(1) + ',' + (H - padB) + ' L' + x(0).toFixed(1) + ',' + (H - padB) + ' Z';
     el.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
-      '<defs><clipPath id="clipL"><rect id="clipRect" x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs>' +
+      '<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset="1" class="s1"/></linearGradient><clipPath id="clipL"><rect id="clipRect" x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs>' +
       '<line x1="' + padX + '" x2="' + (W - padX) + '" y1="' + (H - padB) + '" y2="' + (H - padB) + '" stroke="#E5E5EA" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
       '<path d="' + line + '" fill="none" stroke="#E5E5EA" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
-      '<g clip-path="url(#clipL)"><path d="' + area + '" fill="#34C759" opacity=".12"/>' +
-      '<path d="' + line + '" fill="none" stroke="#34C759" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>' +
+      '<g clip-path="url(#clipL)"><path d="' + area + '" class="area" fill="url(#fade)"/>' +
+      '<path d="' + line + '" class="line" fill="none" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>' +
       '<line id="cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#8E8E93" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
-      '<circle id="halo" r="12" fill="#34C759" opacity=".18" visibility="hidden"/>' +
-      '<circle id="dot" r="6" fill="#34C759" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<circle id="halo" r="12" class="tonefill" opacity=".18" visibility="hidden"/>' +
+      '<circle id="dot" r="6" class="tonefill" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
       '</svg>';
     var cur = el.querySelector('#cur'), dot = el.querySelector('#dot'), halo = el.querySelector('#halo'), clip = el.querySelector('#clipRect');
     var bigv = document.getElementById('bigv'), bigl = document.getElementById('bigl'), wt = document.getElementById('weektop');
@@ -433,9 +442,9 @@
     var call = p.verdict ? p.call : 'No verdict yet';
     var summary = p.verdict ? p.summary : 'These are real videos about it from Oriane. We have not summarised them into a verdict yet.';
     app.innerHTML = topBar(p.name) +
-      pill(p) +
+      '<header class="hero"><span class="pills"><span class="pill">' + (p.verdict ? esc(p.label) : 'No verdict yet') + '</span>' + (p.check ? '<span class="pill">Check</span>' : '') + '</span>' +
       '<div class="call">' + esc(call) + '</div>' +
-      '<p class="lead">' + esc(summary) + '</p>' +
+      '<p class="lead">' + esc(summary) + '</p></header>' +
       whoBlock(p) +
       moodBlock(p) +
       '<div class="seg" role="tablist"><button role="tab" data-when="then" aria-selected="' + !recent + '">Then</button><button role="tab" data-when="now" aria-selected="' + recent + '">Now</button></div>' +
@@ -492,9 +501,15 @@
     });
     return o;
   }
+  function tone(p) { return p.verdict ? p.label : 'None'; }
+  var ENTER = true;  // screens animate in on navigation, not on every toggle
   function render() {
     closeSheet();
     var q = params(), p = q.place && place(q.place);
+    app.classList.remove('enter');
+    if (ENTER) { void app.offsetWidth; app.classList.add('enter'); }
+    ENTER = false;
+    app.setAttribute('data-tone', p ? tone(p) : '');
     if (!p) { document.title = 'Still Worth It?'; return renderSearch(); }
     document.title = p.name + ' · Still Worth It?';
     if (q.view === 'verdict') return renderVerdict(p, q.when === 'then' ? 'then' : 'now');
@@ -529,7 +544,7 @@
     if (t.hasAttribute('data-video')) { var p = place(q.place); var v = p && video(p, t.getAttribute('data-video')); if (complete(v)) openSheet(p, v); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
-  window.addEventListener('popstate', render);
+  window.addEventListener('popstate', function () { ENTER = true; render(); });
 
   fetch('data.json').then(function (r) { return r.json(); }).then(function (d) {
     DATA = d; render();
