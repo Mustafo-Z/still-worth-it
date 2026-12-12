@@ -1,0 +1,892 @@
+{
+  "place": "FIX Dessert Chocolatier",
+  "slug": "fix-dessert-chocolatier",
+  "asOf": "2026-12-12",
+  "sampleNote": "This is a sample, not every video ever posted: at most ~40 videos per place, picked from Oriane search results as the top by views plus the most recent (recent-weighted).",
+  "window": {
+    "recentFrom": "2026-10-13",
+    "to": "2026-12-12",
+    "days": 60
+  },
+  "counts": {
+    "videosInFile": 40,
+    "offTopic": 20,
+    "onTopic": 20,
+    "onTopicRecent": 7,
+    "onTopicVisitor": 13,
+    "onTopicRecentVisitor": 3
+  },
+  "verdictBasis": "On-topic visitor videos from the last 60 days only",
+  "verdict": "Not enough recent videos to say",
+  "verdictLines": [],
+  "sourceSplit": {
+    "onTopic": {
+      "official": {
+        "videos": 7,
+        "views": 1207874,
+        "shareOfViews": 0.1171
+      },
+      "paid": {
+        "videos": 0,
+        "views": 0,
+        "shareOfViews": 0.0
+      },
+      "visitor": {
+        "videos": 13,
+        "views": 9105813,
+        "shareOfViews": 0.8829
+      },
+      "totalViews": 10313687
+    },
+    "allVideosInFile": {
+      "official": {
+        "videos": 12,
+        "views": 2261318,
+        "shareOfViews": 0.1724
+      },
+      "paid": {
+        "videos": 2,
+        "views": 57426,
+        "shareOfViews": 0.0044
+      },
+      "visitor": {
+        "videos": 26,
+        "views": 10801011,
+        "shareOfViews": 0.8233
+      },
+      "totalViews": 13119755
+    }
+  },
+  "ticker": {
+    "label": "Peaked",
+    "numbers": {
+      "peakMonth": "2025-01",
+      "peakMonthViews": 6097879,
+      "last2Months": [
+        "2026-11",
+        "2026-12"
+      ],
+      "last2MonthsViews": [
+        77600,
+        3163
+      ],
+      "last2MonthsAvgViews": 40382,
+      "last2AvgAsShareOfPeak": 0.0066,
+      "sixMonths": [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "sixMonthAvgViews": 13460,
+      "seasonalPeakCandidates": [
+        "2025-01"
+      ],
+      "seasonalPairs": []
+    },
+    "rules": {
+      "checkedInOrder": [
+        "Seasonal",
+        "Peaked",
+        "Cooling",
+        "Rising",
+        "Steady"
+      ],
+      "Seasonal": "two peak months (each a local high and >=50% of the top month) 10-14 months apart, with a month between them under 10% of the top month",
+      "Peaked": "average of the last 2 months < 10% of the peak month",
+      "Cooling": "average of the last 2 months is 10-50% of the peak month",
+      "Rising": "average of the last 2 months > average of the last 6 months (incl. the last 2), and not Seasonal",
+      "Steady": "otherwise",
+      "note": "Only on-topic videos count. December 2026 is partial (1-12 Dec)."
+    }
+  },
+  "tickerAllSources": {
+    "label": "Peaked",
+    "numbers": {
+      "peakMonth": "2025-01",
+      "peakMonthViews": 6097879,
+      "last2Months": [
+        "2026-11",
+        "2026-12"
+      ],
+      "last2MonthsViews": [
+        1010239,
+        7632
+      ],
+      "last2MonthsAvgViews": 508936,
+      "last2AvgAsShareOfPeak": 0.0835,
+      "sixMonths": [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "sixMonthAvgViews": 182251,
+      "seasonalPeakCandidates": [
+        "2025-01"
+      ],
+      "seasonalPairs": []
+    },
+    "rules": {
+      "checkedInOrder": [
+        "Seasonal",
+        "Peaked",
+        "Cooling",
+        "Rising",
+        "Steady"
+      ],
+      "Seasonal": "two peak months (each a local high and >=50% of the top month) 10-14 months apart, with a month between them under 10% of the top month",
+      "Peaked": "average of the last 2 months < 10% of the peak month",
+      "Cooling": "average of the last 2 months is 10-50% of the peak month",
+      "Rising": "average of the last 2 months > average of the last 6 months (incl. the last 2), and not Seasonal",
+      "Steady": "otherwise",
+      "note": "Only on-topic videos count. December 2026 is partial (1-12 Dec)."
+    }
+  },
+  "tags": [
+    {
+      "videoId": "cnt_95c5a6a9d1ad48737d8991fc20ba",
+      "videoSource": "official",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "Available exclusively on @Careem UAE"
+    },
+    {
+      "videoId": "cnt_3afbb3fa63af6a82bc8c52186fc5",
+      "videoSource": "official",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "Available exclusively on @careemuae."
+    }
+  ],
+  "recentVideoIds": [
+    "cnt_96fae433c8b7f914d7b3f60c3d03",
+    "cnt_8ab28c4b5aff8781e08dce4349ff",
+    "cnt_a877676a9e90f1bbeed41e64e52e",
+    "cnt_7da2a1722d7abe0855541f3ee349",
+    "cnt_a664db563f4147e637e392eaeca8",
+    "cnt_95c5a6a9d1ad48737d8991fc20ba",
+    "cnt_3afbb3fa63af6a82bc8c52186fc5"
+  ],
+  "recentVisitorVideoIds": [
+    "cnt_96fae433c8b7f914d7b3f60c3d03",
+    "cnt_a877676a9e90f1bbeed41e64e52e",
+    "cnt_7da2a1722d7abe0855541f3ee349"
+  ],
+  "chart": [
+    {
+      "month": "2025-01",
+      "videoCount": 1,
+      "totalViews": 6097879
+    },
+    {
+      "month": "2025-02",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-03",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-04",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-05",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-06",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-07",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-08",
+      "videoCount": 1,
+      "totalViews": 112400
+    },
+    {
+      "month": "2025-09",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-10",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-11",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-12",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-01",
+      "videoCount": 4,
+      "totalViews": 1922900
+    },
+    {
+      "month": "2026-02",
+      "videoCount": 1,
+      "totalViews": 288400
+    },
+    {
+      "month": "2026-03",
+      "videoCount": 1,
+      "totalViews": 58600
+    },
+    {
+      "month": "2026-04",
+      "videoCount": 1,
+      "totalViews": 74200
+    },
+    {
+      "month": "2026-05",
+      "videoCount": 1,
+      "totalViews": 470671
+    },
+    {
+      "month": "2026-06",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-07",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-08",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-09",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-10",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-11",
+      "videoCount": 1,
+      "totalViews": 77600
+    },
+    {
+      "month": "2026-12",
+      "videoCount": 2,
+      "totalViews": 3163
+    }
+  ],
+  "chartAllSources": [
+    {
+      "month": "2025-01",
+      "videoCount": 1,
+      "totalViews": 6097879
+    },
+    {
+      "month": "2025-02",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-03",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-04",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-05",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-06",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-07",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-08",
+      "videoCount": 1,
+      "totalViews": 112400
+    },
+    {
+      "month": "2025-09",
+      "videoCount": 1,
+      "totalViews": 58133
+    },
+    {
+      "month": "2025-10",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-11",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-12",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-01",
+      "videoCount": 4,
+      "totalViews": 1922900
+    },
+    {
+      "month": "2026-02",
+      "videoCount": 1,
+      "totalViews": 288400
+    },
+    {
+      "month": "2026-03",
+      "videoCount": 1,
+      "totalViews": 58600
+    },
+    {
+      "month": "2026-04",
+      "videoCount": 1,
+      "totalViews": 74200
+    },
+    {
+      "month": "2026-05",
+      "videoCount": 2,
+      "totalViews": 607671
+    },
+    {
+      "month": "2026-06",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-07",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-08",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-09",
+      "videoCount": 1,
+      "totalViews": 75633
+    },
+    {
+      "month": "2026-10",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-11",
+      "videoCount": 4,
+      "totalViews": 1010239
+    },
+    {
+      "month": "2026-12",
+      "videoCount": 3,
+      "totalViews": 7632
+    }
+  ],
+  "sourceRules": {
+    "official": "Posted by the venue, a tourism account or a brand account (see officialAccounts)",
+    "paid": "Caption or transcript contains #ad, ad, sponsored, gifted, paid partnership or \"collab with\" (words stored in paidTriggers)",
+    "visitor": "Everything else"
+  },
+  "officialAccounts": {
+    "fixdessertchocolatier": "FIX brand account",
+    "museumofthefuture": "Museum of the Future venue account",
+    "dubai.official": "Dubai tourism account",
+    "visit.dubai": "Dubai tourism account",
+    "dreamdubai": "Dream Dubai prize-draw brand",
+    "fiestastreetgv": "Food stall brand inside Global Village",
+    "alamia.spices": "Spice brand promoting its pavilion stall",
+    "organic.beauty.ae": "Cosmetics brand with Global Village stalls",
+    "theqapp_uae": "Ticket-booking brand",
+    "dubairoyaltourism": "Tour operator"
+  },
+  "notPaidOverrides": {
+    "cnt_5ffbb3eed144e294c8af0e493161": "\"ad\" here is Italian for \"to\" (\"andarla ad assaggiare\")"
+  },
+  "paidVideos": [
+    {
+      "videoId": "cnt_4f7db482665f831f9cdbda1f43df",
+      "profileHandle": "placesinsydney",
+      "offTopic": true,
+      "paidTriggers": [
+        {
+          "field": "caption",
+          "words": "#gifted"
+        }
+      ]
+    },
+    {
+      "videoId": "cnt_507fd8a8be30afd2b06902ab46f9",
+      "profileHandle": "adrianwidjy",
+      "offTopic": true,
+      "paidTriggers": [
+        {
+          "field": "caption",
+          "words": "#gifted"
+        }
+      ]
+    }
+  ],
+  "videoSources": [
+    {
+      "videoId": "cnt_96fae433c8b7f914d7b3f60c3d03",
+      "profileHandle": "elis.henneberg",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 274
+    },
+    {
+      "videoId": "cnt_771617f0bb95f16a778cf8754799",
+      "profileHandle": "sydneyhalalfoodblogger",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 353
+    },
+    {
+      "videoId": "cnt_2f4fb744f14dbaf58e7e27e34b7b",
+      "profileHandle": "sydneyhalalfoodblogger",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 27725
+    },
+    {
+      "videoId": "cnt_c7d55fe13d3eeb6e1b1a33928646",
+      "profileHandle": "cinsdaily",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 7035
+    },
+    {
+      "videoId": "cnt_8ab28c4b5aff8781e08dce4349ff",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 4469
+    },
+    {
+      "videoId": "cnt_be4079cba4c791869d2a0f383b2a",
+      "profileHandle": "hermoneyfirst",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 1716
+    },
+    {
+      "videoId": "cnt_a877676a9e90f1bbeed41e64e52e",
+      "profileHandle": "donny_knight",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 2889
+    },
+    {
+      "videoId": "cnt_d845f7d89e2d00be8ae41956a76a",
+      "profileHandle": "helpbnk",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 4329
+    },
+    {
+      "videoId": "cnt_4f7db482665f831f9cdbda1f43df",
+      "profileHandle": "placesinsydney",
+      "source": "paid",
+      "offTopic": true,
+      "viewsCount": 45726
+    },
+    {
+      "videoId": "cnt_507fd8a8be30afd2b06902ab46f9",
+      "profileHandle": "adrianwidjy",
+      "source": "paid",
+      "offTopic": true,
+      "viewsCount": 11700
+    },
+    {
+      "videoId": "cnt_4443283d823777fb3d2aff82c9d1",
+      "profileHandle": "anniesbucketlist",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 145000
+    },
+    {
+      "videoId": "cnt_7da2a1722d7abe0855541f3ee349",
+      "profileHandle": "joycegchamoun",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 77600
+    },
+    {
+      "videoId": "cnt_170404f82f8548ad9d6952f24588",
+      "profileHandle": "moniify",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 5340
+    },
+    {
+      "videoId": "cnt_465440ab343fd68cb52e00c263da",
+      "profileHandle": "moniify",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 4830
+    },
+    {
+      "videoId": "cnt_a664db563f4147e637e392eaeca8",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 93048
+    },
+    {
+      "videoId": "cnt_95c5a6a9d1ad48737d8991fc20ba",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 474900
+    },
+    {
+      "videoId": "cnt_3afbb3fa63af6a82bc8c52186fc5",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 364691
+    },
+    {
+      "videoId": "cnt_22367ff9824895ca3fe3596a2126",
+      "profileHandle": "khaleejtimes",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 52684
+    },
+    {
+      "videoId": "cnt_139bfc1fe6ad7e738717a85d38fc",
+      "profileHandle": "liwa_news",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 151286
+    },
+    {
+      "videoId": "cnt_c9ad580b11b4aec53e3378b1a7da",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 75633
+    },
+    {
+      "videoId": "cnt_8efdaebed0dc938b0edf906ab13e",
+      "profileHandle": "wilfredleekc",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 41700
+    },
+    {
+      "videoId": "cnt_3a52878d14bae9be9cadb80b5b5d",
+      "profileHandle": "timeoutdubai",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 470671
+    },
+    {
+      "videoId": "cnt_496b14873bd0b43da1f7c502a57a",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 137000
+    },
+    {
+      "videoId": "cnt_0ab3efba8a0d275df0f198c893e7",
+      "profileHandle": "zainab.aleqabi",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 74200
+    },
+    {
+      "videoId": "cnt_d45c0741be12158237ed532571b9",
+      "profileHandle": "estrellabarberio",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 58600
+    },
+    {
+      "videoId": "cnt_aa8e0a5167f17a052e17f10e22b1",
+      "profileHandle": "peldanyos",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 1100000
+    },
+    {
+      "videoId": "cnt_5ffbb3eed144e294c8af0e493161",
+      "profileHandle": "estrellabarberio",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 288400
+    },
+    {
+      "videoId": "cnt_91becf04061ee49f811d18b12575",
+      "profileHandle": "mukeunji1",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 153200
+    },
+    {
+      "videoId": "cnt_34df23f5311870a81ef44406c82d",
+      "profileHandle": "eodyd188",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 583200
+    },
+    {
+      "videoId": "cnt_060a056381b87ec85df7850cfbc7",
+      "profileHandle": "foodreviewsnearme",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 58400
+    },
+    {
+      "videoId": "cnt_48a6b4956bd469fbf365f79ec374",
+      "profileHandle": "tasha_tries_it",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 1200000
+    },
+    {
+      "videoId": "cnt_266e7c32b26e0f1e47a0c9e236ff",
+      "profileHandle": "littlefood.ie",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 81300
+    },
+    {
+      "videoId": "cnt_d20502efe9a2804cd62b9596c309",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 244400
+    },
+    {
+      "videoId": "cnt_a64f0de3a34178f803028c0f79fb",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 288272
+    },
+    {
+      "videoId": "cnt_cfa84ad83f9d261179124480fe17",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 342361
+    },
+    {
+      "videoId": "cnt_c13fafc9d82fd9fee3189dca8451",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 58133
+    },
+    {
+      "videoId": "cnt_888c958788c5ba683b51f9638bf5",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 77210
+    },
+    {
+      "videoId": "cnt_e80e3545faf629759481d4430625",
+      "profileHandle": "fitness_bex",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 112400
+    },
+    {
+      "videoId": "cnt_2820f91b944ec6b22e85c88041a5",
+      "profileHandle": "fixdessertchocolatier",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 101201
+    },
+    {
+      "videoId": "cnt_20dcea5866bb1acdfb0128115af2",
+      "profileHandle": "turkanpk",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 6097879
+    }
+  ],
+  "offTopicVideos": [
+    {
+      "videoId": "cnt_771617f0bb95f16a778cf8754799",
+      "offTopic": true,
+      "reason": "FIX pop-up in Sydney, Australia, not in Dubai",
+      "profileHandle": "sydneyhalalfoodblogger",
+      "publishedAt": "2026-12-09T03:48:55.000Z"
+    },
+    {
+      "videoId": "cnt_2f4fb744f14dbaf58e7e27e34b7b",
+      "offTopic": true,
+      "reason": "FIX pop-up in Sydney, Australia, not in Dubai",
+      "profileHandle": "sydneyhalalfoodblogger",
+      "publishedAt": "2026-12-09T03:47:41.000Z"
+    },
+    {
+      "videoId": "cnt_c7d55fe13d3eeb6e1b1a33928646",
+      "offTopic": true,
+      "reason": "FIX pop-up in Sydney, Australia, not in Dubai",
+      "profileHandle": "cinsdaily",
+      "publishedAt": "2026-12-08T11:46:08.000Z"
+    },
+    {
+      "videoId": "cnt_be4079cba4c791869d2a0f383b2a",
+      "offTopic": true,
+      "reason": "Founders' business story, not about visiting",
+      "profileHandle": "hermoneyfirst",
+      "publishedAt": "2026-12-07T13:30:19.000Z"
+    },
+    {
+      "videoId": "cnt_d845f7d89e2d00be8ae41956a76a",
+      "offTopic": true,
+      "reason": "Founders' business story, not about visiting",
+      "profileHandle": "helpbnk",
+      "publishedAt": "2026-12-06T13:19:17.000Z"
+    },
+    {
+      "videoId": "cnt_4f7db482665f831f9cdbda1f43df",
+      "offTopic": true,
+      "reason": "FIX pop-up in Sydney, Australia, not in Dubai",
+      "profileHandle": "placesinsydney",
+      "publishedAt": "2026-12-05T05:25:19.000Z"
+    },
+    {
+      "videoId": "cnt_507fd8a8be30afd2b06902ab46f9",
+      "offTopic": true,
+      "reason": "FIX pop-up in Sydney, Australia, not in Dubai",
+      "profileHandle": "adrianwidjy",
+      "publishedAt": "2026-12-05T05:25:18.000Z"
+    },
+    {
+      "videoId": "cnt_4443283d823777fb3d2aff82c9d1",
+      "offTopic": true,
+      "reason": "FIX pop-up in Sydney, Australia, not in Dubai",
+      "profileHandle": "anniesbucketlist",
+      "publishedAt": "2026-12-02T00:12:41.000Z"
+    },
+    {
+      "videoId": "cnt_170404f82f8548ad9d6952f24588",
+      "offTopic": true,
+      "reason": "Business story about copycats, not about visiting",
+      "profileHandle": "moniify",
+      "publishedAt": "2026-11-21T14:00:03.000Z"
+    },
+    {
+      "videoId": "cnt_465440ab343fd68cb52e00c263da",
+      "offTopic": true,
+      "reason": "Business story about copycats, not about visiting",
+      "profileHandle": "moniify",
+      "publishedAt": "2026-11-21T10:00:00.000Z"
+    },
+    {
+      "videoId": "cnt_22367ff9824895ca3fe3596a2126",
+      "offTopic": true,
+      "reason": "News about a business award, not about visiting",
+      "profileHandle": "khaleejtimes",
+      "publishedAt": "2026-10-27T12:03:23.000Z"
+    },
+    {
+      "videoId": "cnt_139bfc1fe6ad7e738717a85d38fc",
+      "offTopic": true,
+      "reason": "News about a business award, not about visiting",
+      "profileHandle": "liwa_news",
+      "publishedAt": "2026-10-24T17:23:41.000Z"
+    },
+    {
+      "videoId": "cnt_8efdaebed0dc938b0edf906ab13e",
+      "offTopic": true,
+      "reason": "Bought at Changi Airport, Singapore, not in Dubai",
+      "profileHandle": "wilfredleekc",
+      "publishedAt": "2026-06-18T05:06:48.000Z"
+    },
+    {
+      "videoId": "cnt_aa8e0a5167f17a052e17f10e22b1",
+      "offTopic": true,
+      "reason": "Gift unboxing in Spain, mostly about other gifts",
+      "profileHandle": "peldanyos",
+      "publishedAt": "2026-02-28T15:03:06.000Z"
+    },
+    {
+      "videoId": "cnt_91becf04061ee49f811d18b12575",
+      "offTopic": true,
+      "reason": "Homemade copy made in Korea, not real FIX",
+      "profileHandle": "mukeunji1",
+      "publishedAt": "2026-02-24T12:52:27.000Z"
+    },
+    {
+      "videoId": "cnt_d20502efe9a2804cd62b9596c309",
+      "offTopic": true,
+      "reason": "Launch at Singapore airport, not in Dubai",
+      "profileHandle": "fixdessertchocolatier",
+      "publishedAt": "2025-10-30T09:08:05.000Z"
+    },
+    {
+      "videoId": "cnt_a64f0de3a34178f803028c0f79fb",
+      "offTopic": true,
+      "reason": "Business interview promo, not about visiting",
+      "profileHandle": "fixdessertchocolatier",
+      "publishedAt": "2025-10-21T17:06:32.000Z"
+    },
+    {
+      "videoId": "cnt_cfa84ad83f9d261179124480fe17",
+      "offTopic": true,
+      "reason": "Business interview promo, not about visiting",
+      "profileHandle": "fixdessertchocolatier",
+      "publishedAt": "2025-10-20T17:03:01.000Z"
+    },
+    {
+      "videoId": "cnt_888c958788c5ba683b51f9638bf5",
+      "offTopic": true,
+      "reason": "Giveaway in New York, not in Dubai",
+      "profileHandle": "fixdessertchocolatier",
+      "publishedAt": "2025-08-25T13:53:31.000Z"
+    },
+    {
+      "videoId": "cnt_2820f91b944ec6b22e85c88041a5",
+      "offTopic": true,
+      "reason": "Collab with a Maldives resort, not in Dubai",
+      "profileHandle": "fixdessertchocolatier",
+      "publishedAt": "2025-07-02T08:13:43.000Z"
+    }
+  ]
+}

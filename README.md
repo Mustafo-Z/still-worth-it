@@ -15,6 +15,7 @@ Hard rule: zero placeholder content. Every creator, number, caption and thumbnai
 - `scripts/` - the two scripts that turn `data/raw` into `data/candidates` and `data/places`
 
 - `data/verdicts/` - hand-written verdict lines, tags and quotes per place, each tied to source video ids
+- `data/sourced/` - a separate checked sample (FIX Dessert Chocolatier, Global Village Dubai, Museum of the Future) with a relevance check, an official/paid/visitor split, and visitor-only verdicts, monthly charts and ticker labels. See `data/sourced/README.md`
 - `public/` - the app: static HTML, CSS and JS, plus `data.json` and `thumbs/` built by `scripts/build_app.py`
 
 ## Run
