@@ -205,3 +205,122 @@ h1{letter-spacing:-.03em}
 .fbtns button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .fnote{margin:8px 0 0;font-size:13px;color:var(--g500)}
 .fnote.agreed{color:var(--ink)}
+
+/* receipt theme: the verdict as a printed slip. Paper on a dark counter, mono type, dashed rules, ink stamps. */
+:root{
+  --ink:#191919;--accent:#191919;--neg:#D2342A;--stamp:#D2342A;--hl:#FFE24A;
+  --g700:#3B3B38;--g500:#77746C;--g200:#191919;--g50:#EAE5D8;--bg:#F5F1E6;
+  --font:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+html,body{background:#161616}
+body{font-size:15px;line-height:1.45}
+#app{position:relative;background:var(--bg);margin:20px auto 28px;padding:28px 18px 40px;min-height:calc(100vh - 48px);max-width:440px;width:calc(100% - 20px)}
+#app::before,#app::after{content:"";position:absolute;left:0;right:0;height:10px;background:linear-gradient(135deg,var(--bg) 5px,transparent 0) 0 0/10px 10px repeat-x,linear-gradient(225deg,var(--bg) 5px,transparent 0) 0 0/10px 10px repeat-x}
+#app::before{top:-10px;transform:scaleY(-1)}
+#app::after{bottom:-10px}
+*{border-radius:0 !important}
+h1,.call,.big .v,.brand h1{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;margin:36px 0 14px;padding-top:14px;border-top:2px dashed var(--ink)}
+.meta,.sub{font-size:13px}
+
+/* search */
+.brand{padding:4px 0 18px;text-align:center;border-bottom:2px dashed var(--ink);margin-bottom:18px}
+.brand h1{font-size:64px;line-height:.92;letter-spacing:0}
+.brand p{font-size:13px;margin-top:14px}
+.search{height:50px;background:none;border:2px solid var(--ink);padding:0 12px}
+.search svg{color:var(--ink)}
+.search input{font-family:var(--font);font-size:16px}
+.search input::placeholder{color:var(--g500);text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+.search:focus-within{outline:0;background:var(--hl)}
+.chips{padding:12px 18px;margin:0 -18px}
+.chip{height:32px;border:1.5px solid var(--ink);background:none;font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.chip:active{background:var(--ink);color:var(--bg);transform:none}
+.row{border-bottom:1.5px dashed var(--ink);padding:14px 0;gap:12px}
+.row:active{opacity:1;background:var(--hl)}
+.rows li:last-child .row{border-bottom:1.5px dashed var(--ink)}
+.row .thumb{width:52px;height:52px;filter:grayscale(1) contrast(1.15);outline:1.5px solid var(--ink)}
+.row .t b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;text-transform:uppercase;letter-spacing:.02em;line-height:1.15}
+.row .t .meta{font-size:12px}
+
+/* stamps */
+.pill,.row .pill{height:auto;padding:3px 7px 2px;background:none !important;border:2px solid currentColor;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;transform:rotate(-3deg)}
+.pill.Rising{color:#0F7A3D}.pill.Steady{color:#1F4FB8}.pill.Seasonal{color:#6A3FC4}.pill.Cooling{color:#B5560A}.pill.Peaked{color:var(--stamp)}
+.pill.Check{color:var(--ink);background:var(--hl) !important;border-color:var(--ink);transform:rotate(2deg)}
+.pill.None{color:var(--g500);border-style:dashed;transform:none}
+.row .pills{gap:7px}
+
+/* place */
+.top{margin:-12px -8px 6px}
+.top .meta{text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+.head{align-items:center}
+.head h1{font-size:44px;line-height:.95}
+.head .pills{flex-direction:column;align-items:flex-end;gap:7px}
+.reason{font-size:13px;margin-top:12px}
+.share{font-size:13px}
+.share.ok{color:var(--ink)}
+.share.warn b,.share b{background:var(--hl);color:var(--ink);padding:0 3px}
+.big{margin-top:22px;padding-top:16px;border-top:2px dashed var(--ink)}
+.big .v{font-size:84px;line-height:.9;letter-spacing:0}
+.big .l{font-size:12px;margin-top:8px;text-transform:uppercase;letter-spacing:.06em}
+.chart{margin:8px -18px 0}
+.chart path[stroke="#00B86B"]{stroke:var(--ink)}
+.chart path[fill="#00B86B"]{fill:var(--ink);opacity:.12}
+.chart path[stroke="#E4E4E4"],.chart line[stroke="#E4E4E4"]{stroke:#C9C3B3}
+.chart #cur{stroke:var(--stamp)}
+.chart #dot{fill:var(--stamp);stroke:var(--bg)}
+.chart #halo{fill:var(--stamp)}
+.axis,.hint{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.weektop{background:none;border:1.5px solid var(--ink)}
+.weektop .t{font-size:12px}
+.stats{gap:0;border:2px solid var(--ink);margin-top:22px}
+.stat{background:none;padding:12px 10px}
+.stat + .stat{border-left:1.5px dashed var(--ink)}
+.stat b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;text-transform:uppercase;letter-spacing:.02em;line-height:1.05}
+.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.cta{height:58px;background:var(--ink);color:var(--bg);font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;text-transform:uppercase;letter-spacing:.04em;box-shadow:5px 5px 0 var(--stamp)}
+.cta:active{transform:translate(5px,5px);box-shadow:none;opacity:1}
+.foot{font-size:11px;line-height:1.5;border-top:2px dashed var(--ink);padding-top:14px}
+
+/* verdict */
+.call{font-size:52px;line-height:.98;margin:14px 0 14px;letter-spacing:0}
+.call + .sub{font-size:14px !important;line-height:1.5}
+.seg{background:none;border:2px solid var(--ink);padding:0;gap:0}
+.seg button{height:42px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--ink)}
+.seg button[aria-selected=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.segnote{font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.lines{gap:0;counter-reset:ln}
+.lines li{counter-increment:ln;position:relative;border:0;border-bottom:1.5px dashed var(--ink);padding:16px 0 16px 38px}
+.lines li::before{content:counter(ln,decimal-leading-zero);position:absolute;left:0;top:14px;font-family:Anton,Impact,sans-serif;font-size:22px;color:var(--stamp)}
+.lines p{font-size:15px;font-weight:500;line-height:1.45}
+.srcs .thumb{width:38px;height:38px;box-shadow:none;outline:1.5px solid var(--ink);filter:grayscale(1) contrast(1.15)}
+.srcs span{font-size:11px}
+.tag{height:30px;border:1.5px solid var(--ink);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tag b{color:var(--stamp);font-weight:700}
+.quote{background:none;border-left:5px solid var(--ink);padding:6px 0 6px 14px;margin-top:16px}
+.quote p{font-size:16px;font-weight:500;font-style:italic}
+.quote .thumb{filter:grayscale(1) contrast(1.15)}
+.who .stack{height:16px;gap:0;border:2px solid var(--ink)}
+.w-visitor{background:var(--ink)}.w-promo{background:var(--stamp)}.w-paid{background:var(--hl)}.w-brand{background:#8C8676}.w-venue{background:#C9C3B3}
+.legend{font-size:12px}
+.legend i{border:1.5px solid var(--ink)}
+.notes li{background:var(--hl);color:var(--ink);font-size:13px;border:1.5px solid var(--ink)}
+.notes li::before{background:var(--ink)}
+.srcnote{font-size:11px}
+.src{background:var(--bg) !important;color:var(--ink) !important;border:1.5px solid var(--ink);text-transform:uppercase;letter-spacing:.06em;font-size:10px;height:18px}
+.src.promo,.src.paid,.src.campaign{background:var(--hl) !important}
+.grid{gap:16px 10px}
+.card .thumb{outline:2px solid var(--ink)}
+.card .plat{background:var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none;text-transform:uppercase;letter-spacing:.08em;font-size:10px;left:0;top:0;height:20px}
+.card .src{right:0;top:0}
+.card .views{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;letter-spacing:.02em;left:8px;bottom:6px}
+.card .h{font-size:13px;font-weight:700}
+.card .d{font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.empty b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;text-transform:uppercase}
+
+/* sheet */
+.sheet{background:rgba(0,0,0,.7);backdrop-filter:none;-webkit-backdrop-filter:none}
+.sheet .box{background:var(--bg);border-top:3px solid var(--ink);max-width:440px}
+.sheet .thumb{outline:2px solid var(--ink)}
+.sheet .alt{border:2px solid var(--ink);text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:700}
+.sheet .cap{font-size:13px}
+.lines li:last-child{border-bottom:0}
