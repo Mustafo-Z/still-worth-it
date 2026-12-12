@@ -41,7 +41,7 @@
   // The trend pill; places without a verdict get a grey one, flagged verdicts a "Check" pill.
   function pill(p, mode) {
     var trend = p.verdict ? '<span class="pill ' + esc(p.label) + '">' + esc(p.label) + '</span>' : '<span class="pill None">No verdict yet</span>';
-    if (!p.check) return trend;
+    if (!p.check || mode === 'trend') return trend;
     var check = '<span class="pill Check">Check</span>';
     return mode === 'both' ? '<span class="pills">' + trend + check + '</span>' : check;
   }
@@ -77,7 +77,7 @@
     if (t.oneVoice) notes.push('@' + t.oneVoice.handle + ' posted ' + t.oneVoice.videos + ' of the ' + t.oneVoice.of + ' recent videos, so one account sets the picture.');
     if (t.flags.indexOf('promoHeavy') >= 0) notes.push(pct(t.soldShare) + ' of recent views are on posts by the place, brands, ads or promos, not regular visitors.');
     if (t.flags.indexOf('trendShift') >= 0) notes.push('Counting only visitors, views read ' + t.labelVisitors + ', not ' + t.labelAll + '. Posts by the place and ads change the trend.');
-    return '<section class="who"><h2>Who is behind the recent views</h2>' +
+    return '<section class="who grp"><h2>Who is behind the recent views</h2>' +
       '<div class="stack" role="img" aria-label="Share of views in the last ' + DATA.recentDays + ' days by who posted">' +
       parts.map(function (x) { return '<span class="w-' + x.g.key + '" style="width:' + (x.share * 100).toFixed(2) + '%"></span>'; }).join('') + '</div>' +
       '<div class="legend">' + parts.map(function (x) { return '<span><i class="w-' + x.g.key + '"></i>' + x.g.label + ' <b class="num">' + pct(x.share) + '</b></span>'; }).join('') + '</div>' +
@@ -190,6 +190,7 @@
     for (var k in params) if (params[k]) q.push(k + '=' + encodeURIComponent(params[k]));
     var url = location.pathname + (q.length ? '?' + q.join('&') : '');
     history[replace ? 'replaceState' : 'pushState'](null, '', url);
+    ENTER = !replace;
     render();
     window.scrollTo(0, 0);
   }
@@ -225,13 +226,21 @@
       el.innerHTML = '<div class="empty"><b>No videos about that place yet</b><span class="meta">Try one of the places above.</span></div>';
       return;
     }
-    el.innerHTML = '<ul class="rows">' + list.map(function (p) {
+    el.innerHTML = '<ul class="rows grp">' + list.map(function (p) {
       var ranked = p.videos.filter(complete).sort(function (a, b) { return b.views - a.views; });
       var top = ranked.filter(function (v) { return v.thumb && !v.source; })[0] || ranked.filter(function (v) { return v.thumb; })[0] || ranked[0];
-      return '<li><button class="row" data-place="' + p.slug + '">' + thumb(top, true) +
+      return '<li data-tone="' + tone(p) + '"><button class="row" data-place="' + p.slug + '">' + thumb(top, true) +
         '<span class="t"><b>' + esc(p.name) + '</b><span class="meta num">' + p.stats.videos + ' videos · ' + fmt(p.stats.views) + ' views</span></span>' +
-        pill(p, 'both') + '</button></li>';
+        '<span class="trend">' + spark(p) + pill(p, 'trend') + '</span><svg class="chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button></li>';
     }).join('') + '</ul>';
+  }
+
+  // The weekly views line, small, for the home list.
+  function spark(p) {
+    var ws = p.weeks, n = ws.length, max = Math.max.apply(null, ws.map(function (w) { return w.views; })) || 1;
+    if (n < 2) return '';
+    var d = ws.map(function (w, i) { return (i ? 'L' : 'M') + (2 + 52 * i / (n - 1)).toFixed(1) + ',' + (22 - 19 * w.views / max).toFixed(1); }).join(' ');
+    return '<svg class="spark" width="56" height="24" viewBox="0 0 56 24" fill="none" aria-hidden="true"><path d="' + d + '"/></svg>';
   }
 
   /* ---------- place ---------- */
@@ -255,21 +264,21 @@
     app.innerHTML = topBar('Search') +
       '<div class="head"><div><h1>' + esc(p.name) + '</h1><p class="meta kind">' + esc(p.kind) + '</p></div>' + pill(p, 'both') + '</div>' +
       (strip ? '<div class="strip">' + strip + '</div>' : '') +
-      (p.verdict ? '<button class="answer" data-verdict="' + p.slug + '"><span><b>' + esc(p.call) + '</b><span class="sub">' + esc(p.labelReason) + '</span></span>' +
+      (p.verdict ? '<button class="answer grp" data-verdict="' + p.slug + '"><span><b>' + esc(p.call) + '</b><span class="sub">' + esc(p.labelReason) + '</span></span>' +
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'
         : '<p class="reason" id="reason">' + esc(p.labelReason) + '</p>') +
-      '<div class="big"><div class="v num" id="bigv"></div><div class="l" id="bigl"></div></div>' +
+      '<section class="grp"><div class="big"><div class="v num" id="bigv"></div><div class="l" id="bigl"></div></div>' +
       '<div class="chart" id="chart" role="img" aria-label="Views on videos posted each week"></div>' +
       '<div class="axis"><span>' + day(V.weeks[0].start) + '</span><span>' + day(V.weeks[V.weeks.length - 1].start) + '</span></div>' +
-      '<div class="ranges" role="tablist" aria-label="Time range">' + RANGES.map(function (x) {
+      '<div class="seg ranges" role="tablist" aria-label="Time range">' + RANGES.map(function (x) {
         return '<button role="tab" data-range="' + x[0] + '" aria-selected="' + (x[0] === r) + '">' + x[0] + '</button>';
       }).join('') + '</div>' +
-      '<div id="weektop"></div>' +
-      srcToggle() + shareLine(p) +
-      '<div class="stats">' +
+      '<div id="weektop"></div></section>' +
+      '<section class="grp">' + srcToggle() + shareLine(p) + '</section>' +
+      '<section class="grp stats">' +
       '<div class="stat"><span>Peak month</span><b>' + esc(V.peakMonth) + '</b></div>' +
       '<div class="stat"><span>Last ' + DATA.recentDays + ' days</span><b class="num">' + V.recent + ' videos</b></div>' +
-      '<div class="stat"><span>In total</span><b class="num">' + shown(p).length + ' videos</b></div></div>' +
+      '<div class="stat"><span>In total</span><b class="num">' + shown(p).length + ' videos</b></div></section>' +
       indexBlock(p) +
       '<p class="foot">Each point is the total views on the videos posted that week. Drag along the chart to see each week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>' +
       '<div class="ctabar"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div>';
@@ -277,12 +286,12 @@
     indexChart(p);
   }
   /* Every video Oriane has indexed that names the place, by month and platform. */
-  var IDX = [['tiktok', '#17382F'], ['instagram', '#D0702B'], ['youtube', '#F3C98B']];
+  var IDX = [['tiktok', '#1C1C1E'], ['instagram', '#AF52DE'], ['youtube', '#FF3B30']];
   function indexBlock(p) {
     if (!p.index || !p.index.length) return '';
     var n = 0, views = 0, per = {};
     p.index.forEach(function (m) { IDX.forEach(function (k) { n += m[k[0]].videos; views += m[k[0]].views; per[k[0]] = (per[k[0]] || 0) + m[k[0]].videos; }); });
-    return '<h2>Across all three feeds</h2>' +
+    return '<section class="grp"><h2>Across all three feeds</h2>' +
       '<p class="segnote">Every video Oriane has indexed that names this place, not only the ones shown here.</p>' +
       '<div class="big"><div class="v num" id="idxv">' + fmt(views) + '</div><div class="l" id="idxl">views on ' + n.toLocaleString('en') + ' videos since ' + monthLabel(p.index[0].month) + '</div></div>' +
       '<div class="chart idx" id="idx" role="img" aria-label="Views on videos posted each month, by platform"></div>' +
@@ -290,7 +299,7 @@
       '<div class="legend">' + IDX.map(function (k) {
         return '<span><i style="background:' + k[1] + '"></i>' + PLAT[k[0]] + ' <b class="num" data-idx="' + k[0] + '">' + per[k[0]].toLocaleString('en') + '</b></span>';
       }).join('') + '</div>' +
-      '<p class="foot">Matched on the caption or hashtags naming the place. Not checked by hand, so a few unrelated videos are counted.</p>';
+      '<p class="foot">Matched on the caption or hashtags naming the place. Not checked by hand, so a few unrelated videos are counted.</p></section>';
   }
   function monthLabel(ym) {
     return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4);
@@ -307,7 +316,7 @@
         var h = (H - 8) * m[k[0]].views / max;
         if (!h) return;
         y -= h;
-        svg += '<rect class="b" data-i="' + i + '" x="' + (padX + i * bw + 1).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + k[1] + '"/>';
+        svg += '<rect class="b" style="animation-delay:' + (i * 25) + 'ms" data-i="' + i + '" x="' + (padX + i * bw + 1).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + k[1] + '"/>';
       });
     });
     el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + svg + '</svg>';
@@ -345,14 +354,14 @@
     var area = line + ' L' + x(n - 1).toFixed(1) + ',' + (H - padB) + ' L' + x(0).toFixed(1) + ',' + (H - padB) + ' Z';
     el.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
-      '<defs><clipPath id="clipL"><rect id="clipRect" x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs>' +
-      '<line x1="' + padX + '" x2="' + (W - padX) + '" y1="' + (H - padB) + '" y2="' + (H - padB) + '" stroke="#E4E4E4" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
-      '<path d="' + line + '" fill="none" stroke="#E4E4E4" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
-      '<g clip-path="url(#clipL)"><path d="' + area + '" fill="#00B86B" opacity=".12"/>' +
-      '<path d="' + line + '" fill="none" stroke="#00B86B" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>' +
-      '<line id="cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#8A8A8A" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
-      '<circle id="halo" r="12" fill="#00B86B" opacity=".18" visibility="hidden"/>' +
-      '<circle id="dot" r="6" fill="#00B86B" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset="1" class="s1"/></linearGradient><clipPath id="clipL"><rect id="clipRect" x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs>' +
+      '<line x1="' + padX + '" x2="' + (W - padX) + '" y1="' + (H - padB) + '" y2="' + (H - padB) + '" stroke="#E5E5EA" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+      '<path d="' + line + '" fill="none" stroke="#E5E5EA" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+      '<g clip-path="url(#clipL)"><path d="' + area + '" class="area" fill="url(#fade)"/>' +
+      '<path d="' + line + '" class="line" fill="none" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>' +
+      '<line id="cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#8E8E93" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<circle id="halo" r="12" class="tonefill" opacity=".18" visibility="hidden"/>' +
+      '<circle id="dot" r="6" class="tonefill" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
       '</svg>';
     var cur = el.querySelector('#cur'), dot = el.querySelector('#dot'), halo = el.querySelector('#halo'), clip = el.querySelector('#clipRect');
     var bigv = document.getElementById('bigv'), bigl = document.getElementById('bigl'), wt = document.getElementById('weektop');
@@ -433,14 +442,14 @@
     var call = p.verdict ? p.call : 'No verdict yet';
     var summary = p.verdict ? p.summary : 'These are real videos about it from Oriane. We have not summarised them into a verdict yet.';
     app.innerHTML = topBar(p.name) +
-      pill(p) +
+      '<header class="hero"><span class="pills"><span class="pill">' + (p.verdict ? esc(p.label) : 'No verdict yet') + '</span>' + (p.check ? '<span class="pill">Check</span>' : '') + '</span>' +
       '<div class="call">' + esc(call) + '</div>' +
-      '<p class="sub" style="margin:0;font-size:16px">' + esc(summary) + '</p>' +
+      '<p class="lead">' + esc(summary) + '</p></header>' +
       whoBlock(p) +
       moodBlock(p) +
       '<div class="seg" role="tablist"><button role="tab" data-when="then" aria-selected="' + !recent + '">Then</button><button role="tab" data-when="now" aria-selected="' + recent + '">Now</button></div>' +
       '<p class="segnote">' + (recent ? 'Videos posted in the last ' + DATA.recentDays + ' days' : 'Videos posted more than ' + DATA.recentDays + ' days ago') + ' · ' + vids.length + ' videos</p>' +
-      '<ul class="lines">' + lines + '</ul>' +
+      '<ul class="lines grp">' + lines + '</ul>' +
       (p.tags.length ? '<h2>Often mentioned</h2><div class="tags">' + p.tags.map(function (t) { return '<span class="tag">' + esc(t.tag) + ' <b class="num">' + t.count + '</b></span>'; }).join('') + '</div>' +
       '<p class="segnote">Number of videos, out of ' + p.stats.videos + ', that mention each one.</p>' : '') +
       (quotes ? '<h2>In their words</h2>' + quotes : '') +
@@ -458,12 +467,12 @@
     var n = { pos: 0, mix: 0, neg: 0 }, comments = 0;
     vs.forEach(function (v) { n[moodOf(v)]++; comments += v.comments || 0; });
     var odd = vs.filter(function (v) { return moodOf(v) !== 'pos'; }).sort(function (a, b) { return a.mood - b.mood; }).slice(0, 4);
-    return '<h2>What the comments say</h2>' +
+    return '<section class="grp"><h2>What the comments say</h2>' +
       '<div class="moodbar"><i class="pos" style="flex:' + n.pos + '"></i><i class="mix" style="flex:' + n.mix + '"></i><i class="neg" style="flex:' + n.neg + '"></i></div>' +
       '<p class="segnote num">' + n.pos + ' mostly positive · ' + n.mix + ' mixed · ' + n.neg + ' mostly negative. Oriane scored the comments under ' + vs.length + ' of these videos, ' + comments.toLocaleString('en') + ' comments in total.</p>' +
       (odd.length ? '<div class="srcs">' + odd.map(function (v) {
         return '<button data-video="' + v.id + '" aria-label="Comments ' + MOOD[moodOf(v)] + ': @' + esc(v.handle) + '">' + thumb(v, true) + '</button>';
-      }).join('') + '<span>where the comments were not mostly positive</span></div>' : '');
+      }).join('') + '<span>where the comments were not mostly positive</span></div>' : '') + '</section>';
   }
 
   /* ---------- sheet ---------- */
@@ -492,9 +501,15 @@
     });
     return o;
   }
+  function tone(p) { return p.verdict ? p.label : 'None'; }
+  var ENTER = true;  // screens animate in on navigation, not on every toggle
   function render() {
     closeSheet();
     var q = params(), p = q.place && place(q.place);
+    app.classList.remove('enter');
+    if (ENTER) { void app.offsetWidth; app.classList.add('enter'); }
+    ENTER = false;
+    app.setAttribute('data-tone', p ? tone(p) : '');
     if (!p) { document.title = 'Still Worth It?'; return renderSearch(); }
     document.title = p.name + ' · Still Worth It?';
     if (q.view === 'verdict') return renderVerdict(p, q.when === 'then' ? 'then' : 'now');
@@ -529,7 +544,7 @@
     if (t.hasAttribute('data-video')) { var p = place(q.place); var v = p && video(p, t.getAttribute('data-video')); if (complete(v)) openSheet(p, v); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
-  window.addEventListener('popstate', render);
+  window.addEventListener('popstate', function () { ENTER = true; render(); });
 
   fetch('data.json').then(function (r) { return r.json(); }).then(function (d) {
     DATA = d; render();
