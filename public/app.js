@@ -518,16 +518,35 @@
     return Math.max.apply(null, placed.map(function (o) { return o.y + o.r + 30; }));
   }
 
+  function bubblesHead() {
+    return '<header class="hb-head"><h1>Still worth it?</h1><p>Each bubble is a viral Dubai spot, sized by the buzz in the last ' + DATA.recentDays + ' days. Tap one to let the hype out.</p></header>';
+  }
+  function showChip() {
+    var row = app.querySelector('.hb-cats'), sel = row && row.querySelector('[aria-selected=true]');
+    if (sel) row.scrollLeft = sel.offsetLeft - (row.clientWidth - sel.offsetWidth) / 2;
+  }
   function renderBubbles() {
     var W = Math.min(app.clientWidth || 358, 448) - 32;
-    var list = DATA.places.map(function (p) { return { p: p, b: buzz(p) }; });
+    var cat = params().cat || '', cats = DATA.categories || [];
+    var inCat = function (p) { return !cat || (p.categories || []).indexOf(cat) >= 0; };
+    var chips = '<div class="hb-cats" role="tablist" aria-label="Categories">' +
+      [{ key: '', label: 'All' }].concat(cats).map(function (c) {
+        var n = DATA.places.filter(function (p) { return !c.key || (p.categories || []).indexOf(c.key) >= 0; }).length;
+        return '<button role="tab" data-cat="' + c.key + '" aria-selected="' + (c.key === cat) + '"' + (n ? '' : ' class="empty"') + '>' + esc(c.label) + ' <span class="num">' + n + '</span></button>';
+      }).join('') + '</div>';
+    var list = DATA.places.filter(inCat).map(function (p) { return { p: p, b: buzz(p) }; });
+    if (!list.length) {
+      var label = (cats.filter(function (c) { return c.key === cat; })[0] || {}).label || cat;
+      app.innerHTML = '<div class="hype">' + bubblesHead() + chips +
+        '<div class="hb-empty"><b>Nothing trending in ' + esc(label) + ' yet</b><span>We have not pulled videos for this category. Pick another one, or check back after the next update.</span></div></div>';
+      return showChip();
+    }
     var max = Math.max.apply(null, list.map(function (x) { return x.b.views; })) || 1;
     list.forEach(function (x) { x.r = 30 + (W * 0.26 - 30) * Math.pow(x.b.views / max, 0.4); });
     list.sort(function (a, b) { return b.r - a.r; });
     var H = pack(list, W);
-    app.innerHTML = '<div class="hype">' +
-      '<header class="hb-head"><h1>Still worth it?</h1><p>Each bubble is a viral Dubai spot, sized by the buzz in the last ' + DATA.recentDays + ' days. Tap one to let the hype out.</p></header>' +
-      '<label class="hb-search"><input id="hbq" type="search" placeholder="Find a place" autocomplete="off" aria-label="Find a place"></label>' +
+    app.innerHTML = '<div class="hype">' + bubblesHead() + chips +
+      '<label class="hb-search"><input id="hbq" type="search" placeholder="' + (cat ? 'Find in this category' : 'Find a place') + '" autocomplete="off" aria-label="Find a place"></label>' +
       '<div class="hb-field" style="height:' + H + 'px">' + list.map(function (x, i) {
         var p = x.p, core = Math.max(0.18, Math.sqrt(x.b.real)), c = HUE[p.verdict ? p.label : 'None'] || HUE.None;
         return '<button class="hb' + (shaky(p) ? ' thin' : '') + '" data-pop="' + p.slug + '" data-name="' + esc((p.name + ' ' + p.kind).toLowerCase()) + '" aria-label="' + esc(p.name) + ', ' + Math.round(x.b.real * 100) + '% real visitors"' +
@@ -538,6 +557,7 @@
       }).join('') + '</div>' +
       '<div class="hb-key"><span><i class="k-core"></i>Real visitors</span><span><i class="k-shell"></i>Ads, brands and promos</span><span class="hb-key-n">% = real share · ? = too few visitors to be sure</span></div>' +
       '<button class="hb-list" data-list>Show as a list</button></div>';
+    showChip();
     var q = document.getElementById('hbq');
     q.addEventListener('input', function () {
       var t = q.value.trim().toLowerCase();
@@ -600,7 +620,9 @@
     var f = e.target.closest('[data-flag]');
     if (f) return vote(f.getAttribute('data-id'), f.getAttribute('data-flag'));
     var hb = e.target.closest('[data-pop],[data-list]');
-    if (hb) return hb.hasAttribute('data-list') ? go({ list: '1' }) : go({ place: hb.getAttribute('data-pop'), view: 'pop' });
+    if (hb) return hb.hasAttribute('data-list') ? go({ list: '1' }) : go({ place: hb.getAttribute('data-pop'), view: 'pop', cat: params().cat });
+    var ct = e.target.closest('[data-cat]');
+    if (ct) return go({ cat: ct.getAttribute('data-cat') }, true);
     var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-range],[data-video],[data-close]');
     if (e.target === sheet) return closeSheet();
     if (!t) return;
@@ -623,7 +645,7 @@
       go({ place: q.place, view: q.view, when: q.when, src: t.getAttribute('data-src'), r: q.r }, true);
       return window.scrollTo(0, y2);
     }
-    if (t.hasAttribute('data-back')) return q.view === 'pop' || !q.place ? go({}) : go({ place: q.place, view: 'pop' });
+    if (t.hasAttribute('data-back')) return q.view === 'pop' || !q.place ? go({ cat: q.cat }) : go({ place: q.place, view: 'pop', cat: q.cat });
     if (t.hasAttribute('data-video')) { var p = place(q.place); var v = p && video(p, t.getAttribute('data-video')); if (complete(v)) openSheet(p, v); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
