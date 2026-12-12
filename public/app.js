@@ -1,0 +1,247 @@
+(function () {
+  var app = document.getElementById('app');
+  var sheet = document.getElementById('sheet');
+  var DATA = null;
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var PLAT = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+    return String(n);
+  }
+  function day(iso) {
+    var p = iso.split('-');
+    return Number(p[2]) + ' ' + MON[Number(p[1]) - 1] + ' ' + p[0];
+  }
+  // A video is shown only when it has creator, platform, views and date.
+  function complete(v) {
+    return v && v.handle && PLAT[v.platform] && typeof v.views === 'number' && v.date;
+  }
+  function thumb(v, eager) {
+    var tile = '<span class="tile ' + esc(v.platform) + '">' + esc(PLAT[v.platform]) + '</span>';
+    var img = v.thumb
+      ? '<img src="' + esc(v.thumb) + '" alt="" ' + (eager ? '' : 'loading="lazy" ') + 'decoding="async" onerror="this.remove()">'
+      : '';
+    return '<span class="thumb">' + tile + img + '</span>';
+  }
+  function place(slug) {
+    for (var i = 0; i < DATA.places.length; i++) if (DATA.places[i].slug === slug) return DATA.places[i];
+    return null;
+  }
+  function video(p, id) {
+    for (var i = 0; i < p.videos.length; i++) if (p.videos[i].id === id) return p.videos[i];
+    return null;
+  }
+  function go(params, replace) {
+    var q = [];
+    for (var k in params) if (params[k]) q.push(k + '=' + encodeURIComponent(params[k]));
+    var url = location.pathname + (q.length ? '?' + q.join('&') : '');
+    history[replace ? 'replaceState' : 'pushState'](null, '', url);
+    render();
+    window.scrollTo(0, 0);
+  }
+  function metaLine(v) {
+    return PLAT[v.platform] + ' · ' + fmt(v.views) + ' views · ' + day(v.date);
+  }
+
+  /* ---------- search ---------- */
+  function renderSearch() {
+    var chips = DATA.places.map(function (p) {
+      return '<button class="chip" data-place="' + p.slug + '">' + esc(p.name) + '</button>';
+    }).join('');
+    app.innerHTML =
+      '<header class="brand"><h1>Still Worth It?</h1>' +
+      '<p class="sub">Is that viral Dubai place still worth going to? Answered from real TikTok and Instagram videos.</p></header>' +
+      '<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+      '<input id="q" type="search" placeholder="Search a place" autocomplete="off" aria-label="Search a place"></label>' +
+      '<div class="chips" id="chips">' + chips + '</div>' +
+      '<div id="results"></div>';
+    var q = document.getElementById('q');
+    q.addEventListener('input', function () { results(q.value); });
+    results('');
+  }
+  function results(text) {
+    var t = text.trim().toLowerCase();
+    var list = DATA.places.filter(function (p) {
+      return !t || (p.name + ' ' + p.kind).toLowerCase().indexOf(t) !== -1;
+    });
+    var el = document.getElementById('results');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty"><b>No videos about that place yet</b><span class="meta">Try one of the places above.</span></div>';
+      return;
+    }
+    el.innerHTML = '<ul class="rows">' + list.map(function (p) {
+      var top = p.videos.filter(complete).sort(function (a, b) { return b.views - a.views; })[0];
+      return '<li><button class="row" data-place="' + p.slug + '">' + thumb(top, true) +
+        '<span class="t"><b>' + esc(p.name) + '</b><span class="meta num">' + p.stats.videos + ' videos · ' + fmt(p.stats.views) + ' views</span></span>' +
+        '<span class="pill ' + p.label + '">' + p.label + '</span></button></li>';
+    }).join('') + '</ul>';
+  }
+
+  /* ---------- place ---------- */
+  function topBar(label) {
+    return '<div class="top"><button class="back" data-back aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="meta">' + esc(label) + '</span></div>';
+  }
+  function renderPlace(p) {
+    app.innerHTML = topBar('Search') +
+      '<div class="head"><h1>' + esc(p.name) + '</h1><span class="pill ' + p.label + '">' + p.label + '</span></div>' +
+      '<p class="reason" id="reason">' + esc(p.labelReason) + '</p>' +
+      '<div class="big"><div class="v num" id="bigv"></div><div class="l" id="bigl"></div></div>' +
+      '<div class="chart" id="chart" role="img" aria-label="Views on videos posted each week"></div>' +
+      '<div class="axis"><span>' + day(p.weeks[0].start) + '</span><span>' + day(p.weeks[p.weeks.length - 1].start) + '</span></div>' +
+      '<div id="weektop"></div>' +
+      '<p class="hint">Drag along the chart to see each week</p>' +
+      '<div class="stats">' +
+      '<div class="stat"><b>' + esc(p.stats.peakMonth) + '</b><span>peak month</span></div>' +
+      '<div class="stat"><b class="num">' + p.stats.recentVideos + '</b><span>videos in last ' + DATA.recentDays + ' days</span></div>' +
+      '<div class="stat"><b class="num">' + p.stats.videos + '</b><span>videos in total</span></div></div>' +
+      '<button class="cta" data-verdict="' + p.slug + '">Is it still worth it?</button>' +
+      '<p class="foot">Each point is the total views on the videos posted that week. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
+    chart(p);
+  }
+  function chart(p) {
+    var el = document.getElementById('chart');
+    var W = 390, H = 220, padT = 16, padB = 12, padX = 16;
+    var n = p.weeks.length;
+    var max = Math.max.apply(null, p.weeks.map(function (w) { return w.views; })) || 1;
+    function x(i) { return padX + (W - 2 * padX) * (n === 1 ? 0.5 : i / (n - 1)); }
+    function y(v) { return padT + (H - padT - padB) * (1 - v / max); }
+    var pts = p.weeks.map(function (w, i) { return x(i).toFixed(1) + ',' + y(w.views).toFixed(1); });
+    var line = 'M' + pts.join(' L');
+    var area = line + ' L' + x(n - 1).toFixed(1) + ',' + (H - padB) + ' L' + x(0).toFixed(1) + ',' + (H - padB) + ' Z';
+    el.innerHTML =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+      '<defs><clipPath id="clipL"><rect id="clipRect" x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs>' +
+      '<path d="' + line + '" fill="none" stroke="#E4E4E4" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+      '<g clip-path="url(#clipL)"><path d="' + area + '" fill="#00B86B" opacity=".10"/>' +
+      '<path d="' + line + '" fill="none" stroke="#00B86B" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>' +
+      '<line id="cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#111111" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<circle id="dot" r="5" fill="#00B86B" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '</svg>';
+    var cur = el.querySelector('#cur'), dot = el.querySelector('#dot'), clip = el.querySelector('#clipRect');
+    var bigv = document.getElementById('bigv'), bigl = document.getElementById('bigl'), wt = document.getElementById('weektop');
+    function show(i) {
+      if (i === null) {
+        bigv.textContent = fmt(p.stats.views);
+        bigl.textContent = 'views on ' + p.stats.videos + ' videos, ' + day(p.stats.first) + ' to ' + day(p.stats.last);
+        cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden');
+        clip.setAttribute('width', W); wt.innerHTML = '';
+        return;
+      }
+      var w = p.weeks[i];
+      bigv.textContent = fmt(w.views);
+      bigl.textContent = 'Week of ' + day(w.start) + ' · ' + (w.videos === 1 ? '1 video posted' : w.videos + ' videos posted');
+      cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.setAttribute('visibility', 'visible');
+      dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(w.views)); dot.setAttribute('visibility', 'visible');
+      clip.setAttribute('width', x(i));
+      el.setAttribute('data-week', w.start);
+      var v = w.top && video(p, w.top);
+      wt.innerHTML = complete(v)
+        ? '<button class="weektop" data-video="' + v.id + '">' + thumb(v, true) + '<span class="t"><b>Top that week: @' + esc(v.handle) + '</b><span class="meta num">' + metaLine(v) + '</span></span></button>'
+        : '<div class="weektop"><span class="t meta">No videos posted that week</span></div>';
+    }
+    function at(e) {
+      var r = el.getBoundingClientRect();
+      var f = (e.clientX - r.left - r.width * padX / W) / (r.width * (W - 2 * padX) / W);
+      show(Math.max(0, Math.min(n - 1, Math.round(f * (n - 1)))));
+    }
+    var down = false;
+    el.addEventListener('pointerdown', function (e) { down = true; try { el.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+    el.addEventListener('pointermove', function (e) { if (down || e.pointerType === 'mouse') at(e); });
+    el.addEventListener('pointerup', function () { down = false; });
+    el.addEventListener('pointercancel', function () { down = false; });
+    show(null);
+  }
+
+  /* ---------- verdict ---------- */
+  function renderVerdict(p, when) {
+    var recent = when === 'now';
+    var lines = p[when].map(function (l) {
+      var vs = l.sources.map(function (id) { return video(p, id); }).filter(complete);
+      if (!vs.length) return '';
+      return '<li><p>' + esc(l.text) + '</p><div class="srcs">' + vs.map(function (v) {
+        return '<button data-video="' + v.id + '" aria-label="Source: @' + esc(v.handle) + ' on ' + PLAT[v.platform] + '">' + thumb(v, true) + '</button>';
+      }).join('') + '<span>' + (vs.length === 1 ? '1 video' : vs.length + ' videos') + '</span></div></li>';
+    }).join('');
+    var quotes = p.quotes.filter(function (q) { return q.recent === recent && complete(video(p, q.source)); }).map(function (q) {
+      var v = video(p, q.source);
+      return '<button class="quote" data-video="' + v.id + '">' + thumb(v, false) + '<span><p>“' + esc(q.text) + '”</p><span class="meta num">@' + esc(v.handle) + ' · ' + metaLine(v) + '</span></span></button>';
+    }).join('');
+    var vids = p.videos.filter(function (v) { return complete(v) && v.recent === recent; }).sort(function (a, b) { return b.views - a.views; });
+    var cards = vids.map(function (v) {
+      return '<a class="card" href="' + esc(v.url) + '" target="_blank" rel="noopener">' +
+        '<span class="thumb">' + '<span class="tile ' + v.platform + '">' + PLAT[v.platform] + '</span>' +
+        (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') +
+        '<span class="plat">' + PLAT[v.platform] + '</span><span class="views num">' + fmt(v.views) + ' views</span></span>' +
+        '<span class="h">@' + esc(v.handle) + '</span><span class="d num">' + day(v.date) + '</span></a>';
+    }).join('');
+    app.innerHTML = topBar(p.name) +
+      '<span class="pill ' + p.label + '">' + p.label + '</span>' +
+      '<div class="call">' + esc(p.call) + '</div>' +
+      '<p class="sub" style="margin:0;font-size:16px">' + esc(p.summary) + '</p>' +
+      '<div class="seg" role="tablist"><button role="tab" data-when="then" aria-selected="' + !recent + '">Then</button><button role="tab" data-when="now" aria-selected="' + recent + '">Now</button></div>' +
+      '<p class="segnote">' + (recent ? 'Videos posted in the last ' + DATA.recentDays + ' days' : 'Videos posted more than ' + DATA.recentDays + ' days ago') + ' · ' + vids.length + ' videos</p>' +
+      '<ul class="lines">' + lines + '</ul>' +
+      '<h2>Often mentioned</h2><div class="tags">' + p.tags.map(function (t) { return '<span class="tag">' + esc(t.tag) + ' <b class="num">' + t.count + '</b></span>'; }).join('') + '</div>' +
+      '<p class="segnote">Number of videos, out of ' + p.stats.videos + ', that mention each one.</p>' +
+      (quotes ? '<h2>In their words</h2>' + quotes : '') +
+      '<h2>The videos</h2><div class="grid">' + cards + '</div>' +
+      '<p class="foot">Summary lines are written from the captions and transcripts of the videos shown under them. View counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
+  }
+
+  /* ---------- sheet ---------- */
+  function openSheet(p, v) {
+    sheet.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd">' + thumb(v, true) +
+      '<div class="t"><b>@' + esc(v.handle) + '</b><span class="meta num">' + metaLine(v) + '</span>' +
+      (v.followers != null ? '<br><span class="meta num">' + fmt(v.followers) + ' followers</span>' : '') + '</div>' +
+      '<button class="x" data-close aria-label="Close">×</button></div>' +
+      (v.caption ? '<p class="cap">' + esc(v.caption) + '</p>' : '') +
+      '<a class="cta" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open on ' + PLAT[v.platform] + '</a></div>';
+    sheet.hidden = false;
+  }
+  function closeSheet() { sheet.hidden = true; sheet.innerHTML = ''; }
+
+  /* ---------- router ---------- */
+  function params() {
+    var o = {};
+    location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
+      if (!kv) return; var i = kv.indexOf('='); o[decodeURIComponent(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1));
+    });
+    return o;
+  }
+  function render() {
+    closeSheet();
+    var q = params(), p = q.place && place(q.place);
+    if (!p) { document.title = 'Still Worth It?'; return renderSearch(); }
+    document.title = p.name + ' · Still Worth It?';
+    if (q.view === 'verdict') return renderVerdict(p, q.when === 'then' ? 'then' : 'now');
+    renderPlace(p);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-video],[data-close]');
+    if (e.target === sheet) return closeSheet();
+    if (!t) return;
+    var q = params();
+    if (t.hasAttribute('data-close')) return closeSheet();
+    if (t.hasAttribute('data-place')) return go({ place: t.getAttribute('data-place') });
+    if (t.hasAttribute('data-verdict')) return go({ place: t.getAttribute('data-verdict'), view: 'verdict' });
+    if (t.hasAttribute('data-when')) {
+      var y = window.scrollY;
+      go({ place: q.place, view: 'verdict', when: t.getAttribute('data-when') }, true);
+      return window.scrollTo(0, y);
+    }
+    if (t.hasAttribute('data-back')) return q.view === 'verdict' ? go({ place: q.place }) : go({});
+    if (t.hasAttribute('data-video')) { var p = place(q.place); var v = p && video(p, t.getAttribute('data-video')); if (complete(v)) openSheet(p, v); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+  window.addEventListener('popstate', render);
+
+  fetch('data.json').then(function (r) { return r.json(); }).then(function (d) { DATA = d; render(); })
+    .catch(function () { app.innerHTML = '<p class="empty"><b>Could not load the video data</b></p>'; });
+})();

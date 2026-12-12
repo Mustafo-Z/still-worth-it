@@ -1,0 +1,31 @@
+{
+ "slug": "museum-of-the-future",
+ "label": "Steady",
+ "labelReason": "Videos posted in {monthsOver1M} different months since {firstMonth} drew over 1M views each.",
+ "call": "Check before you go",
+ "summary": "People keep filming it, but one recent video says it closed on 1 September 2026 for a revamp. We could not confirm that from other videos.",
+ "then": [
+  {"text": "Visitors filmed the inside: a tour set in the year 2071 with AI, space and sustainability exhibits.", "sources": ["cc55b4"]},
+  {"text": "Creators used it as a set: a guide being asked why space is cold, posted on Instagram and TikTok.", "sources": ["8bc27c", "787805"]},
+  {"text": "The most-viewed video is a #LearnOnTikTok campaign with the museum, not a visit.", "sources": ["90f25f"]}
+ ],
+ "now": [
+  {"text": "One video says the museum closed on 1 September 2026 for a full revamp, with new experiences due in the first quarter of 2027.", "sources": ["538e9e"]},
+  {"text": "Recent creators show the building from outside: an artist drawing it, a 1:200 scale model, a night shot.", "sources": ["5a10e5", "f060bd", "3b5c3e"]},
+  {"text": "The museum's own account is posting hiring ads and a T-shirt.", "sources": ["705b2b", "aaf1ed", "93b355", "9e872d", "18d925", "13b726"]},
+  {"text": "A speaker says she gave a TED talk at the museum during Dubai Future Week.", "sources": ["174ff7"]}
+ ],
+ "tags": [
+  {"tag": "Landmark", "match": "landmark|iconic"},
+  {"tag": "Architecture", "match": "architect|building|scale\\s*model"},
+  {"tag": "Dubai Future Week", "match": "future\\s*week"},
+  {"tag": "Hiring", "match": "futureperfects"},
+  {"tag": "Closed for revamp", "match": "closed for a full revamp"}
+ ],
+ "quotes": [
+  {"text": "This is more than just a museum.", "source": "cc55b4", "from": "transcript"},
+  {"text": "Promised for 2017. It opened in 2022. Now it's closed.", "source": "538e9e", "from": "caption"},
+  {"text": "This building is poetry in real life.", "source": "3b5c3e", "from": "caption"},
+  {"text": "it’s not just a museum, it’s a symbol of what’s possible", "source": "5a10e5", "from": "caption"}
+ ]
+}

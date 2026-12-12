@@ -1,0 +1,31 @@
+{
+ "slug": "kagura",
+ "label": "Peaked",
+ "labelReason": "Videos posted in {peakMonth} drew {peakViews} views. Videos from the last 60 days total {last60Views}.",
+ "call": "Worth it",
+ "summary": "The buzz has gone, the deal has not. Nobody in these videos says it got worse.",
+ "then": [
+  {"text": "Creators sold it as an unlimited sushi and hot pot buffet for AED 139, or AED 119 at weekday lunch.", "sources": ["c2d65a", "1b1bf4", "44062d", "480314", "76cdf0", "cf349a", "83de4e"]},
+  {"text": "The two most-viewed videos both gave the price as the reason to go.", "sources": ["83de4e", "44062d"]},
+  {"text": "Reviewers praised the variety, the Japanese-style interior and the private seating.", "sources": ["1b1bf4", "76cdf0", "c2d65a"]}
+ ],
+ "now": [
+  {"text": "Recent videos push set meals instead of the buffet: a Wagyu hot pot set for AED 128 and 9 dishes for AED 199.", "sources": ["e52619", "f768d3", "d7b841", "24753b", "bcaad2", "d7e10b"]},
+  {"text": "Eight of the nine recent videos come from one account, @cruizine_.", "sources": ["f768d3", "d7b841", "24753b", "d24777", "08c31a", "bcaad2", "d7e10b", "69c37c"]},
+  {"text": "None of the recent videos has passed 16K views.", "sources": ["e52619", "f768d3"]}
+ ],
+ "tags": [
+  {"tag": "Unlimited buffet", "match": "unlimited"},
+  {"tag": "Hot pot", "match": "hot\\s*pot|hotpot|هوت بوت"},
+  {"tag": "Sushi", "match": "sushi"},
+  {"tag": "Wagyu", "match": "wagyu|الواجيو|الواقي"},
+  {"tag": "AED 139", "match": "\\b139\\b"},
+  {"tag": "International City", "match": "international\\s*city"}
+ ],
+ "quotes": [
+  {"text": "Not every buffet is worth the hype... but this one definitely is.", "source": "44062d", "from": "caption"},
+  {"text": "I have tried a lot of hotpot restaurants around Dubai, but this one definitely stands out.", "source": "1b1bf4", "from": "transcript"},
+  {"text": "My only advice, go hungry.", "source": "44062d", "from": "transcript"},
+  {"text": "Wagyu beef that literally melts in your mouth", "source": "f768d3", "from": "caption"}
+ ]
+}

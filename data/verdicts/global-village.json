@@ -1,0 +1,32 @@
+{
+ "slug": "global-village",
+ "label": "Seasonal",
+ "labelReason": "It closes for summer. {last60Count} videos in the last 60 days, after season 31 opened on 14 October 2026.",
+ "call": "Worth it, in season",
+ "summary": "Season 31 is open now. Last season closed on 10 May, so go before summer.",
+ "then": [
+  {"text": "It only opens for part of the year: season 30 ran from 15 October 2025 to 10 May 2026, and season 31 opened on 14 October 2026.", "sources": ["bc62fc59", "a66a98", "c82a"]},
+  {"text": "The most-viewed video of last season was the Ramadan iftar cannon.", "sources": ["c4cc4b"]},
+  {"text": "One visitor counted more than 90 country pavilions and spent AED 302 in an hour.", "sources": ["41e48b"]}
+ ],
+ "now": [
+  {"text": "The Christmas tree is lit, with a festive market, drone shows and fireworks.", "sources": ["8d28b4", "8fe3fe", "91c573"]},
+  {"text": "Food is what recent visitors film: mango sticky rice at the floating market, hot dogs, cake near the Africa pavilion.", "sources": ["786ccb", "209b75", "e937ba", "f7541e"]},
+  {"text": "Entry is listed at AED 25.", "sources": ["44209e"]},
+  {"text": "Pavilion shops post too: perfume discounts at the India pavilion, Yemeni spices, Iraqi hoodies.", "sources": ["ee2cba", "1bb02d", "8f95fb"]}
+ ],
+ "tags": [
+  {"tag": "Food", "match": "food|eat|stomach|tiramisu|ice\\s*cream|hot dog|كيك|أكل"},
+  {"tag": "Pavilions", "match": "pavil+ion|جناح"},
+  {"tag": "Family", "match": "famil"},
+  {"tag": "Fireworks", "match": "firework"},
+  {"tag": "Christmas", "match": "christmas|festive"},
+  {"tag": "New season", "match": "season|الموسم"}
+ ],
+ "quotes": [
+  {"text": "Over 90 countries in one place, only at Global Village in Dubai", "source": "41e48b", "from": "caption"},
+  {"text": "Season 31 of Global Village opens on 14 October at 6 PM.", "source": "a66a98", "from": "caption"},
+  {"text": "disclaimer: go with an empty stomach!", "source": "f7541e", "from": "caption"},
+  {"text": "The festive season has officially begun at Global Village!", "source": "8d28b4", "from": "caption"}
+ ]
+}

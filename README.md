@@ -14,4 +14,16 @@ Hard rule: zero placeholder content. Every creator, number, caption and thumbnai
 - `design/notes.md` - layout, type, colour and spacing for the 3 screens
 - `scripts/` - the two scripts that turn `data/raw` into `data/candidates` and `data/places`
 
-The app itself is not built yet.
+- `data/verdicts/` - hand-written verdict lines, tags and quotes per place, each tied to source video ids
+- `public/` - the app: static HTML, CSS and JS, plus `data.json` and `thumbs/` built by `scripts/build_app.py`
+
+## Run
+
+```
+python3 scripts/build_app.py      # rebuilds public/data.json and downloads thumbnails
+cd public && python3 -m http.server 8000
+```
+
+Open `/` for search, or `/?place=kagura` (also `global-village`, `museum-of-the-future`) to jump to a place.
+
+`build_app.py` computes every number shown in the app from the Oriane rows, and stops if a quote is not a verbatim part of its source video's caption or transcript. It also leaves out rows that only mention a place in passing (listed in the script).
