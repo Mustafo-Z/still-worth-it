@@ -40,7 +40,8 @@
   }
   // The trend pill; places without a verdict get a grey one, flagged verdicts a "Check" pill.
   function pill(p, mode) {
-    var trend = p.verdict ? '<span class="pill ' + esc(p.label) + '">' + esc(p.label) + '</span>' : '<span class="pill None">No verdict yet</span>';
+    var lb = p.verdict ? p.label : (p.trust && p.trust.labelAll) || 'Steady';
+    var trend = '<span class="pill ' + esc(lb) + '">' + esc(lb) + '</span>';
     if (!p.check) return trend;
     var check = '<span class="pill Check">Check</span>';
     return mode === 'both' ? '<span class="pills">' + trend + check + '</span>' : check;
@@ -455,8 +456,7 @@
         '<span class="plat">' + plats.join(' + ') + '</span>' + srcBadge(v) + '<span class="views num">' + fmt(views) + ' views</span></span>' +
         '<span class="h">@' + esc(v.handle) + '</span><span class="d num">' + day(v.date) + (all.length > 1 ? ' · posted ' + all.length + ' times' : '') + '</span></a>';
     }).join('');
-    var call = p.verdict ? p.call : 'No verdict yet';
-    var summary = p.verdict ? p.summary : 'These are real videos about it from Oriane. We have not summarised them into a verdict yet.';
+    var a = auto(p), call = a.call, summary = a.sum;
     app.innerHTML = topBar(p.name) +
       pill(p) +
       '<div class="call">' + esc(call) + '</div>' +
@@ -766,26 +766,67 @@
   // Hype share: the part of the views on posts by the place itself, brands, media, ads and promos.
   function band(h) { return h >= 0.65 ? 'over' : h >= 0.35 ? 'bal' : 'low'; }
   var BAND = { over: ['Overhyped', '#C2461A'], bal: ['Balanced', '#C9962B'], low: ['Low hype', '#1F7A4D'] };
+  // Every place gets a call. Hand-written verdicts win; the rest are read straight from the pulled videos.
+  var POP_AT = 0.9;
+  function auto(p) {
+    if (p.verdict) return { call: p.call, sum: p.summary };
+    var b = buzz(p), t = p.trust || {}, h = 1 - b.real, s = p.stats || {}, call, sum;
+    var who = t.voices ? t.voices + ' regular visitor' + (t.voices === 1 ? '' : 's') : 'no regular visitors';
+    var fading = /Peaked|Cooling/.test(t.labelAll || '');
+    if (!b.recent) { call = 'Gone quiet'; sum = 'Nobody has posted about it in the last ' + DATA.recentDays + ' days. Its videos peaked in ' + s.peakMonth + ' with ' + fmt(s.peakViews) + ' views.'; }
+    else {
+      call = h >= POP_AT ? 'Popped: it’s all hype' : h >= 0.65 ? 'Mostly hype' : h >= 0.35 ? 'Half hype, half real' : 'Real buzz';
+      sum = 'In the last ' + DATA.recentDays + ' days, ' + who + ' posted about it' + (t.voices ? ', bringing ' + Math.round(b.real * 100) + '% of the ' + fmt(b.views) + ' views' : '') + '. ' +
+        (h >= 0.35 ? 'The rest is on posts by the place itself, brands, media and ads. ' : 'Most of the buzz is people who went. ') +
+        (fading ? 'Views peaked in ' + s.peakMonth + ' and are fading.' : 'Views are still coming in.');
+    }
+    return { call: call, sum: sum };
+  }
   function shaky(p) { var t = p.trust || {}; return (t.flags || []).indexOf('thin') >= 0; }
 
-  // Greedy circle packing: biggest first, each next one as high up as it fits.
+  // Circle packing: biggest first, each one as high up as it fits. A bubble's name sits in a box under it.
   function pack(items, W) {
     var gap = 10, placed = [];
-    items.forEach(function (it, i) {
-      var R = it.r + 26, half = Math.max(it.r, 58); // room for the name under the bubble
-      if (!i) { it.x = W / 2; it.y = R; placed.push(it); return; }
-      var best = null;
-      placed.forEach(function (o) {
-        for (var a = 0; a < 360; a += 10) {
-          var d = o.r + 26 + R + gap, x = o.x + d * Math.cos(a * Math.PI / 180), y = o.y + d * Math.sin(a * Math.PI / 180);
-          if (x - half < 0 || x + half > W || y - R < 0) continue;
-          var ok = placed.every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + 26 + R + gap; });
-          if (ok && (!best || y < best.y - 0.5 || (Math.abs(y - best.y) < 0.5 && Math.abs(x - W / 2) < Math.abs(best.x - W / 2)))) best = { x: x, y: y };
-        }
+    function label(o, x, y) { var hw = Math.max(o.r, 60); return [x - hw, y + o.r, x + hw, y + o.r + 54]; }
+    function boxHit(a, b) { return a[0] < b[2] + gap && b[0] < a[2] + gap && a[1] < b[3] + gap && b[1] < a[3] + gap; }
+    function circBox(cx, cy, r, b) {
+      var dx = Math.max(b[0] - cx, 0, cx - b[2]), dy = Math.max(b[1] - cy, 0, cy - b[3]);
+      return Math.hypot(dx, dy) < r + gap;
+    }
+    function fits(it, x, y) {
+      var L = label(it, x, y);
+      if (L[0] < 0 || L[2] > W || y - it.r < 0) return false;
+      return placed.every(function (q) {
+        var Q = label(q, q.x, q.y);
+        return Math.hypot(q.x - x, q.y - y) >= q.r + it.r + gap && !boxHit(L, Q) && !circBox(q.x, q.y, q.r, L) && !circBox(x, y, it.r, Q);
       });
-      it.x = best ? best.x : W / 2; it.y = best ? best.y : R; placed.push(it);
+    }
+    items.forEach(function (it) {
+      var best = null;
+      for (var y = it.r; !best && y < 8000; y += 6) {
+        for (var x = it.r; x <= W - it.r; x += 6) {
+          if (fits(it, x, y) && (!best || Math.abs(x - W / 2) < Math.abs(best.x - W / 2))) best = { x: x, y: y };
+        }
+      }
+      it.x = best ? best.x : W / 2; it.y = best ? best.y : it.r; placed.push(it);
     });
-    return Math.max.apply(null, placed.map(function (o) { return o.y + o.r + 44; }));
+    return Math.max.apply(null, placed.map(function (o) { return o.y + o.r + 60; }));
+  }
+
+  // One bubble: clear glass that fills with hype. Full ones pop.
+  var seenPop = {};
+  function bubble(p, size, extra) {
+    var h = 1 - buzz(p).real, k = band(h), popped = h >= POP_AT, pct = Math.round(h * 100);
+    var drops = '';
+    for (var i = 0; i < 10; i++) drops += '<i style="--a:' + (i * 36 + (i % 3) * 9) + 'deg;--d:' + (0.55 + (i * 7) % 5 * 0.12) + ';--s:' + (5 + (i * 3) % 6) + 'px"></i>';
+    // pops once per visit; a re-render in the first moments replays it instead of skipping it
+    var key = p.slug + size, now = Date.now();
+    if (popped && !seenPop[key]) seenPop[key] = now;
+    var fresh = popped && now - seenPop[key] < 1500;
+    return '<span class="bb ' + k + (popped ? ' popped' + (fresh ? ' fresh' : '') : '') + (extra || '') + '" style="--c:' + BAND[k][1] + ';--h:' + h.toFixed(3) + '">' +
+      '<span class="bb-glass"><span class="bb-fill"></span></span>' +
+      '<span class="bb-drops">' + drops + '</span><span class="bb-puddle"><i></i><i></i></span>' +
+      '<span class="bb-pct"><b class="num">' + pct + '%</b><small>' + (popped ? 'popped' : 'hype') + '</small></span></span>';
   }
 
   // The landing page: category stories on top, then one bubble per place.
@@ -793,29 +834,27 @@
     var W = Math.min(app.clientWidth || 358, 448) - 32;
     var c = cat(params().cat || ''), cat0 = c.key;
     var list = catPlaces(c).map(function (p) { return { p: p, b: buzz(p) }; });
-    var intro = '<p class="hb-intro">The bigger the bubble, the more of a place’s views are hype, not visitors. The biggest are about to pop. Tap one to let the hype out.</p>';
+    var intro = '<p class="hb-intro">Each bubble fills up with hype: views on posts by the place itself, brands, media and ads. The clear part is real visitors. When a bubble is full, it pops. Tap one to see why.</p>';
     if (!list.length) {
       app.innerHTML = topRow(c) + '<div class="hype">' + emptyCat(c, 'data-cat') + '</div>' + nav('home');
       return centerCat();
     }
     var max = Math.max.apply(null, list.map(function (x) { return x.b.views; })) || 1;
-    // Area is to scale with the hype share; 24px floor so the number stays readable.
-    list.forEach(function (x) { x.h = 1 - x.b.real; x.r = Math.max(24, W * 0.24 * Math.sqrt(x.h)); });
+    // Size is the buzz (views in the last 60 days); the fill is the hype share.
+    list.forEach(function (x) { x.r = Math.round(Math.min(W / 4.4, 36 + 34 * Math.sqrt(x.b.views / max))); });
     list.sort(function (a, b) { return b.r - a.r; });
     var H = pack(list, W);
     app.innerHTML = topRow(c) + '<div class="hype">' + intro +
       '<label class="hb-search"><input id="hbq" type="search" placeholder="' + (cat0 ? 'Find in ' + esc(c.name) : 'Find a place') + '" autocomplete="off" aria-label="Find a place"></label>' +
       '<div class="hb-field" style="height:' + H + 'px">' + list.map(function (x, i) {
-        var p = x.p, k = band(x.h), pct = Math.round(x.h * 100);
-        return '<button class="hb ' + k + (shaky(p) ? ' thin' : '') + '" data-pop="' + p.slug + '" data-name="' + esc((p.name + ' ' + p.kind).toLowerCase()) + '" aria-label="' + esc(p.name) + ', ' + pct + '% hype, ' + BAND[k][0] + '"' +
-          ' style="--r:' + x.r.toFixed(1) + 'px;--c:' + BAND[k][1] + ';left:' + (x.x - x.r).toFixed(1) + 'px;top:' + (x.y - x.r - 12).toFixed(1) + 'px;animation-delay:-' + (i * 0.7).toFixed(1) + 's">' +
-          '<span class="hb-shell"></span>' +
-          '<span class="hb-pct num">' + pct + '%' + (shaky(p) ? '?' : '') + '</span>' +
-          '<span class="hb-name">' + esc(p.name) + '<em>' + BAND[k][0] + '</em></span></button>';
+        var p = x.p, h = 1 - x.b.real, k = band(h), word = h >= POP_AT ? 'Popped' : BAND[k][0];
+        return '<button class="hb" data-pop="' + p.slug + '" data-name="' + esc((p.name + ' ' + p.kind).toLowerCase()) + '" aria-label="' + esc(p.name) + ', ' + Math.round(h * 100) + '% hype, ' + word + '"' +
+          ' style="--r:' + x.r + 'px;--c:' + BAND[k][1] + ';--i:' + i + ';left:' + (x.x - x.r) + 'px;top:' + (x.y - x.r) + 'px">' +
+          bubble(p, 'sm') + '<span class="hb-name">' + esc(p.name) + '<em>' + word + '</em></span></button>';
       }).join('') + '</div>' +
-      '<div class="hb-key"><p>How to read it</p><div class="hb-scale">' + ['low', 'bal', 'over'].map(function (k, n) {
-        return '<span><i class="' + k + '" style="--c:' + BAND[k][1] + ';--s:' + [18, 30, 44][n] + 'px"></i><b>' + BAND[k][0] + '</b><small>' + ['under 35%', '35 to 65%', 'over 65%'][n] + '</small></span>';
-      }).join('') + '</div><span class="hb-key-n">The number is the hype share: how much of the last ' + DATA.recentDays + ' days of views are on posts by the place itself, brands, media, ads and promos, not regular visitors. Bubble size is drawn to that number. ? = too few visitors to be sure.</span></div>' +
+      '<div class="hb-key"><p>How to read it</p><div class="hb-scale">' + [[0.2, 'low', 'Low hype', 'under 35%'], [0.5, 'bal', 'Balanced', '35 to 65%'], [0.8, 'over', 'Overhyped', '65 to 90%'], [1, 'over', 'Popped', '90% and up']].map(function (e) {
+        return '<span><i class="bb-mini' + (e[0] >= 1 ? ' gone' : '') + '" style="--c:' + BAND[e[1]][1] + ';--h:' + e[0] + '"></i><b>' + e[2] + '</b><small>' + e[3] + '</small></span>';
+      }).join('') + '</div><span class="hb-key-n">The fill is the hype share: how much of the last ' + DATA.recentDays + ' days of views are on posts by the place itself, brands, media, ads and promos, not regular visitors. A bigger bubble had more views. A popped one has almost nobody but marketing talking about it.</span></div>' +
       '<button class="hb-list" data-nav="feed">See them as a feed</button></div>' + nav('home');
     centerCat();
     var q = document.getElementById('hbq');
@@ -825,72 +864,21 @@
     });
   }
 
-  function gauge(x, wobble) {
-    // Half circle, left = mostly hype, right = real deal.
-    var R = 120, cx = 140, cy = 132;
-    if (wobble) x = Math.min(0.94, Math.max(0.06, x)); // keep the trembling needle on the arc
-    function pt(f, r) { var a = Math.PI * (1 - f); return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy - r * Math.sin(a)).toFixed(1); }
-    function arc(f0, f1, col) { return '<path d="M' + pt(f0, R) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(f1, R) + '" stroke="' + col + '" stroke-width="16" fill="none" stroke-linecap="butt"/>'; }
-    return '<div class="hb-gauge' + (wobble ? ' wobble' : '') + '" style="--deg:' + (x * 180 - 90).toFixed(1) + 'deg">' +
-      '<svg viewBox="0 0 280 150" aria-hidden="true">' + arc(0, 0.348, '#9CCFB0') + arc(0.352, 0.648, '#F3C98B') + arc(0.652, 1, '#F1B9A4') +
-      '<g class="needle"><line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R + 10) + '" stroke="#17382F" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#17382F"/></g></svg>' +
-      '<div class="hb-gl"><span>Low hype</span><span>Balanced</span><span>Overhyped</span></div></div>';
-  }
-
   function renderPop(p) {
-    var b = buzz(p), t = p.trust || {}, c = BAND[band(1 - b.real)][1], core = Math.max(0.18, Math.sqrt(b.real));
+    var b = buzz(p), t = p.trust || {}, h = 1 - b.real, k = band(h), a = auto(p);
     var notes = [];
-    if (shaky(p)) notes.push('Only ' + t.voices + ' regular visitor' + (t.voices === 1 ? '' : 's') + ' posted lately, so the needle can’t settle.');
+    if (shaky(p) && t.voices) notes.push('Only ' + t.voices + ' regular visitor' + (t.voices === 1 ? '' : 's') + ' posted lately, so this could change quickly.');
     if (t.oneVoice) notes.push('@' + t.oneVoice.handle + ' posted ' + t.oneVoice.videos + ' of the ' + t.oneVoice.of + ' recent videos.');
     if ((t.flags || []).indexOf('trendShift') >= 0) notes.push('Without ads and brand posts the trend reads ' + t.labelVisitors + ', not ' + t.labelAll + '.');
-    var h = 1 - b.real, k = band(h), S = 230, line = S * Math.sqrt(0.65);
     app.innerHTML = '<div class="hype pop">' + topBar('All places') +
       '<h1 class="pop-name">' + esc(p.name) + '</h1><p class="pop-kind">' + esc(p.kind) + '</p>' +
-      '<div class="fill-stage' + (k === 'over' ? ' will-pop' : '') + '" style="--S:' + S + 'px;--line:' + line.toFixed(1) + 'px" role="img" aria-label="' + Math.round(h * 100) + '% hype, ' + BAND[k][0] + '">' +
-      '<span class="fill-line"><em>pops here · 65%</em></span><span class="fill-b" id="fb"><b class="num" id="fn">0%</b></span></div>' +
-      '<p class="fill-say" id="fs">Filling with hype…</p>' +
-      '<div class="pop-read">' + gauge(1 - b.real, shaky(p)) +
-      '<p class="pop-score"><b class="num">' + Math.round((1 - b.real) * 100) + '% hype.</b> That share of ' + (b.recent ? 'the last ' + DATA.recentDays + ' days’' : 'all') + ' views is on posts by the place itself, brands, media, ads and promos. <span>' + BAND[band(1 - b.real)][0] + (shaky(p) ? ', but shaky' : '') + '.</span></p>' +
-      (p.verdict ? '<p class="pop-sum">' + esc(p.summary) + '</p>' : '') +
+      '<div class="pop-stage">' + bubble(p, 'lg', ' big') + '</div>' +
+      '<div class="pop-read"><p class="pop-call" style="--c:' + BAND[k][1] + '">' + esc(a.call) + '</p>' +
+      '<p class="pop-sum">' + esc(a.sum) + '</p>' +
       (notes.length ? '<ul class="pop-notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
       '<div class="been" id="been">' + beenBox(p) + '</div>' +
-      '<div class="pop-go"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'See the videos behind it' : 'See the videos') + '</button>' +
+      '<div class="pop-go"><button class="cta" data-verdict="' + p.slug + '">See the videos behind it</button>' +
       '<button class="pop-alt" data-replay="' + p.slug + '">Replay the hype, month by month</button><button class="pop-alt" data-place="' + p.slug + '">See the trend</button></div></div></div>';
-    fillUp(h, k, S, shaky(p));
-  }
-  // The bubble fills from empty to the place's hype share, area to scale. Past the 65% line it bursts.
-  function fillUp(h, k, S, thin) {
-    var B = document.getElementById('fb'), N = document.getElementById('fn'), say = document.getElementById('fs');
-    var still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
-    function set(x) {
-      var kk = band(x), d = Math.max(34, S * Math.sqrt(x));
-      B.style.width = B.style.height = d + 'px'; B.style.setProperty('--c', BAND[kk][1]);
-      B.classList.toggle('tight', x >= 0.65);
-      N.textContent = Math.round(x * 100) + '%' + (thin && x === h ? '?' : '');
-    }
-    function done() {
-      say.innerHTML = k === 'over' ? '<b style="color:' + BAND.over[1] + '">Popped.</b> Past 65% hype is more noise than visitors.'
-        : k === 'bal' ? '<b style="color:' + BAND.bal[1] + '">Balanced.</b> About half hype, half visitors. It holds.'
-        : '<b style="color:' + BAND.low[1] + '">Low hype.</b> Mostly real visitors. Nowhere near popping.';
-      say.classList.add('on');
-    }
-    if (still) { set(h); return done(); }
-    var t0 = null, dur = 900 + 1500 * h;
-    requestAnimationFrame(function step(now) {
-      if (!B.isConnected) return;
-      if (t0 === null) t0 = now;
-      var u = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - u, 2.2);
-      set(u < 1 ? h * e : h);
-      if (u < 1) return requestAnimationFrame(step);
-      if (k !== 'over') { B.classList.add('rest'); return done(); }
-      B.classList.add('swell');
-      setTimeout(function () {
-        if (!B.isConnected) return;
-        burst(B, BAND.over[1]);
-        B.classList.remove('swell', 'tight'); B.classList.add('popped'); B.style.width = B.style.height = '64px';
-        done();
-      }, 620);
-    });
   }
 
   /* ---------- visitor vote: proof of visit first, then one vote per phone ---------- */
@@ -1118,7 +1106,12 @@
     }
     document.title = p.name + ' · Still Worth It?';
     if (q.view === 'verdict') return renderVerdict(p, q.when === 'then' ? 'then' : 'now');
-    if (q.view === 'pop') return renderPop(p);
+    if (q.view === 'pop') {
+      renderPop(p);
+      var big = app.querySelector('.bb.big.fresh');
+      if (big) setTimeout(function () { if (big.isConnected) burst(big, getComputedStyle(big).getPropertyValue('--c').trim()); }, 1750);
+      return;
+    }
     if (q.view === 'replay') return renderReplay(p);
     renderPlace(p);
   }
