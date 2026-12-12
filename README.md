@@ -28,3 +28,20 @@ cd public && python3 -m http.server 8000
 Open `/` for search, or `/?place=kagura` (also `global-village`, `museum-of-the-future`) to jump to a place.
 
 `build_app.py` computes every number shown in the app from the Oriane rows, and stops if a quote is not a verbatim part of its source video's caption or transcript. It also leaves out rows that only mention a place in passing (listed in the script).
+
+## Ads and posts that sell
+
+`build_app.py` tags who posted each video (the place, a Dubai tourism account, a business, a campaign, or a disclosed ad). `scripts/bias.py` then checks the posts left as regular visitors for two more things:
+
+- more disclosures: invited, hosted by, in partnership with, #collab, #pr, complimentary... (tagged `paid`)
+- undisclosed selling: discount codes, "% off", "book now", "link in bio", giveaways (tagged `promo`, shown as a Promo badge)
+
+Only posts with no tag count as independent. For the last 60 days the build adds a `trust` block per place, and the verdict screen turns its flags into plain warnings:
+
+- `thin`: fewer than 3 regular visitors posted
+- `oneVoice`: one account posted at least half of the recent videos
+- `promoHeavy`: half or more of recent views are on tagged posts
+- `trendShift`: the trend computed from visitors only differs from the one computed from all posts
+
+`thin`, `promoHeavy` and `trendShift` add a Check pill next to the hand-written label. Verdict lines say how many of their sources are tagged posts. To clear a false match, add the id's end to `NOT_AD` in `scripts/bias.py`.
+

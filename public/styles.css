@@ -55,6 +55,7 @@ h2 + .srcseg{margin:0 0 12px}
 .src.venue,.src.tourism{background:#E4EEFD;color:#1D5FD1}
 .src.brand{background:#EFE8FC;color:#7A4FD6}
 .src.paid,.src.campaign{background:#FFF1D6;color:#B26A00}
+.src.promo{background:#FDE7E7;color:#C62828}
 .card .src{position:absolute;right:8px;top:9px}
 .srcnote{margin:12px 0 0;font-size:14px;color:var(--g700)}
 
@@ -128,3 +129,15 @@ h2 + .srcseg{margin:0 0 12px}
 .sheet .x{width:44px;height:44px;margin:-8px -8px 0 0;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:22px;color:var(--g700)}
 .sheet .cta{margin-top:16px;text-decoration:none}
 .sheet .alt{display:flex;align-items:center;justify-content:center;height:44px;margin-top:8px;border-radius:12px;border:1px solid var(--g200);font-size:14px;font-weight:500;text-decoration:none}
+
+/* who is behind the recent views */
+.who .stack{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--g50)}
+.stack span,.legend i{display:block}
+.w-visitor{background:#00B86B}.w-promo{background:#C62828}.w-paid{background:#F0A23B}.w-brand{background:#7A4FD6}.w-venue{background:#1D5FD1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--g700)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px}
+.legend b{font-weight:500;color:var(--ink)}
+.notes{list-style:none;margin:12px 0 0;padding:0}
+.notes li{position:relative;padding:10px 12px 10px 34px;margin-top:6px;border-radius:12px;background:#FFF6E6;color:#6B4200;font-size:14px}
+.notes li::before{content:"!";position:absolute;left:12px;top:10px;width:16px;height:16px;border-radius:999px;background:#B26A00;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}

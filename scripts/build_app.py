@@ -12,6 +12,8 @@ the copies are grouped: the most-viewed one carries the others in "also", and th
 get "dupOf". Counts still include every video; the app shows each group as one card.
 """
 import json, os, re, datetime, collections, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bias  # undisclosed promos and the trust flags
 
 TODAY = datetime.date(2026, 12, 12)
 RECENT_DAYS = 60
@@ -59,7 +61,7 @@ def source_of(slug, r):
     if h in BRANDS: return "brand", None
     m = PAID_RE.search(video_text(r))
     if m and not any(r["id"].endswith(x) for x in NOT_PAID): return "paid", m.group(0)
-    return None, None
+    return bias.extra(r, video_text(r))
 
 GENERIC_REASON = "Videos posted in {peakMonth} drew {peakViews} views. Videos from the last 60 days total {last60Views}."
 
@@ -178,15 +180,23 @@ for slug, (name, kind) in NAMES.items():
         hay = (r.get("caption") or "") if q["from"] == "caption" else " ".join((m.get("transcript") or "") for m in r.get("media") or [])
         if q["text"] not in hay: sys.exit(f"{slug}: quote not verbatim in {q['from']} of {r['id']}: {q['text']}")
         q["recent"] = next(v["recent"] for v in videos if v["id"] == r["id"])
+    # How many of each line's sources are not regular visitors, and how far recent posts can be trusted.
+    by_id = {v["id"]: v for v in videos}
+    for part in ("then", "now"):
+        for line in vd[part]:
+            line["sold"] = sum(1 for i in line["sources"] if by_id[i]["source"])
+    tr = bias.trust(videos, TODAY.isoformat()[:7])
     tags = []
     for t in vd["tags"]:
         ids = [r["id"] for r in rows if re.search(t["match"], video_text(r), re.I)]
         if ids: tags.append({"tag": t["tag"], "count": len(ids)})
-    out.append({"slug": slug, "name": name, "kind": kind, "verdict": True, "check": bool(vd.get("check")),
+    out.append({"slug": slug, "name": name, "kind": kind, "verdict": True, "trust": tr,
+                "check": bool(vd.get("check")) or bool({"thin", "promoHeavy", "trendShift"} & set(tr["flags"])),
                 "label": vd["label"], "labelReason": vd["labelReason"].format(**facts),
                 "call": vd["call"], "summary": vd["summary"], "then": vd["then"], "now": vd["now"], "tags": tags, "quotes": vd["quotes"],
                 "stats": stats, "weeks": weeks, "videos": videos})
-    print(slug, "split", {k: f"{x/stats['views']:.0%}" for k, x in stats["split"].items()})
+    print(slug, "split", {k: f"{x/stats['views']:.0%}" for k, x in stats["split"].items()}, "trust", tr["flags"],
+          "voices", tr["voices"], "trend all/visitors", tr["labelAll"], tr["labelVisitors"])
     print(slug, len(videos), "videos", facts, "cross-post groups:", grouped,
           "thumbs missing:", sum(1 for v in videos if not v["thumb"]), "tags", tags)
 
@@ -200,6 +210,7 @@ for slug, (name, kind) in CANDIDATES.items():
     grouped = group_crossposts(videos)
     facts, stats, weeks = summarise(videos)
     out.append({"slug": slug, "name": name, "kind": kind, "verdict": False, "check": False,
+                "trust": bias.trust(videos, TODAY.isoformat()[:7]),
                 "label": "None", "labelReason": GENERIC_REASON.format(**facts),
                 "call": None, "summary": None, "then": [], "now": [], "tags": [], "quotes": [],
                 "stats": stats, "weeks": weeks, "videos": videos})

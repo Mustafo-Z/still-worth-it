@@ -51,8 +51,39 @@
     tourism: { badge: 'Official', sheet: 'Posted by a Dubai tourism account' },
     brand: { badge: 'Brand', sheet: 'Posted by a business account' },
     paid: { badge: 'Ad', sheet: 'Marked as an ad in the post' },
-    campaign: { badge: 'Campaign', sheet: 'Part of a campaign' }
+    campaign: { badge: 'Campaign', sheet: 'Part of a campaign' },
+    promo: { badge: 'Promo', sheet: 'Not marked as an ad, but sells' }
   };
+  // Who the recent views come from, grouped for the bar on the verdict screen.
+  var WHO = [
+    { key: 'visitor', label: 'Visitors', of: ['visitor'] },
+    { key: 'promo', label: 'Likely promo', of: ['promo'] },
+    { key: 'paid', label: 'Ads and campaigns', of: ['paid', 'campaign'] },
+    { key: 'brand', label: 'Businesses', of: ['brand'] },
+    { key: 'venue', label: 'Official', of: ['venue', 'tourism'] }
+  ];
+  function pct(x) { return x > 0 && x < 0.005 ? '<1%' : Math.round(x * 100) + '%'; }
+  function whoBlock(p) {
+    var t = p.trust;
+    if (!t || !t.recentViews) return '';
+    var parts = WHO.map(function (g) {
+      var v = 0; g.of.forEach(function (k) { v += t.recentSplit[k] || 0; });
+      return { g: g, share: v / t.recentViews };
+    }).filter(function (x) { return x.share > 0; });
+    var notes = [];
+    if (t.flags.indexOf('thin') >= 0) notes.push(t.voices === 0 ? 'No regular visitor has posted about it in the last ' + DATA.recentDays + ' days.'
+      : 'Only ' + t.voices + ' regular visitor' + (t.voices === 1 ? '' : 's') + ' posted about it in the last ' + DATA.recentDays + ' days. That is too few to be sure.');
+    if (t.oneVoice) notes.push('@' + t.oneVoice.handle + ' posted ' + t.oneVoice.videos + ' of the ' + t.oneVoice.of + ' recent videos, so one account sets the picture.');
+    if (t.flags.indexOf('promoHeavy') >= 0) notes.push(pct(t.soldShare) + ' of recent views are on posts by the place, brands, ads or promos, not regular visitors.');
+    if (t.flags.indexOf('trendShift') >= 0) notes.push('Counting only visitors, views read ' + t.labelVisitors + ', not ' + t.labelAll + '. Posts by the place and ads change the trend.');
+    return '<section class="who"><h2>Who is behind the recent views</h2>' +
+      '<div class="stack" role="img" aria-label="Share of views in the last ' + DATA.recentDays + ' days by who posted">' +
+      parts.map(function (x) { return '<span class="w-' + x.g.key + '" style="width:' + (x.share * 100).toFixed(2) + '%"></span>'; }).join('') + '</div>' +
+      '<div class="legend">' + parts.map(function (x) { return '<span><i class="w-' + x.g.key + '"></i>' + x.g.label + ' <b class="num">' + pct(x.share) + '</b></span>'; }).join('') + '</div>' +
+      (notes.length ? '<ul class="notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>'
+        : '<p class="segnote">Recent views come mostly from regular visitors.</p>') +
+      '<p class="segnote">Views on the ' + t.recentVideos + ' videos from the last ' + DATA.recentDays + ' days. Likely promo means discount codes, "% off", "book now" or "link in bio" with no #ad.</p></section>';
+  }
   function visitorsOnly() { return params().src === 'visitors'; }
   function shown(p) {
     var vis = visitorsOnly();
@@ -69,10 +100,10 @@
   }
   function shareLine(p) {
     var s = p.stats.split || {}, total = p.stats.views || 1;
-    var sold = (s.venue || 0) + (s.tourism || 0) + (s.brand || 0) + (s.paid || 0) + (s.campaign || 0);
+    var sold = (s.venue || 0) + (s.tourism || 0) + (s.brand || 0) + (s.paid || 0) + (s.campaign || 0) + (s.promo || 0);
     var pct = Math.round(100 * sold / total);
     if (pct < 5) return '<p class="share ok">Almost all of these views are on posts by regular visitors.</p>';
-    return '<p class="share' + (pct >= 40 ? ' warn' : '') + '"><b class="num">' + pct + '%</b> of these views are on posts by the place itself, Dubai tourism accounts, brands, ads or campaigns.</p>';
+    return '<p class="share' + (pct >= 40 ? ' warn' : '') + '"><b class="num">' + pct + '%</b> of these views are on posts by the place itself, Dubai tourism accounts, brands, ads, campaigns or promos.</p>';
   }
   // Weekly series and totals for the posts currently shown (all, or visitors only).
   function view(p) {
@@ -143,10 +174,10 @@
     }
     el.innerHTML = '<ul class="rows">' + list.map(function (p) {
       var ranked = p.videos.filter(complete).sort(function (a, b) { return b.views - a.views; });
-      var top = ranked.filter(function (v) { return v.thumb; })[0] || ranked[0];
+      var top = ranked.filter(function (v) { return v.thumb && !v.source; })[0] || ranked.filter(function (v) { return v.thumb; })[0] || ranked[0];
       return '<li><button class="row" data-place="' + p.slug + '">' + thumb(top, true) +
         '<span class="t"><b>' + esc(p.name) + '</b><span class="meta num">' + p.stats.videos + ' videos · ' + fmt(p.stats.views) + ' views</span></span>' +
-        pill(p) + '</button></li>';
+        pill(p, 'both') + '</button></li>';
     }).join('') + '</ul>';
   }
 
@@ -237,11 +268,12 @@
       vs.forEach(function (v) { var g = group(p, v); if (!seen[g.id]) { seen[g.id] = 1; shown.push(g); } });
       return '<li><p>' + esc(l.text) + '</p><div class="srcs">' + shown.map(function (v) {
         return '<button data-video="' + v.id + '" aria-label="Source: @' + esc(v.handle) + ' on ' + PLAT[v.platform] + '">' + thumb(v, true) + '</button>';
-      }).join('') + '<span>' + (vs.length === 1 ? '1 video' : vs.length + ' videos') + '</span></div></li>';
+      }).join('') + '<span>' + (vs.length === 1 ? '1 video' : vs.length + ' videos') +
+        (l.sold ? (l.sold >= vs.length ? ' · all from the place, brands or ads' : ' · ' + l.sold + ' from the place, brands or ads') : '') + '</span></div></li>';
     }).join('');
     var quotes = p.quotes.filter(function (q) { return q.recent === recent && complete(video(p, q.source)); }).map(function (q) {
       var v = video(p, q.source);
-      return '<button class="quote" data-video="' + v.id + '">' + thumb(v, false) + '<span><p>“' + esc(q.text) + '”</p><span class="meta num">@' + esc(v.handle) + ' · ' + metaLine(v) + '</span></span></button>';
+      return '<button class="quote" data-video="' + v.id + '">' + thumb(v, false) + '<span><p>“' + esc(q.text) + '”</p><span class="meta num">@' + esc(v.handle) + ' · ' + metaLine(v) + '</span> ' + srcBadge(v) + '</span></button>';
     }).join('');
     var vids = shown(p).filter(function (v) { return v.recent === recent; }).sort(function (a, b) { return b.views - a.views; });
     var cards = vids.filter(function (v) { return !v.dupOf; }).map(function (v) {
@@ -259,6 +291,7 @@
       pill(p) +
       '<div class="call">' + esc(call) + '</div>' +
       '<p class="sub" style="margin:0;font-size:16px">' + esc(summary) + '</p>' +
+      whoBlock(p) +
       '<div class="seg" role="tablist"><button role="tab" data-when="then" aria-selected="' + !recent + '">Then</button><button role="tab" data-when="now" aria-selected="' + recent + '">Now</button></div>' +
       '<p class="segnote">' + (recent ? 'Videos posted in the last ' + DATA.recentDays + ' days' : 'Videos posted more than ' + DATA.recentDays + ' days ago') + ' · ' + vids.length + ' videos</p>' +
       '<ul class="lines">' + lines + '</ul>' +
@@ -276,7 +309,7 @@
       '<div class="t"><b>@' + esc(v.handle) + '</b><span class="meta num">' + metaLine(v) + '</span>' +
       (v.followers != null ? '<br><span class="meta num">' + fmt(v.followers) + ' followers</span>' : '') + '</div>' +
       '<button class="x" data-close aria-label="Close">×</button></div>' +
-      (v.source ? '<p class="srcnote">' + srcBadge(v) + ' ' + SRC[v.source].sheet + (v.paidWord ? (v.source === 'paid' ? ' (“' + esc(v.paidWord) + '”)' : ': ' + esc(v.paidWord)) : '') + '</p>' : '') +
+      (v.source ? '<p class="srcnote">' + srcBadge(v) + ' ' + SRC[v.source].sheet + (v.paidWord ? (v.source === 'paid' || v.source === 'promo' ? ' (“' + esc(v.paidWord) + '”)' : ': ' + esc(v.paidWord)) : '') + '</p>' : '') +
       (v.caption ? '<p class="cap">' + esc(v.caption) + '</p>' : '') +
       '<a class="cta" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open on ' + PLAT[v.platform] + '</a>' +
       (v.also || []).map(function (a) {
