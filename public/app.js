@@ -217,19 +217,21 @@
     el.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
       '<defs><clipPath id="clipL"><rect id="clipRect" x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs>' +
+      '<line x1="' + padX + '" x2="' + (W - padX) + '" y1="' + (H - padB) + '" y2="' + (H - padB) + '" stroke="#E4E4E4" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
       '<path d="' + line + '" fill="none" stroke="#E4E4E4" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
-      '<g clip-path="url(#clipL)"><path d="' + area + '" fill="#00B86B" opacity=".10"/>' +
+      '<g clip-path="url(#clipL)"><path d="' + area + '" fill="#00B86B" opacity=".12"/>' +
       '<path d="' + line + '" fill="none" stroke="#00B86B" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>' +
-      '<line id="cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#111111" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
-      '<circle id="dot" r="5" fill="#00B86B" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<line id="cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#8A8A8A" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<circle id="halo" r="12" fill="#00B86B" opacity=".18" visibility="hidden"/>' +
+      '<circle id="dot" r="6" fill="#00B86B" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
       '</svg>';
-    var cur = el.querySelector('#cur'), dot = el.querySelector('#dot'), clip = el.querySelector('#clipRect');
+    var cur = el.querySelector('#cur'), dot = el.querySelector('#dot'), halo = el.querySelector('#halo'), clip = el.querySelector('#clipRect');
     var bigv = document.getElementById('bigv'), bigl = document.getElementById('bigl'), wt = document.getElementById('weektop');
     function show(i) {
       if (i === null) {
         bigv.textContent = fmt(V.views);
         bigl.textContent = V.videos ? 'views on ' + V.videos + ' videos, ' + day(V.first) + ' to ' + day(V.last) : 'No videos';
-        cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden');
+        cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); halo.setAttribute('visibility', 'hidden');
         clip.setAttribute('width', W); wt.innerHTML = '';
         return;
       }
@@ -238,6 +240,7 @@
       bigl.textContent = 'Week of ' + day(w.start) + ' · ' + (w.videos === 1 ? '1 video posted' : w.videos + ' videos posted');
       cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.setAttribute('visibility', 'visible');
       dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(w.views)); dot.setAttribute('visibility', 'visible');
+      halo.setAttribute('cx', x(i)); halo.setAttribute('cy', y(w.views)); halo.setAttribute('visibility', 'visible');
       clip.setAttribute('width', x(i));
       el.setAttribute('data-week', w.start);
       var v = w.top && video(p, w.top);
