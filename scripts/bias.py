@@ -9,7 +9,7 @@ What it leaves as a regular visitor goes through extra() here, which catches:
 trust() then looks only at the last 60 days and says how far the picture can be trusted.
 Only posts with no source (regular visitors) count as independent.
 """
-import re
+import json, re
 
 PAID_MORE = re.compile(r"(?i)#ads\b|#advert|\bsponsored by\b|\bpaid promotion\b|#collab\b|#partner(?:ship)?\b"
                        r"|\bin partnership with\b|#pr\b|\bPR (?:package|trip|invite)\b|#invited?\b"
@@ -87,3 +87,23 @@ def trust(videos, today_month):
     if lv != la: flags.append("trendShift")
     return {"recentVideos": len(recent), "recentViews": total, "recentSplit": split, "voices": voices,
             "soldShare": sold, "oneVoice": one, "labelVisitors": lv, "labelAll": la, "flags": flags}
+
+# Crowd flags, saved by server.py in data/flags.json as {videoId: {hashedDevice: kind}}.
+# Same threshold as the app: 3+ votes and 60%+ agreeing on one kind.
+FLAG_WORDS = {"ai": "look AI-generated", "ad": "are an ad not marked as one", "offtopic": "are not about this place"}
+MIN_VOTES, AGREE = 3, 0.6
+
+def load_flags(path):
+    try:
+        with open(path) as f: return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+def crowd(flags, vid):
+    """('crowd', 'N of M people say it ...') when people agree, else (None, None)."""
+    votes = list(flags.get(vid, {}).values())
+    if len(votes) < MIN_VOTES: return None, None
+    kind = max(FLAG_WORDS, key=votes.count)
+    n = votes.count(kind)
+    if n / len(votes) < AGREE: return None, None
+    return "crowd", f"{n} of {len(votes)} people say it {FLAG_WORDS[kind].replace('are', 'is').replace('look', 'looks')}"

@@ -52,7 +52,8 @@
     brand: { badge: 'Brand', sheet: 'Posted by a business account' },
     paid: { badge: 'Ad', sheet: 'Marked as an ad in the post' },
     campaign: { badge: 'Campaign', sheet: 'Part of a campaign' },
-    promo: { badge: 'Promo', sheet: 'Not marked as an ad, but sells' }
+    promo: { badge: 'Promo', sheet: 'Not marked as an ad, but sells' },
+    crowd: { badge: 'Flagged', sheet: 'Flagged by people using the app' }
   };
   // Who the recent views come from, grouped for the bar on the verdict screen.
   var WHO = [
@@ -90,7 +91,57 @@
     return p.videos.filter(function (v) { return complete(v) && (!vis || !v.source); });
   }
   function srcBadge(v) {
-    return v.source ? '<span class="src ' + v.source + '">' + SRC[v.source].badge + '</span>' : '';
+    if (v.source) return '<span class="src ' + v.source + '">' + SRC[v.source].badge + '</span>';
+    var c = consensus(v);
+    return c ? '<span class="src crowd">' + FLAG[c.kind].badge + '</span>' : '';
+  }
+
+  /* ---------- crowd flags (server.py, stored in data/flags.json) ---------- */
+  var FLAG = {
+    ai: { label: 'Looks AI-generated', badge: 'AI?', says: 'say this looks AI-generated' },
+    ad: { label: 'Undisclosed ad', badge: 'Ad?', says: 'say this is an ad that is not marked as one' },
+    offtopic: { label: 'Not about this place', badge: 'Off-topic?', says: 'say this is not about this place' }
+  };
+  var MIN_VOTES = 3, AGREE = 0.6;  // a flag shows on cards once 3+ people voted and 60%+ agree
+  var FLAGS = null;                 // stays null when there is no server, and the feature hides
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+  function device() {
+    var d = store('swi-device');
+    if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store('swi-device', d); }
+    return d;
+  }
+  function myVotes() { return store('swi-votes') || {}; }
+  function consensus(v) {
+    var c = FLAGS && FLAGS[v.id];
+    if (!c || c.votes < MIN_VOTES) return null;
+    var best = Object.keys(FLAG).sort(function (a, b) { return c[b] - c[a]; })[0];
+    return c[best] / c.votes >= AGREE ? { kind: best, n: c[best], of: c.votes } : null;
+  }
+  function flagBox(v) {
+    if (!FLAGS) return '';
+    var c = FLAGS[v.id], mine = myVotes()[v.id], top = consensus(v), note;
+    if (top) note = '<b class="num">' + top.n + ' of ' + top.of + '</b> people ' + FLAG[top.kind].says + '.';
+    else if (c && c.votes) note = c.votes === 1 ? '1 person flagged this so far.' : c.votes + ' people flagged this so far, not enough agree yet.';
+    else note = 'Nobody has flagged this video.';
+    return '<div class="flags"><p class="fh">Something off about this video?</p>' +
+      '<div class="fbtns">' + Object.keys(FLAG).map(function (k) {
+        return '<button data-flag="' + k + '" data-id="' + v.id + '" aria-pressed="' + (mine === k) + '">' + FLAG[k].label + '</button>';
+      }).join('') + '</div><p class="fnote' + (top ? ' agreed' : '') + '">' + note +
+      (mine ? ' You voted “' + FLAG[mine].label + '”. Tap it again to undo.' : '') + '</p></div>';
+  }
+  function vote(id, kind) {
+    var mine = myVotes(), undo = mine[id] === kind;
+    fetch('/api/flags', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ video: id, kind: undo ? 'none' : kind, device: device() }) })
+      .then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function (c) {
+        FLAGS[id] = c;
+        if (undo) delete mine[id]; else mine[id] = kind;
+        store('swi-votes', mine);
+        var p = place(params().place), v = p && video(p, id);
+        render(); if (v) openSheet(p, v);
+      })
+      .catch(function () { var n = sheet.querySelector('.fnote'); if (n) n.textContent = 'Could not save your vote. Try again in a minute.'; });
   }
   function srcToggle() {
     var vis = visitorsOnly();
@@ -295,19 +346,21 @@
     el.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
       '<defs><clipPath id="clipL"><rect id="clipRect" x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs>' +
+      '<line x1="' + padX + '" x2="' + (W - padX) + '" y1="' + (H - padB) + '" y2="' + (H - padB) + '" stroke="#E4E4E4" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
       '<path d="' + line + '" fill="none" stroke="#E4E4E4" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
-      '<g clip-path="url(#clipL)"><path d="' + area + '" fill="#00B86B" opacity=".10"/>' +
+      '<g clip-path="url(#clipL)"><path d="' + area + '" fill="#00B86B" opacity=".12"/>' +
       '<path d="' + line + '" fill="none" stroke="#00B86B" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>' +
-      '<line id="cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#111111" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
-      '<circle id="dot" r="5" fill="#00B86B" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<line id="cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#8A8A8A" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<circle id="halo" r="12" fill="#00B86B" opacity=".18" visibility="hidden"/>' +
+      '<circle id="dot" r="6" fill="#00B86B" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
       '</svg>';
-    var cur = el.querySelector('#cur'), dot = el.querySelector('#dot'), clip = el.querySelector('#clipRect');
+    var cur = el.querySelector('#cur'), dot = el.querySelector('#dot'), halo = el.querySelector('#halo'), clip = el.querySelector('#clipRect');
     var bigv = document.getElementById('bigv'), bigl = document.getElementById('bigl'), wt = document.getElementById('weektop');
     function show(i) {
       if (i === null) {
         bigv.textContent = fmt(V.views);
         bigl.textContent = V.videos ? 'views on ' + V.videos + ' videos, ' + day(V.first) + ' to ' + day(V.last) : 'No videos';
-        cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden');
+        cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); halo.setAttribute('visibility', 'hidden');
         clip.setAttribute('width', W); wt.innerHTML = '';
         return;
       }
@@ -316,6 +369,7 @@
       bigl.textContent = 'Week of ' + day(w.start) + ' · ' + (w.videos === 1 ? '1 video posted' : w.videos + ' videos posted');
       cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.setAttribute('visibility', 'visible');
       dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(w.views)); dot.setAttribute('visibility', 'visible');
+      halo.setAttribute('cx', x(i)); halo.setAttribute('cy', y(w.views)); halo.setAttribute('visibility', 'visible');
       clip.setAttribute('width', x(i));
       el.setAttribute('data-week', w.start);
       var v = w.top && video(p, w.top);
@@ -406,6 +460,7 @@
       (v.followers != null ? '<br><span class="meta num">' + fmt(v.followers) + ' followers</span>' : '') + '</div>' +
       '<button class="x" data-close aria-label="Close">×</button></div>' +
       (v.source ? '<p class="srcnote">' + srcBadge(v) + ' ' + SRC[v.source].sheet + (v.paidWord ? (v.source === 'paid' || v.source === 'promo' ? ' (“' + esc(v.paidWord) + '”)' : ': ' + esc(v.paidWord)) : '') + '</p>' : '') +
+      flagBox(v) +
       (moodOf(v) ? '<p class="srcnote mood"><i class="' + moodOf(v) + '"></i>Comments under it read ' + MOOD[moodOf(v)] + (v.comments ? ' · ' + v.comments.toLocaleString('en') + ' comments' : '') + '</p>' : '') +
       (v.caption ? '<p class="cap">' + esc(v.caption) + '</p>' : '') +
       '<a class="cta" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open on ' + PLAT[v.platform] + '</a>' +
@@ -433,6 +488,8 @@
     renderPlace(p);
   }
   document.addEventListener('click', function (e) {
+    var f = e.target.closest('[data-flag]');
+    if (f) return vote(f.getAttribute('data-id'), f.getAttribute('data-flag'));
     var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-range],[data-video],[data-close]');
     if (e.target === sheet) return closeSheet();
     if (!t) return;
@@ -461,6 +518,11 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
   window.addEventListener('popstate', render);
 
-  fetch('data.json').then(function (r) { return r.json(); }).then(function (d) { DATA = d; render(); })
+  fetch('data.json').then(function (r) { return r.json(); }).then(function (d) {
+    DATA = d; render();
+    // Crowd flags need server.py; on a plain static host this fails quietly and the buttons stay hidden.
+    fetch('/api/flags').then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function (f) { FLAGS = f; if (sheet.hidden) render(); }).catch(function () {});
+  })
     .catch(function () { app.innerHTML = '<p class="empty"><b>Could not load the video data</b></p>'; });
 })();
