@@ -52,3 +52,15 @@ Each candidate was searched with one `or` query over: the place name as an exact
 | full | 48 | popular comments, transcript chunks with timings, frames |
 
 Credits used: 4,098 of a 5,000 budget (balance 100,000 before, 95,902 after).
+
+## Food discovery
+
+The 4 discovery queries ("viral cafe Dubai", "Dubai viral dessert", "Dubai hidden gem", "is it worth it Dubai") returned 198 distinct videos (`raw/food/`). The 5 physical places with the most total views in those results:
+
+| Place | Videos | Views |
+|---|---|---|
+| House of Hype | 9 | 27,249,849 |
+| Claro Speciality Coffee | 1 | 12,100,000 |
+| Godiva Cafe (Dubai Mall) | 1 | 4,400,000 |
+| Mara Lounge | 1 | 2,100,000 |
+| Kagura (International City) | 1 | 1,828,520 |

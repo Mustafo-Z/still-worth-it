@@ -1,0 +1,1 @@
+{"id":"b8715378-9bc7-4bbf-8bc1-194ad2ff5f21","name":"Still Worth It refs","description":"Reference screens for Still Worth It?: hype chart, place page, review summary, video cards, search with chips.","is_public":false,"mobbin_url":"https://mobbin.com/collections/b8715378-9bc7-4bbf-8bc1-194ad2ff5f21/mobile/screens?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp"}

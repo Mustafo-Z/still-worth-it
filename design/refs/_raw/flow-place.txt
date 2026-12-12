@@ -1,0 +1,34 @@
+{"flows":[{"index":0,"id":"9726cd64-1af4-4447-9f1e-9cfb395d8957","name":"Reviews","actions":[],"screen_count":4,"mobbin_url":"https://mobbin.com/flows/9726cd64-1af4-4447-9f1e-9cfb395d8957?tab=screens&utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp","app_name":"Google Maps","platform":"ios","screens":[{"screen_id":"d846be7c-c99a-40c6-9064-67247681aad8","image_url":"https://mobbin.com/api/mcp/short/6S3MepkC","position":1},{"screen_id":"57ac10d6-3cd4-4687-b86e-1a35fc4e6d3c","image_url":"https://mobbin.com/api/mcp/short/VOL215OE","position":2},{"screen_id":"21019701-99b4-409a-8f9b-6552b2f49ee1","image_url":"https://mobbin.com/api/mcp/short/KMwa2Zoe","position":3},{"screen_id":"a190f99f-7728-4f06-8102-b0805bd977a2","image_url":"https://mobbin.com/api/mcp/short/NhSYIhIV","position":4}]},{"index":1,"id":"5c77a042-2c45-4595-ac99-3778b5087933","name":"Overview","actions":[],"screen_count":13,"mobbin_url":"https://mobbin.com/flows/5c77a042-2c45-4595-ac99-3778b5087933?tab=screens&utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp","app_name":"Google Maps","platform":"ios","screens":[{"screen_id":"d846be7c-c99a-40c6-9064-67247681aad8","image_url":"https://mobbin.com/api/mcp/short/Q9mr3TJt","position":1},{"screen_id":"c2f88ca0-c098-4b89-8a76-a9bd24391cff","image_url":"https://mobbin.com/api/mcp/short/2HdZgn3f","position":2},{"screen_id":"55291930-61e7-42eb-8e13-c005de5b9f27","image_url":"https://mobbin.com/api/mcp/short/VbIQsRjd","position":3},{"screen_id":"dd7fda51-b299-4ebe-aa49-951454abe659","image_url":"https://mobbin.com/api/mcp/short/ivyJysi4","position":4},{"screen_id":"9a9bc558-f85b-4587-87c9-358aca625e4b","image_url":"https://mobbin.com/api/mcp/short/wxgWX4zb","position":5},{"screen_id":"7ea41bb3-66b5-49b6-a1e3-fa887e9731dc","image_url":"https://mobbin.com/api/mcp/short/1iNhrdBh","position":6},{"screen_id":"fb8b84eb-1dc5-4dbc-9c73-8ba232c3450b","image_url":"https://mobbin.com/api/mcp/short/7UEjEJiL","position":7},{"screen_id":"e1bd5737-de4e-4ed6-b6d1-65dd58b72b1b","image_url":"https://mobbin.com/api/mcp/short/VVW7HXhD","position":8},{"screen_id":"a18bf351-9756-4d70-85a8-8e227e460179","image_url":"https://mobbin.com/api/mcp/short/Ls5yy1w2","position":9},{"screen_id":"8fac6173-11a9-4a45-892e-dffeccfeab13","image_url":"https://mobbin.com/api/mcp/short/oMpGZ79z","position":10},{"screen_id":"2374fc72-613c-443a-99c6-1236b2115f35","image_url":"https://mobbin.com/api/mcp/short/QlBPjt6H","position":11},{"screen_id":"2a890290-e0a7-4871-b61b-dce437d06b48","image_url":"https://mobbin.com/api/mcp/short/iVDM6GGT","position":12},{"screen_id":"754af39e-53d8-467e-a7ad-083dc0f01cf1","image_url":"https://mobbin.com/api/mcp/short/RJ8loivE","position":13}]},{"index":2,"id":"b437a3d5-c7c7-48cf-a2ad-2bb305edbad3","name":"Post detail","actions":[],"screen_count":3,"mobbin_url":"https://mobbin.com/flows/b437a3d5-c7c7-48cf-a2ad-2bb305edbad3?tab=screens&utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp","app_name":"Google Maps","platform":"ios","screens":[{"screen_id":"f5b0238d-7d7a-4cb4-827b-9c2b8b943c31","image_url":"https://mobbin.com/api/mcp/short/qlvuka7s","position":1},{"screen_id":"8fce62c1-62cd-4a41-8fb3-ea217a790a25","image_url":"https://mobbin.com/api/mcp/short/w66vcfpg","position":2},{"screen_id":"2463b39b-ef56-4fd1-be55-41cba97dc267","image_url":"https://mobbin.com/api/mcp/short/zuCvDajd","position":3}]}],"page":1,"has_next_page":true}
+Flow 0: screen 1/4
+[Image: image/webp, 39056 base64 chars, saved to ~/attachments/mcp/c347b4b2-04e3-4103-bec2-3e2def6f1bae/image.webp; open it with view_image or read]
+Flow 0: screen 3/4
+[Image: image/webp, 25584 base64 chars, saved to ~/attachments/mcp/5bcce4f1-e317-4b4e-8786-b96b1c25dbf0/image.webp; open it with view_image or read]
+Flow 0: screen 4/4
+[Image: image/webp, 43896 base64 chars, saved to ~/attachments/mcp/fca01fc6-99f6-401b-96a3-397f62d6e66d/image.webp; open it with view_image or read]
+Flow 1: screen 1/13
+[Image: image/webp, 39056 base64 chars, saved to ~/attachments/mcp/94ac342e-e244-4457-ad6e-4fd0bcc22480/image.webp; open it with view_image or read]
+Flow 1: screen 4/13
+[Image: image/webp, 24164 base64 chars, saved to ~/attachments/mcp/6d6526ee-3db3-4d5c-a76f-71ac6d263ed1/image.webp; open it with view_image or read]
+Flow 1: screen 7/13
+[Image: image/webp, 31216 base64 chars, saved to ~/attachments/mcp/eb17dfd6-132a-4307-8d01-c0a8442631be/image.webp; open it with view_image or read]
+Flow 1: screen 10/13
+[Image: image/webp, 24772 base64 chars, saved to ~/attachments/mcp/932f5ec2-f695-4ea4-b572-0bcdbb144424/image.webp; open it with view_image or read]
+Flow 1: screen 13/13
+[Image: image/webp, 34720 base64 chars, saved to ~/attachments/mcp/32958db8-5e57-492c-b48b-5c6cbd17240c/image.webp; open it with view_image or read]
+Flow 2: screen 1/3
+[Image: image/webp, 43504 base64 chars, saved to ~/attachments/mcp/11d1c330-6bab-423f-ac94-25a8d83a70d6/image.webp; open it with view_image or read]
+Flow 2: screen 2/3
+[Image: image/webp, 43888 base64 chars, saved to ~/attachments/mcp/6de58766-90ce-45af-9912-2a40f9cda0fd/image.webp; open it with view_image or read]
+Flow 2: screen 3/3
+[Image: image/webp, 46140 base64 chars, saved to ~/attachments/mcp/d4919c4d-723d-4c6a-b828-d5231040350b/image.webp; open it with view_image or read]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]

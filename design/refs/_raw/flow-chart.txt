@@ -1,0 +1,31 @@
+{"flows":[{"index":0,"id":"81d72237-2c02-4e73-8dbc-958c4af4b1db","name":"Chart","actions":[],"screen_count":11,"mobbin_url":"https://mobbin.com/flows/81d72237-2c02-4e73-8dbc-958c4af4b1db?tab=screens&utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp","app_name":"Stake","platform":"ios","screens":[{"screen_id":"19d59a87-58c4-4c4a-84e9-f6e1c8552510","image_url":"https://mobbin.com/api/mcp/short/H7R6PvmH","position":1},{"screen_id":"643d4c7c-b27b-4b48-8f0b-5b12ddead2f6","image_url":"https://mobbin.com/api/mcp/short/m5TIXiqP","position":2},{"screen_id":"280079b7-65bb-4286-9676-3d8bf3cdcbe8","image_url":"https://mobbin.com/api/mcp/short/Bie6UIj9","position":3},{"screen_id":"8563f2ec-a65f-4f66-9e39-9806f185df3a","image_url":"https://mobbin.com/api/mcp/short/LlIsJIrt","position":4},{"screen_id":"96809837-3e9a-44e4-9ef5-e50df5330cac","image_url":"https://mobbin.com/api/mcp/short/cLVX3zu7","position":5},{"screen_id":"fd9172c5-618b-4efd-a16b-2807c4629942","image_url":"https://mobbin.com/api/mcp/short/4z6JYjvH","position":6},{"screen_id":"584276ef-c02a-44bf-90ac-0f454d5f4e62","image_url":"https://mobbin.com/api/mcp/short/5IBe8cre","position":7},{"screen_id":"d8616f11-3870-47ae-af9d-c0dda2d92bf3","image_url":"https://mobbin.com/api/mcp/short/gJMtnB6w","position":8},{"screen_id":"4ece6375-45e5-49a6-a651-c8896c0def52","image_url":"https://mobbin.com/api/mcp/short/KgIUaav1","position":9},{"screen_id":"823dcaf9-dde2-4775-a56b-165d29f2e860","image_url":"https://mobbin.com/api/mcp/short/qCRhSJyv","position":10},{"screen_id":"0a870e64-3836-4034-a363-df65633d4da8","image_url":"https://mobbin.com/api/mcp/short/H479j312","position":11}]},{"index":1,"id":"4ef49a7d-570f-433a-b48b-666cb54a68b1","name":"View advanced chart","actions":[],"screen_count":3,"mobbin_url":"https://mobbin.com/flows/4ef49a7d-570f-433a-b48b-666cb54a68b1?tab=screens&utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp","app_name":"Yahoo Finance","platform":"ios","screens":[{"screen_id":"c5580c4e-53d0-45a2-9563-a5189e657ef7","image_url":"https://mobbin.com/api/mcp/short/rnv7A2NT","position":1},{"screen_id":"51fd9c47-cbae-48b6-bc3b-134c324be52a","image_url":"https://mobbin.com/api/mcp/short/loInBYvW","position":2},{"screen_id":"e67244dd-123d-478c-b26e-ee8899fbad03","image_url":"https://mobbin.com/api/mcp/short/V9lSNL80","position":3}]},{"index":2,"id":"05681bc5-f7d1-43ad-a4e6-3491be79f3d4","name":"Filtering a graph","actions":["Filtering & Sorting"],"screen_count":4,"mobbin_url":"https://mobbin.com/flows/05681bc5-f7d1-43ad-a4e6-3491be79f3d4?tab=screens&utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp","app_name":"Perplexity","platform":"ios","screens":[{"screen_id":"f5200a7d-b241-45b8-92a4-5506fa73e555","image_url":"https://mobbin.com/api/mcp/short/SL8om3ej","position":1},{"screen_id":"87c2e8a3-d696-48b6-a0d4-d1bec4dce31b","image_url":"https://mobbin.com/api/mcp/short/cax02vfI","position":2},{"screen_id":"392af3df-0977-47e5-8545-825064ac6052","image_url":"https://mobbin.com/api/mcp/short/pb6KMVZq","position":3},{"screen_id":"f650fee5-ce0c-418e-963f-b3f677f056e6","image_url":"https://mobbin.com/api/mcp/short/fotevVS9","position":4}]}],"page":1,"has_next_page":true}
+Flow 0: screen 1/11
+[Image: image/webp, 13772 base64 chars, saved to ~/attachments/mcp/b5ba50b9-b4bf-491a-b79b-c393c3693e06/image.webp; open it with view_image or read]
+Flow 0: screen 4/11
+[Image: image/webp, 11876 base64 chars, saved to ~/attachments/mcp/49a831b1-a2fa-4953-899c-0eed0634fb39/image.webp; open it with view_image or read]
+Flow 0: screen 8/11
+[Image: image/webp, 16820 base64 chars, saved to ~/attachments/mcp/7377ca9e-3851-438b-9b2e-269205c63b29/image.webp; open it with view_image or read]
+Flow 0: screen 11/11
+[Image: image/webp, 17296 base64 chars, saved to ~/attachments/mcp/7563e1a9-c93f-4ea6-8005-8a7707eb369f/image.webp; open it with view_image or read]
+Flow 1: screen 1/3
+[Image: image/webp, 25696 base64 chars, saved to ~/attachments/mcp/05497c93-1ac2-45b4-85a3-7b7030ef1bea/image.webp; open it with view_image or read]
+Flow 1: screen 2/3
+[Image: image/webp, 3392 base64 chars, saved to ~/attachments/mcp/f97c7a97-f4f6-4b8c-8ac3-64264f7c70fc/image.webp; open it with view_image or read]
+Flow 1: screen 3/3
+[Image: image/webp, 26040 base64 chars, saved to ~/attachments/mcp/39f8d912-fe7f-443e-bd00-9b4a67863bfa/image.webp; open it with view_image or read]
+Flow 2: screen 1/4
+[Image: image/webp, 31880 base64 chars, saved to ~/attachments/mcp/b6451ff8-41bb-4850-b86d-0944bf505db4/image.webp; open it with view_image or read]
+Flow 2: screen 3/4
+[Image: image/webp, 28176 base64 chars, saved to ~/attachments/mcp/c34a39d7-85c6-4f9e-b7a3-baba41e81869/image.webp; open it with view_image or read]
+Flow 2: screen 4/4
+[Image: image/webp, 33184 base64 chars, saved to ~/attachments/mcp/12bbde58-b77e-44c4-8ff2-591ebc65048c/image.webp; open it with view_image or read]
+[image (image/webp, 298x675) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 298x675) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 298x675) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 298x675) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]
+[image (image/webp, 299x678) — not shown unless the script explicitly forwards this image]

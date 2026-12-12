@@ -1,0 +1,667 @@
+{
+ "chart-1-0": {
+  "index": 0,
+  "id": "ce385e50-cdef-482b-986a-96f8f31a182b",
+  "image_url": "https://mobbin.com/api/mcp/short/up2BpqS4",
+  "mobbin_url": "https://mobbin.com/screens/ce385e50-cdef-482b-986a-96f8f31a182b?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "TradingView",
+  "platform": "ios",
+  "q": "chart-1"
+ },
+ "chart-1-1": {
+  "index": 1,
+  "id": "3170073a-cfed-4fa4-b64a-d6020349fc76",
+  "image_url": "https://mobbin.com/api/mcp/short/TnRhZXPs",
+  "mobbin_url": "https://mobbin.com/screens/3170073a-cfed-4fa4-b64a-d6020349fc76?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Revolut",
+  "platform": "ios",
+  "q": "chart-1"
+ },
+ "chart-1-2": {
+  "index": 2,
+  "id": "df99ac67-0b4b-4870-8775-d60911bea918",
+  "image_url": "https://mobbin.com/api/mcp/short/gr2xo6bW",
+  "mobbin_url": "https://mobbin.com/screens/df99ac67-0b4b-4870-8775-d60911bea918?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Public",
+  "platform": "ios",
+  "q": "chart-1"
+ },
+ "chart-1-3": {
+  "index": 3,
+  "id": "fcd8debd-29e5-447d-8e4a-8599800fa575",
+  "image_url": "https://mobbin.com/api/mcp/short/6ph4C6Wp",
+  "mobbin_url": "https://mobbin.com/screens/fcd8debd-29e5-447d-8e4a-8599800fa575?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Fidelity",
+  "platform": "ios",
+  "q": "chart-1"
+ },
+ "chart-1-4": {
+  "index": 4,
+  "id": "c68c8636-7105-4f33-91a9-3e1bc7ee715f",
+  "image_url": "https://mobbin.com/api/mcp/short/dYd5xwVg",
+  "mobbin_url": "https://mobbin.com/screens/c68c8636-7105-4f33-91a9-3e1bc7ee715f?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Stake",
+  "platform": "ios",
+  "q": "chart-1"
+ },
+ "chart-2-0": {
+  "index": 0,
+  "id": "748123d9-9b29-42ba-a38e-4b6f6713b382",
+  "image_url": "https://mobbin.com/api/mcp/short/n8lpwEZc",
+  "mobbin_url": "https://mobbin.com/screens/748123d9-9b29-42ba-a38e-4b6f6713b382?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Yahoo Finance",
+  "platform": "ios",
+  "q": "chart-2"
+ },
+ "chart-2-1": {
+  "index": 1,
+  "id": "fcd8debd-29e5-447d-8e4a-8599800fa575",
+  "image_url": "https://mobbin.com/api/mcp/short/BywU71G7",
+  "mobbin_url": "https://mobbin.com/screens/fcd8debd-29e5-447d-8e4a-8599800fa575?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Fidelity",
+  "platform": "ios",
+  "q": "chart-2"
+ },
+ "chart-2-2": {
+  "index": 2,
+  "id": "4612ebe8-8711-4fec-8859-8c81d2f3f442",
+  "image_url": "https://mobbin.com/api/mcp/short/5iOD2yJL",
+  "mobbin_url": "https://mobbin.com/screens/4612ebe8-8711-4fec-8859-8c81d2f3f442?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "TradingView",
+  "platform": "ios",
+  "q": "chart-2"
+ },
+ "chart-2-3": {
+  "index": 3,
+  "id": "f1671b97-33eb-4fe9-8df0-5bbb72bf331c",
+  "image_url": "https://mobbin.com/api/mcp/short/0wChX9Vp",
+  "mobbin_url": "https://mobbin.com/screens/f1671b97-33eb-4fe9-8df0-5bbb72bf331c?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Perplexity",
+  "platform": "ios",
+  "q": "chart-2"
+ },
+ "chart-2-4": {
+  "index": 4,
+  "id": "a69fa493-cd81-4f31-8d5e-9267067e742e",
+  "image_url": "https://mobbin.com/api/mcp/short/bmhyhRN2",
+  "mobbin_url": "https://mobbin.com/screens/a69fa493-cd81-4f31-8d5e-9267067e742e?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Phantom",
+  "platform": "ios",
+  "q": "chart-2"
+ },
+ "place-1-0": {
+  "index": 0,
+  "id": "705ed80a-dccb-4bf0-957d-ebf91e377e05",
+  "image_url": "https://mobbin.com/api/mcp/short/WnjAWR9s",
+  "mobbin_url": "https://mobbin.com/screens/705ed80a-dccb-4bf0-957d-ebf91e377e05?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Airbnb",
+  "platform": "ios",
+  "q": "place-1"
+ },
+ "place-1-1": {
+  "index": 1,
+  "id": "466d2c7c-3d08-41d2-b93d-a905757318a7",
+  "image_url": "https://mobbin.com/api/mcp/short/MEs2TwG6",
+  "mobbin_url": "https://mobbin.com/screens/466d2c7c-3d08-41d2-b93d-a905757318a7?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Airbnb",
+  "platform": "ios",
+  "q": "place-1"
+ },
+ "place-1-2": {
+  "index": 2,
+  "id": "83e57c19-1ab8-43f8-9473-b1d4d964bee2",
+  "image_url": "https://mobbin.com/api/mcp/short/R7q6aUfY",
+  "mobbin_url": "https://mobbin.com/screens/83e57c19-1ab8-43f8-9473-b1d4d964bee2?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Airbnb",
+  "platform": "ios",
+  "q": "place-1"
+ },
+ "place-1-3": {
+  "index": 3,
+  "id": "b7e64cd3-2019-4efd-b6bb-b4b21165b8e3",
+  "image_url": "https://mobbin.com/api/mcp/short/9w0xq4c4",
+  "mobbin_url": "https://mobbin.com/screens/b7e64cd3-2019-4efd-b6bb-b4b21165b8e3?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Airbnb",
+  "platform": "ios",
+  "q": "place-1"
+ },
+ "place-1-4": {
+  "index": 4,
+  "id": "82bad39b-d19a-4590-86ba-01dfdced8208",
+  "image_url": "https://mobbin.com/api/mcp/short/mxOeqUU0",
+  "mobbin_url": "https://mobbin.com/screens/82bad39b-d19a-4590-86ba-01dfdced8208?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Airbnb",
+  "platform": "ios",
+  "q": "place-1"
+ },
+ "place-2-0": {
+  "index": 0,
+  "id": "85bbf2bb-97b2-4e0b-89b6-d9f8d11812de",
+  "image_url": "https://mobbin.com/api/mcp/short/oSTEIo9a",
+  "mobbin_url": "https://mobbin.com/screens/85bbf2bb-97b2-4e0b-89b6-d9f8d11812de?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Google Maps",
+  "platform": "ios",
+  "q": "place-2"
+ },
+ "place-2-1": {
+  "index": 1,
+  "id": "01a05873-28e9-47f4-8035-9483f0b129fa",
+  "image_url": "https://mobbin.com/api/mcp/short/emw0Jawp",
+  "mobbin_url": "https://mobbin.com/screens/01a05873-28e9-47f4-8035-9483f0b129fa?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Google Maps",
+  "platform": "ios",
+  "q": "place-2"
+ },
+ "place-2-2": {
+  "index": 2,
+  "id": "3f421487-6394-4b89-a8e6-528d45903745",
+  "image_url": "https://mobbin.com/api/mcp/short/kiSxh3c1",
+  "mobbin_url": "https://mobbin.com/screens/3f421487-6394-4b89-a8e6-528d45903745?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Google Maps",
+  "platform": "ios",
+  "q": "place-2"
+ },
+ "place-2-3": {
+  "index": 3,
+  "id": "c8bd1b60-ffb5-4c71-b6f1-73a7b9255aa8",
+  "image_url": "https://mobbin.com/api/mcp/short/9mr3lOHC",
+  "mobbin_url": "https://mobbin.com/screens/c8bd1b60-ffb5-4c71-b6f1-73a7b9255aa8?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Google Maps",
+  "platform": "ios",
+  "q": "place-2"
+ },
+ "place-2-4": {
+  "index": 4,
+  "id": "b133776e-f145-48c8-9d97-f70a7cf7aa09",
+  "image_url": "https://mobbin.com/api/mcp/short/m7688PAj",
+  "mobbin_url": "https://mobbin.com/screens/b133776e-f145-48c8-9d97-f70a7cf7aa09?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Google Maps",
+  "platform": "ios",
+  "q": "place-2"
+ },
+ "place-3-0": {
+  "index": 0,
+  "id": "2fbc4073-3378-49f0-b3f8-92c57ed49af5",
+  "image_url": "https://mobbin.com/api/mcp/short/65g6LXvZ",
+  "mobbin_url": "https://mobbin.com/screens/2fbc4073-3378-49f0-b3f8-92c57ed49af5?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Apple Maps",
+  "platform": "ios",
+  "q": "place-3"
+ },
+ "place-3-1": {
+  "index": 1,
+  "id": "4bc00237-276a-4f1d-bc22-232589e30156",
+  "image_url": "https://mobbin.com/api/mcp/short/afXyF1aN",
+  "mobbin_url": "https://mobbin.com/screens/4bc00237-276a-4f1d-bc22-232589e30156?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Apple Maps",
+  "platform": "ios",
+  "q": "place-3"
+ },
+ "place-3-2": {
+  "index": 2,
+  "id": "6953954a-2b88-449b-b889-f68e38685b57",
+  "image_url": "https://mobbin.com/api/mcp/short/fcOinwFy",
+  "mobbin_url": "https://mobbin.com/screens/6953954a-2b88-449b-b889-f68e38685b57?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Apple Maps",
+  "platform": "ios",
+  "q": "place-3"
+ },
+ "place-3-3": {
+  "index": 3,
+  "id": "2fad7799-5b40-4ad4-a9ed-6c35a77b8e4b",
+  "image_url": "https://mobbin.com/api/mcp/short/BRPQaAAR",
+  "mobbin_url": "https://mobbin.com/screens/2fad7799-5b40-4ad4-a9ed-6c35a77b8e4b?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Apple Maps",
+  "platform": "ios",
+  "q": "place-3"
+ },
+ "place-3-4": {
+  "index": 4,
+  "id": "ff9a2db4-499c-4bee-87c6-00da5e3d1cdb",
+  "image_url": "https://mobbin.com/api/mcp/short/wvw18LeP",
+  "mobbin_url": "https://mobbin.com/screens/ff9a2db4-499c-4bee-87c6-00da5e3d1cdb?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Apple Maps",
+  "platform": "ios",
+  "q": "place-3"
+ },
+ "place-4-0": {
+  "index": 0,
+  "id": "0240970c-1339-4c4c-b7c5-6a7e99721140",
+  "image_url": "https://mobbin.com/api/mcp/short/2T23LaVz",
+  "mobbin_url": "https://mobbin.com/screens/0240970c-1339-4c4c-b7c5-6a7e99721140?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Beli",
+  "platform": "ios",
+  "q": "place-4"
+ },
+ "place-4-1": {
+  "index": 1,
+  "id": "89c36ca4-8d6b-4dbe-834e-23dcf1deb65d",
+  "image_url": "https://mobbin.com/api/mcp/short/wMl1fL2B",
+  "mobbin_url": "https://mobbin.com/screens/89c36ca4-8d6b-4dbe-834e-23dcf1deb65d?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Beli",
+  "platform": "ios",
+  "q": "place-4"
+ },
+ "place-4-2": {
+  "index": 2,
+  "id": "24ba6aba-fbb9-46c0-90cb-93a97f9f1151",
+  "image_url": "https://mobbin.com/api/mcp/short/wGYlsivM",
+  "mobbin_url": "https://mobbin.com/screens/24ba6aba-fbb9-46c0-90cb-93a97f9f1151?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Beli",
+  "platform": "ios",
+  "q": "place-4"
+ },
+ "place-4-3": {
+  "index": 3,
+  "id": "6ff8ee95-0e5b-42e0-aebf-437d445c80e3",
+  "image_url": "https://mobbin.com/api/mcp/short/mUK2jdt9",
+  "mobbin_url": "https://mobbin.com/screens/6ff8ee95-0e5b-42e0-aebf-437d445c80e3?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Beli",
+  "platform": "ios",
+  "q": "place-4"
+ },
+ "place-4-4": {
+  "index": 4,
+  "id": "5c0de855-d0db-4bc2-85c4-1bf5e59661af",
+  "image_url": "https://mobbin.com/api/mcp/short/3CGnfwEk",
+  "mobbin_url": "https://mobbin.com/screens/5c0de855-d0db-4bc2-85c4-1bf5e59661af?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Beli",
+  "platform": "ios",
+  "q": "place-4"
+ },
+ "reviews-1-0": {
+  "index": 0,
+  "id": "f496ccd5-78cd-4e86-8f8e-26748151be7a",
+  "image_url": "https://mobbin.com/api/mcp/short/rPE4ushJ",
+  "mobbin_url": "https://mobbin.com/screens/f496ccd5-78cd-4e86-8f8e-26748151be7a?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Amazon Shopping",
+  "platform": "ios",
+  "q": "reviews-1"
+ },
+ "reviews-1-1": {
+  "index": 1,
+  "id": "24893e65-0c6c-4923-b9ff-a8dee7cd8c69",
+  "image_url": "https://mobbin.com/api/mcp/short/RMQXWQVq",
+  "mobbin_url": "https://mobbin.com/screens/24893e65-0c6c-4923-b9ff-a8dee7cd8c69?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Amazon Shopping",
+  "platform": "ios",
+  "q": "reviews-1"
+ },
+ "reviews-1-2": {
+  "index": 2,
+  "id": "22a4d511-a995-4e81-9a52-b4689f19d369",
+  "image_url": "https://mobbin.com/api/mcp/short/gVLrGEPH",
+  "mobbin_url": "https://mobbin.com/screens/22a4d511-a995-4e81-9a52-b4689f19d369?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Amazon Shopping",
+  "platform": "ios",
+  "q": "reviews-1"
+ },
+ "reviews-1-3": {
+  "index": 3,
+  "id": "d56cc5b8-8560-4e94-8cb4-94d758f1276c",
+  "image_url": "https://mobbin.com/api/mcp/short/03wEKy4F",
+  "mobbin_url": "https://mobbin.com/screens/d56cc5b8-8560-4e94-8cb4-94d758f1276c?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Amazon Shopping",
+  "platform": "ios",
+  "q": "reviews-1"
+ },
+ "reviews-1-4": {
+  "index": 4,
+  "id": "2037311c-dae1-4816-8f2d-3483426cbd85",
+  "image_url": "https://mobbin.com/api/mcp/short/D7nNOFhu",
+  "mobbin_url": "https://mobbin.com/screens/2037311c-dae1-4816-8f2d-3483426cbd85?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Amazon Shopping",
+  "platform": "ios",
+  "q": "reviews-1"
+ },
+ "reviews-2-0": {
+  "index": 0,
+  "id": "55291930-61e7-42eb-8e13-c005de5b9f27",
+  "image_url": "https://mobbin.com/api/mcp/short/IiLX1yvc",
+  "mobbin_url": "https://mobbin.com/screens/55291930-61e7-42eb-8e13-c005de5b9f27?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Google Maps",
+  "platform": "ios",
+  "q": "reviews-2"
+ },
+ "reviews-2-1": {
+  "index": 1,
+  "id": "9a9bc558-f85b-4587-87c9-358aca625e4b",
+  "image_url": "https://mobbin.com/api/mcp/short/MewKnfEt",
+  "mobbin_url": "https://mobbin.com/screens/9a9bc558-f85b-4587-87c9-358aca625e4b?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Google Maps",
+  "platform": "ios",
+  "q": "reviews-2"
+ },
+ "reviews-2-2": {
+  "index": 2,
+  "id": "c6daf342-5235-401d-8dbd-002d168449be",
+  "image_url": "https://mobbin.com/api/mcp/short/tkTooA2P",
+  "mobbin_url": "https://mobbin.com/screens/c6daf342-5235-401d-8dbd-002d168449be?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Google Maps",
+  "platform": "ios",
+  "q": "reviews-2"
+ },
+ "reviews-2-3": {
+  "index": 3,
+  "id": "b5355d3c-58da-404e-b045-655dc2fa7b0f",
+  "image_url": "https://mobbin.com/api/mcp/short/LVFF5EcC",
+  "mobbin_url": "https://mobbin.com/screens/b5355d3c-58da-404e-b045-655dc2fa7b0f?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Google Maps",
+  "platform": "ios",
+  "q": "reviews-2"
+ },
+ "reviews-2-4": {
+  "index": 4,
+  "id": "a190f99f-7728-4f06-8102-b0805bd977a2",
+  "image_url": "https://mobbin.com/api/mcp/short/3VnCkFAJ",
+  "mobbin_url": "https://mobbin.com/screens/a190f99f-7728-4f06-8102-b0805bd977a2?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Google Maps",
+  "platform": "ios",
+  "q": "reviews-2"
+ },
+ "search-1-0": {
+  "index": 0,
+  "id": "5639320b-b865-4b89-b1c7-8bd6be7c3c73",
+  "image_url": "https://mobbin.com/api/mcp/short/ie3k3ZEe",
+  "mobbin_url": "https://mobbin.com/screens/5639320b-b865-4b89-b1c7-8bd6be7c3c73?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Airbnb",
+  "platform": "ios",
+  "q": "search-1"
+ },
+ "search-1-1": {
+  "index": 1,
+  "id": "0c72adde-f77b-4627-ae16-dadae129af14",
+  "image_url": "https://mobbin.com/api/mcp/short/s0clVyGp",
+  "mobbin_url": "https://mobbin.com/screens/0c72adde-f77b-4627-ae16-dadae129af14?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Airbnb",
+  "platform": "ios",
+  "q": "search-1"
+ },
+ "search-1-2": {
+  "index": 2,
+  "id": "0b43338a-1a50-4190-a347-164a7a9e1d02",
+  "image_url": "https://mobbin.com/api/mcp/short/4DWmT0Kv",
+  "mobbin_url": "https://mobbin.com/screens/0b43338a-1a50-4190-a347-164a7a9e1d02?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Airbnb",
+  "platform": "ios",
+  "q": "search-1"
+ },
+ "search-1-3": {
+  "index": 3,
+  "id": "4d66f8d0-7d45-4b19-b855-34828a46239e",
+  "image_url": "https://mobbin.com/api/mcp/short/Rz3JeSZ6",
+  "mobbin_url": "https://mobbin.com/screens/4d66f8d0-7d45-4b19-b855-34828a46239e?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Airbnb",
+  "platform": "ios",
+  "q": "search-1"
+ },
+ "search-1-4": {
+  "index": 4,
+  "id": "ead18293-e327-4fbd-b5ca-d87de116d6f2",
+  "image_url": "https://mobbin.com/api/mcp/short/ZtoCXMwA",
+  "mobbin_url": "https://mobbin.com/screens/ead18293-e327-4fbd-b5ca-d87de116d6f2?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Airbnb",
+  "platform": "ios",
+  "q": "search-1"
+ },
+ "search-2-0": {
+  "index": 0,
+  "id": "a1b7b458-7051-4e25-b447-08d3dc90a9b7",
+  "image_url": "https://mobbin.com/api/mcp/short/KIdpZl2f",
+  "mobbin_url": "https://mobbin.com/screens/a1b7b458-7051-4e25-b447-08d3dc90a9b7?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Spotify",
+  "platform": "ios",
+  "q": "search-2"
+ },
+ "search-2-1": {
+  "index": 1,
+  "id": "d6b7eccc-85ca-45dc-93a8-6f7a770fddf9",
+  "image_url": "https://mobbin.com/api/mcp/short/yH81KFP2",
+  "mobbin_url": "https://mobbin.com/screens/d6b7eccc-85ca-45dc-93a8-6f7a770fddf9?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Spotify",
+  "platform": "ios",
+  "q": "search-2"
+ },
+ "search-2-2": {
+  "index": 2,
+  "id": "4327b078-0e1f-41d9-87e2-868dfd021cd0",
+  "image_url": "https://mobbin.com/api/mcp/short/BjrpGFqO",
+  "mobbin_url": "https://mobbin.com/screens/4327b078-0e1f-41d9-87e2-868dfd021cd0?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Spotify",
+  "platform": "ios",
+  "q": "search-2"
+ },
+ "search-2-3": {
+  "index": 3,
+  "id": "457d354c-68f4-4108-b1e3-1572fc3f28ee",
+  "image_url": "https://mobbin.com/api/mcp/short/n6AYWMJy",
+  "mobbin_url": "https://mobbin.com/screens/457d354c-68f4-4108-b1e3-1572fc3f28ee?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Spotify",
+  "platform": "ios",
+  "q": "search-2"
+ },
+ "search-2-4": {
+  "index": 4,
+  "id": "53e5130e-8c6d-46dc-8689-70250e6f8472",
+  "image_url": "https://mobbin.com/api/mcp/short/HwP1AbAS",
+  "mobbin_url": "https://mobbin.com/screens/53e5130e-8c6d-46dc-8689-70250e6f8472?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Spotify",
+  "platform": "ios",
+  "q": "search-2"
+ },
+ "videos-1-0": {
+  "index": 0,
+  "id": "6988e01d-f91b-4d7a-853e-cd1fb6fc6fd3",
+  "image_url": "https://mobbin.com/api/mcp/short/62IrqBFn",
+  "mobbin_url": "https://mobbin.com/screens/6988e01d-f91b-4d7a-853e-cd1fb6fc6fd3?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "TikTok",
+  "platform": "ios",
+  "q": "videos-1"
+ },
+ "videos-1-1": {
+  "index": 1,
+  "id": "ed7062fc-5200-4443-8b7e-6ec7f4279c2f",
+  "image_url": "https://mobbin.com/api/mcp/short/1VHiIXbS",
+  "mobbin_url": "https://mobbin.com/screens/ed7062fc-5200-4443-8b7e-6ec7f4279c2f?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "TikTok",
+  "platform": "ios",
+  "q": "videos-1"
+ },
+ "videos-1-2": {
+  "index": 2,
+  "id": "ef68c03b-1801-4247-ade5-67cebdfcbc6b",
+  "image_url": "https://mobbin.com/api/mcp/short/CAoBjWcB",
+  "mobbin_url": "https://mobbin.com/screens/ef68c03b-1801-4247-ade5-67cebdfcbc6b?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "TikTok",
+  "platform": "ios",
+  "q": "videos-1"
+ },
+ "videos-1-3": {
+  "index": 3,
+  "id": "f0b0eb2c-e7b6-4bda-aa63-9d5087555637",
+  "image_url": "https://mobbin.com/api/mcp/short/sAljH6KF",
+  "mobbin_url": "https://mobbin.com/screens/f0b0eb2c-e7b6-4bda-aa63-9d5087555637?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "TikTok",
+  "platform": "ios",
+  "q": "videos-1"
+ },
+ "videos-1-4": {
+  "index": 4,
+  "id": "88c42ed3-3115-41ed-9520-ad37cdffbf1c",
+  "image_url": "https://mobbin.com/api/mcp/short/IxbuoEHI",
+  "mobbin_url": "https://mobbin.com/screens/88c42ed3-3115-41ed-9520-ad37cdffbf1c?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "TikTok",
+  "platform": "ios",
+  "q": "videos-1"
+ },
+ "videos-2-0": {
+  "index": 0,
+  "id": "c34c8367-4e14-4030-9dbb-cb3b8d4f1530",
+  "image_url": "https://mobbin.com/api/mcp/short/RXVhqASj",
+  "mobbin_url": "https://mobbin.com/screens/c34c8367-4e14-4030-9dbb-cb3b8d4f1530?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "YouTube",
+  "platform": "ios",
+  "q": "videos-2"
+ },
+ "videos-2-1": {
+  "index": 1,
+  "id": "42ddbfc5-857c-4293-90b1-972f93859bb4",
+  "image_url": "https://mobbin.com/api/mcp/short/9ONYi5xT",
+  "mobbin_url": "https://mobbin.com/screens/42ddbfc5-857c-4293-90b1-972f93859bb4?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "YouTube",
+  "platform": "ios",
+  "q": "videos-2"
+ },
+ "videos-2-2": {
+  "index": 2,
+  "id": "bc49b13a-2221-418a-a831-03e694ff1d47",
+  "image_url": "https://mobbin.com/api/mcp/short/7vvA3Y28",
+  "mobbin_url": "https://mobbin.com/screens/bc49b13a-2221-418a-a831-03e694ff1d47?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "YouTube",
+  "platform": "ios",
+  "q": "videos-2"
+ },
+ "videos-2-3": {
+  "index": 3,
+  "id": "31752d03-ba38-4ea0-8fcc-e575fb647b86",
+  "image_url": "https://mobbin.com/api/mcp/short/hAu2B5BZ",
+  "mobbin_url": "https://mobbin.com/screens/31752d03-ba38-4ea0-8fcc-e575fb647b86?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "YouTube",
+  "platform": "ios",
+  "q": "videos-2"
+ },
+ "videos-2-4": {
+  "index": 4,
+  "id": "b3190ebe-9d46-4425-b366-a1be783b8a31",
+  "image_url": "https://mobbin.com/api/mcp/short/8OkrIMkS",
+  "mobbin_url": "https://mobbin.com/screens/b3190ebe-9d46-4425-b366-a1be783b8a31?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "YouTube",
+  "platform": "ios",
+  "q": "videos-2"
+ },
+ "videos-3-0": {
+  "index": 0,
+  "id": "c9926faa-6e5b-48d7-aaf1-3ee9f1e1dd95",
+  "image_url": "https://mobbin.com/api/mcp/short/s8HrHtIC",
+  "mobbin_url": "https://mobbin.com/screens/c9926faa-6e5b-48d7-aaf1-3ee9f1e1dd95?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Instagram",
+  "platform": "ios",
+  "q": "videos-3"
+ },
+ "videos-3-1": {
+  "index": 1,
+  "id": "65d53fe7-0c37-458d-857e-1f06fc8d88d9",
+  "image_url": "https://mobbin.com/api/mcp/short/VysLPiEe",
+  "mobbin_url": "https://mobbin.com/screens/65d53fe7-0c37-458d-857e-1f06fc8d88d9?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Instagram",
+  "platform": "ios",
+  "q": "videos-3"
+ },
+ "videos-3-2": {
+  "index": 2,
+  "id": "daf08d43-f000-4927-a9ef-4846151d4443",
+  "image_url": "https://mobbin.com/api/mcp/short/9pTEJq5T",
+  "mobbin_url": "https://mobbin.com/screens/daf08d43-f000-4927-a9ef-4846151d4443?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Instagram",
+  "platform": "ios",
+  "q": "videos-3"
+ },
+ "videos-3-3": {
+  "index": 3,
+  "id": "8ad9bc33-805a-49a9-81d1-e4ea5cedd476",
+  "image_url": "https://mobbin.com/api/mcp/short/rp5SHcRz",
+  "mobbin_url": "https://mobbin.com/screens/8ad9bc33-805a-49a9-81d1-e4ea5cedd476?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Instagram",
+  "platform": "ios",
+  "q": "videos-3"
+ },
+ "videos-3-4": {
+  "index": 4,
+  "id": "14f1f623-ae2b-4698-bb5a-63f366eb57a1",
+  "image_url": "https://mobbin.com/api/mcp/short/eZbvgJP0",
+  "mobbin_url": "https://mobbin.com/screens/14f1f623-ae2b-4698-bb5a-63f366eb57a1?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Instagram",
+  "platform": "ios",
+  "q": "videos-3"
+ },
+ "chart-3-0": {
+  "index": 0,
+  "id": "36ec143f-0e9d-4339-bd20-79190708abb2",
+  "image_url": "https://mobbin.com/api/mcp/short/OFSUhz3L",
+  "mobbin_url": "https://mobbin.com/screens/36ec143f-0e9d-4339-bd20-79190708abb2?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Stake",
+  "platform": "ios"
+ },
+ "chart-3-1": {
+  "index": 1,
+  "id": "cfa712b4-f864-4886-bd89-fbee40b04d9e",
+  "image_url": "https://mobbin.com/api/mcp/short/h6rKiF1z",
+  "mobbin_url": "https://mobbin.com/screens/cfa712b4-f864-4886-bd89-fbee40b04d9e?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Yahoo Finance",
+  "platform": "ios"
+ },
+ "chart-3-2": {
+  "index": 2,
+  "id": "392af3df-0977-47e5-8545-825064ac6052",
+  "image_url": "https://mobbin.com/api/mcp/short/tesjrBSa",
+  "mobbin_url": "https://mobbin.com/screens/392af3df-0977-47e5-8545-825064ac6052?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Perplexity",
+  "platform": "ios"
+ },
+ "chart-3-3": {
+  "index": 3,
+  "id": "4a05877f-232b-4a0a-b5b4-bf1c0af24a4d",
+  "image_url": "https://mobbin.com/api/mcp/short/2K1dkC0Q",
+  "mobbin_url": "https://mobbin.com/screens/4a05877f-232b-4a0a-b5b4-bf1c0af24a4d?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Bloomberg",
+  "platform": "ios"
+ },
+ "chart-3-4": {
+  "index": 4,
+  "id": "1b2a74ed-950e-4617-8826-f2b347a85aaa",
+  "image_url": "https://mobbin.com/api/mcp/short/OmOVoQB7",
+  "mobbin_url": "https://mobbin.com/screens/1b2a74ed-950e-4617-8826-f2b347a85aaa?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Lightyear",
+  "platform": "ios"
+ },
+ "chart-4-0": {
+  "index": 0,
+  "id": "a22bf315-7d33-46a7-a018-a8339d055718",
+  "image_url": "https://mobbin.com/api/mcp/short/YsHWAJbN",
+  "mobbin_url": "https://mobbin.com/screens/a22bf315-7d33-46a7-a018-a8339d055718?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Kraken",
+  "platform": "ios"
+ },
+ "chart-4-1": {
+  "index": 1,
+  "id": "c53f2238-c185-4e9f-84dc-684866ffe751",
+  "image_url": "https://mobbin.com/api/mcp/short/BGiCecPe",
+  "mobbin_url": "https://mobbin.com/screens/c53f2238-c185-4e9f-84dc-684866ffe751?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "Rainbow",
+  "platform": "ios"
+ },
+ "chart-4-2": {
+  "index": 2,
+  "id": "10a7abf2-7d73-4dbb-97a4-5b4d32bad326",
+  "image_url": "https://mobbin.com/api/mcp/short/8wyBvST0",
+  "mobbin_url": "https://mobbin.com/screens/10a7abf2-7d73-4dbb-97a4-5b4d32bad326?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "MoonPay",
+  "platform": "ios"
+ },
+ "chart-4-3": {
+  "index": 3,
+  "id": "47527f44-df2b-4531-8b48-9f5c051e1a8b",
+  "image_url": "https://mobbin.com/api/mcp/short/G3smXaQj",
+  "mobbin_url": "https://mobbin.com/screens/47527f44-df2b-4531-8b48-9f5c051e1a8b?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "N26",
+  "platform": "ios"
+ },
+ "chart-4-4": {
+  "index": 4,
+  "id": "3ff6f1de-9ec3-460d-8f45-35a2897c772b",
+  "image_url": "https://mobbin.com/api/mcp/short/AqCs6Nw6",
+  "mobbin_url": "https://mobbin.com/screens/3ff6f1de-9ec3-460d-8f45-35a2897c772b?utm_source=other&utm_medium=ai-assistant&utm_source_platform=mcp",
+  "app_name": "PayPal",
+  "platform": "ios"
+ }
+}
