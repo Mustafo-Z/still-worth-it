@@ -254,7 +254,7 @@
         '<span class="plat">' + PLAT[v.platform] + '</span><span class="views num">' + fmt(v.views) + '</span></button>';
     }).join('');
     var fq = params().from;
-    app.innerHTML = topBar(fq === 'heat' ? 'Hype map' : fq === 'home' ? 'Home' : fq === 'bubbles' ? 'Back' : 'Search') +
+    app.innerHTML = topBar(fq === 'heat' ? 'Hype map' : fq === 'feed' ? 'Feed' : fq === 'bubbles' ? 'Back' : 'Search') +
       '<div class="head"><div><h1>' + esc(p.name) + '</h1><p class="meta kind">' + esc(p.kind) + '</p></div>' + pill(p, 'both') + '</div>' +
       (strip ? '<div class="strip">' + strip + '</div>' : '') +
       (p.verdict ? '<button class="answer" data-verdict="' + p.slug + '"><span><b>' + esc(p.call) + '</b><span class="sub">' + esc(p.labelReason) + '</span></span>' +
@@ -507,22 +507,32 @@
   }
   function closeSheet() { sheet.hidden = true; sheet.innerHTML = ''; }
 
-  /* ---------- categories and the hype map ---------- */
-  // Which category each place belongs to. Categories with no places show an empty state:
-  // every number in the app comes from real Oriane videos, so gaps stay gaps.
-  var CATS = [
-    { key: 'food', name: 'Food & drink', places: ['kagura', 'fix-dessert-chocolatier', 'claro-speciality-coffee', 'godiva-cafe-dubai', 'mara-lounge'],
-      icon: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 6.5V13h3v8"/>' },
-    { key: 'attractions', name: 'Attractions', places: ['global-village', 'museum-of-the-future', 'dubai-miracle-garden', 'ain-dubai', 'house-of-hype'],
-      icon: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 8v8" stroke-dasharray="2 2"/>' },
-    { key: 'bags', name: 'Bags', places: [], icon: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>' },
-    { key: 'fashion', name: 'Fashion', places: [], icon: '<path d="M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>' },
-    { key: 'beauty', name: 'Beauty', places: [], icon: '<path d="M9 21h6V11H9z"/><path d="M10 11V6l4-3v8"/>' }
-  ];
-  var MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  function cat(key) { for (var i = 0; i < CATS.length; i++) if (CATS[i].key === key) return CATS[i]; return CATS[0]; }
-  function catPlaces(c) { return c.places.map(place).filter(Boolean); }
+  /* ---------- categories (from data.json) and the hype map ---------- */
+  // Categories and each place's categories come from scripts/build_app.py. A category with no
+  // places shows an empty state: every number in the app comes from real Oriane videos.
+  var ICONS = {
+    all: '<path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .1 2 1 3 2 3.2C11 8 11 5 12 2z"/>',
+    food: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 6.5V13h3v8"/>',
+    attractions: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 8v8" stroke-dasharray="2 2"/>',
+    shopping: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    popups: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="2.5"/>',
+    nightlife: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    beaches: '<circle cx="12" cy="9" r="4"/><path d="M2 18c2.5 0 2.5-1.5 5-1.5s2.5 1.5 5 1.5 2.5-1.5 5-1.5 2.5 1.5 5 1.5"/>'
+  };
+  var ALL = { key: '', name: 'All', icon: ICONS.all };
+  function cats() {
+    return (DATA.categories || []).map(function (c) { return { key: c.key, name: c.label, icon: ICONS[c.key] || ICONS.all }; });
+  }
+  function cat(key) {
+    var cs = cats();
+    for (var i = 0; i < cs.length; i++) if (cs[i].key === key) return cs[i];
+    return ALL;
+  }
+  function catPlaces(c) {
+    return DATA.places.filter(function (p) { return !c.key || (p.categories || []).indexOf(c.key) >= 0; });
+  }
   function catIcon(c) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + c.icon + '</svg>'; }
+  var MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   // The 12 months up to the month the data was pulled, as "YYYY-MM".
   function months() {
     var y = Number(DATA.builtAt.slice(0, 4)), m = Number(DATA.builtAt.slice(5, 7)), out = [];
@@ -545,7 +555,8 @@
   function recentViews(p) {
     var s = 0; p.videos.forEach(function (v) { if (complete(v) && v.recent) s += v.views; }); return s;
   }
-  // Heat level 0 (no videos) to 6 (the most hype in this category), on a log scale:
+  function hottest(ps) { return ps.slice().sort(function (a, b) { return recentViews(b) - recentViews(a) || b.stats.views - a.stats.views; }); }
+  // Heat level 0 (no videos) to 6 (the most hype in view), on a log scale:
   // each step down is roughly a 3x drop from the hottest month.
   function level(v, max) {
     if (!v || !max) return 0;
@@ -553,86 +564,147 @@
     return Math.max(1, Math.min(6, Math.ceil(t * 6)));
   }
   function monthName(k) { return MONTH[Number(k.slice(5)) - 1] + ' ' + k.slice(0, 4); }
-
-  function heatStrip(c, ms) {
-    var ps = catPlaces(c), tot = ms.map(function () { return 0; });
-    ps.forEach(function (p) { var b = byMonth(p); ms.forEach(function (k, i) { tot[i] += b[k] ? b[k].views : 0; }); });
-    var max = Math.max.apply(null, tot);
-    return '<span class="strip" aria-hidden="true">' + tot.map(function (v) { return '<i class="h' + level(v, max) + '"></i>'; }).join('') + '</span>';
-  }
   function legend() {
     return '<div class="hlegend"><span>Less</span>' + [1, 2, 3, 4, 5, 6].map(function (l) { return '<i class="h' + l + '"></i>'; }).join('') +
-      '<span>Most hype</span><span class="hl-none"><i class="h0"></i>No videos</span></div>';
+      '<span>Most hype</span><span class="hl-none"><i class="h0"></i>None</span></div>';
+  }
+  function emptyCat(c, attr) {
+    return '<div class="hcard hempty"><span class="cic">' + catIcon(c) + '</span><b>Nothing trending in ' + esc(c.name) + ' yet</b>' +
+      '<p>We have not pulled videos for this category. Everything here comes from real videos, so we do not fill the gap with guesses.</p>' +
+      '<button class="ghost" ' + attr + '="">See everything</button></div>';
   }
 
-  /* ---------- home: a social feed. Categories are stories, the hype map is the featured post ---------- */
+  function heatTabs(c, attr) {
+    return '<div class="chips tabs" role="tablist">' + [ALL].concat(cats()).map(function (x) {
+      return '<button class="chip' + (catPlaces(x).length ? '' : ' off') + '" role="tab" ' + attr + '="' + x.key + '" aria-selected="' + (x.key === c.key) + '">' + esc(x.name) + '</button>';
+    }).join('') + '</div>';
+  }
+  function renderHeat(key) {
+    var c = cat(key);
+    app.innerHTML =
+      '<h1 class="ptitle">Hype map</h1>' +
+      '<p class="reason">Where the views are going, month by month. The redder the square, the bigger the hype.</p>' +
+      heatTabs(c, 'data-heat') + heatTable(c, true, 'data-heat') + nav('heat');
+    var sel = app.querySelector('.tabs [aria-selected=true]');
+    if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  // The heat map for one category: a row per place, a square per month, cream to red.
+  function heatTable(c, withFoot, attr) {
+    var ms = months(), ps = catPlaces(c);
+    if (!ps.length) return emptyCat(c, attr);
+    var rows = hottest(ps).map(function (p) { return { p: p, b: byMonth(p), r: recentViews(p) }; });
+    var max = 0;
+    rows.forEach(function (r) { ms.forEach(function (k) { if (r.b[k] && r.b[k].views > max) max = r.b[k].views; }); });
+    var head = '<div class="hrow hhead"><span class="hn"></span><span class="hcells">' + ms.map(function (k, i) {
+      var m = MON[Number(k.slice(5)) - 1].charAt(0);
+      return '<span>' + (i === 0 || k.slice(5) === '01' ? m + '<em>' + k.slice(2, 4) + '</em>' : m) + '</span>';
+    }).join('') + '</span></div>';
+    var body = rows.map(function (r) {
+      return '<div class="hrow"><button class="hn" data-place="' + r.p.slug + '"><b>' + esc(r.p.name) + '</b>' +
+        (r.p.verdict ? '<span class="pill ' + esc(r.p.label) + '">' + esc(r.p.label) + '</span>' : '<span class="meta">No verdict</span>') + '</button>' +
+        '<span class="hcells">' + ms.map(function (k) {
+          var c2 = r.b[k], v = c2 ? c2.views : 0;
+          var label = r.p.name + ', ' + monthName(k) + ': ' + (v ? fmt(v) + ' views on ' + c2.videos + (c2.videos === 1 ? ' video' : ' videos') : 'no videos');
+          return '<button class="hc h' + level(v, max) + '" data-cell="' + esc(label) + '" aria-label="' + esc(label) + '"></button>';
+        }).join('') + '</span></div>';
+    }).join('');
+    var top = rows[0], where = c.key ? esc(c.name.toLowerCase()) + ' spot' : 'spot';
+    return '<div class="hcard">' +
+      (top.r ? '<p class="hsum"><span class="dot"></span><span><b>' + esc(top.p.name) + '</b> is the hottest ' + where + ' right now, with ' + fmt(top.r) + ' views in the last ' + DATA.recentDays + ' days.</span></p>' : '') +
+      '<div class="heat" role="group" aria-label="' + esc(c.name) + ' hype by month">' + head + body + '</div>' +
+      '<p class="hinfo" id="hinfo">Tap a square to see that month.</p>' + legend() + '</div>' +
+      (withFoot ? '<p class="foot">Each square is the views on videos about that place posted that month, from the videos we pulled (the most viewed and the most recent for each place). Colours compare the places shown here only. Rows are sorted by views in the last ' + DATA.recentDays + ' days. Tap a name to open it.</p>' : '');
+  }
+  function showCell(b) {
+    var info = document.getElementById('hinfo');
+    if (!info) return;
+    app.querySelectorAll('.hc.on').forEach(function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    info.textContent = b.getAttribute('data-cell');
+  }
+  document.addEventListener('pointerover', function (e) {
+    var b = e.target.closest && e.target.closest('.hc');
+    if (b && e.pointerType === 'mouse') showCell(b);
+  });
+
+  /* ---------- home: a social feed. Categories across the top, the hype map as the featured post ---------- */
   function topVideo(p) {
     var ranked = p.videos.filter(complete).sort(function (a, b) { return b.views - a.views; });
     return ranked.filter(function (v) { return v.thumb && !v.source; })[0] || ranked.filter(function (v) { return v.thumb; })[0] || ranked[0];
   }
-  function seenStories() { return store('swi-stories') || {}; }
   function logo() {
     return '<span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="18" height="18"><path d="M5 22l6-8 5 4 6-10 5 6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   }
   function nav(active) {
     var items = [
-      ['home', '', 'Home', '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'],
-      ['search', 'search', 'Search', '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'],
+      ['home', '', 'Bubbles', '<circle cx="9" cy="14" r="6"/><circle cx="17.5" cy="7" r="3.5"/>'],
+      ['feed', 'feed', 'Feed', '<rect x="4" y="3" width="16" height="11" rx="2.5"/><path d="M4 18h16M4 21h10"/>'],
       ['heat', 'heat', 'Hype map', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'],
-      ['bubbles', 'bubbles', 'Bubbles', '<circle cx="9" cy="14" r="6"/><circle cx="17.5" cy="7" r="3.5"/>']
+      ['search', 'search', 'Search', '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>']
     ];
     return '<nav class="bnav">' + items.map(function (it) {
-      return '<button data-nav="' + it[1] + '"' + (it[0] === active ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + it[3] + '</svg><span>' + it[2] + '</span></button>';
+      return '<button data-nav="' + it[1] + '"' + (it[0] === active ? ' aria-current="page"' : '') + ' aria-label="' + it[2] + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + it[3] + '</svg><span>' + it[2] + '</span></button>';
     }).join('') + '</nav>';
   }
-  function renderHome(featKey) {
-    var ms = months(), seen = seenStories(), feat = cat(featKey || 'food');
-    var stories = CATS.map(function (c) {
-      var ps = catPlaces(c), tv = ps.length && topVideo(ps.slice().sort(function (a, b) { return recentViews(b) - recentViews(a); })[0]);
-      var cls = !ps.length ? ' none' : seen[c.key] ? ' seen' : '';
-      return '<button class="story' + cls + '" data-story="' + c.key + '"><span class="ring"><span class="av">' +
-        (tv && tv.thumb ? '<img src="' + esc(tv.thumb) + '" alt="">' : catIcon(c)) + '</span></span>' +
-        '<span class="sl">' + esc(c.name) + '</span></button>';
+  // Where the category row sits, so switching category keeps it in view.
+  function catTop() {
+    var row = app.querySelector('.cats'), bar = app.querySelector('.appbar');
+    return row ? Math.max(0, row.offsetTop - (bar ? bar.offsetHeight : 0)) : 0;
+  }
+  function post(p, ms, i) {
+    var v = topVideo(p), r = recentViews(p), b = byMonth(p);
+    var vals = ms.map(function (k) { return b[k] ? b[k].views : 0; }), mx = Math.max.apply(null, vals);
+    var names = (p.categories || []).map(function (k) { return cat(k).name; });
+    return '<article class="post" style="--i:' + Math.min(i, 6) + '">' +
+      '<header class="ph"><button class="pav" data-place="' + p.slug + '">' + thumb(v, i < 3) + '</button>' +
+      '<button class="pn" data-place="' + p.slug + '"><b>' + esc(p.name) + '</b><span>' + esc(p.kind) + '</span></button>' +
+      (p.verdict ? '<span class="pill ' + esc(p.label) + '">' + esc(p.label) + '</span>' : '<span class="pill None">New</span>') + '</header>' +
+      '<button class="media" data-place="' + p.slug + '" aria-label="Open ' + esc(p.name) + '">' + thumb(v, i < 2) +
+      (names.length ? '<span class="mtag">' + esc(names[0]) + '</span>' : '') +
+      '<span class="mby">@' + esc(v.handle) + ' · ' + fmt(v.views) + ' views</span></button>' +
+      '<div class="pact"><span class="fire"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">' + ICONS.all + '</svg><b class="num">' + fmt(r) + '</b> in ' + DATA.recentDays + ' days</span>' +
+      '<span class="meta num">' + p.stats.videos + ' videos</span></div>' +
+      '<div class="pstrip" title="Views by month, last 12 months">' + vals.map(function (x, j) { return '<i class="h' + level(x, mx) + '" title="' + monthName(ms[j]) + ': ' + (x ? fmt(x) + ' views' : 'no videos') + '"></i>'; }).join('') + '</div>' +
+      '<p class="cap"><b>' + esc(p.name) + '</b>' + esc(p.verdict ? p.call : p.labelReason || '') + '</p>' +
+      '<button class="more" data-' + (p.verdict ? 'verdict' : 'place') + '="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button>' +
+      '</article>';
+  }
+  // App bar plus the category stories, shared by the bubbles (landing) and the feed.
+  // Tapping a story filters the screen; "Watch" on the feed plays it as stories.
+  function topRow(c) {
+    var row = [ALL].concat(cats()).map(function (x) {
+      var xs = catPlaces(x), tv = xs.length && topVideo(hottest(xs)[0]);
+      return '<button class="cat' + (xs.length ? '' : ' none') + '" data-cat="' + x.key + '" aria-pressed="' + (x.key === c.key) + '">' +
+        '<span class="ring"><span class="av">' + (tv && tv.thumb && x.key ? '<img src="' + esc(tv.thumb) + '" alt="">' : catIcon(x)) + '</span></span>' +
+        '<span class="sl">' + esc(x.name) + '</span><span class="sn num">' + (xs.length ? xs.length + (xs.length === 1 ? ' place' : ' places') : 'Soon') + '</span></button>';
     }).join('');
-    var posts = DATA.places.slice().sort(function (a, b) { return recentViews(b) - recentViews(a) || b.stats.views - a.stats.views; }).map(function (p) {
-      var v = topVideo(p), r = recentViews(p), c = null;
-      CATS.forEach(function (x) { if (x.places.indexOf(p.slug) >= 0) c = x; });
-      var b = byMonth(p), vals = ms.map(function (k) { return b[k] ? b[k].views : 0; }), mx = Math.max.apply(null, vals);
-      return '<article class="post">' +
-        '<header class="ph"><button class="pav" data-place="' + p.slug + '">' + thumb(v, false) + '</button>' +
-        '<button class="pn" data-place="' + p.slug + '"><b>' + esc(p.name) + '</b><span>' + esc(p.kind) + '</span></button>' +
-        (p.verdict ? '<span class="pill ' + esc(p.label) + '">' + esc(p.label) + '</span>' : '') + '</header>' +
-        '<button class="media" data-place="' + p.slug + '" aria-label="Open ' + esc(p.name) + '">' + thumb(v, false) +
-        '<span class="mtag">' + (c ? esc(c.name) : '') + '</span>' +
-        '<span class="mby">@' + esc(v.handle) + ' · ' + fmt(v.views) + ' views</span></button>' +
-        '<div class="pact"><span class="fire"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .1 2 1 3 2 3.2C11 8 11 5 12 2z"/></svg><b class="num">' + fmt(r) + '</b> views in ' + DATA.recentDays + ' days</span>' +
-        '<span class="meta num">' + p.stats.videos + ' videos</span></div>' +
-        '<div class="pstrip" aria-label="Views by month, last 12 months">' + vals.map(function (x, i) { return '<i class="h' + level(x, mx) + '" title="' + monthName(ms[i]) + ': ' + (x ? fmt(x) + ' views' : 'no videos') + '"></i>'; }).join('') + '</div>' +
-        '<p class="cap"><b>' + esc(p.name) + '</b> ' + esc(p.verdict ? p.call : p.labelReason || 'No verdict yet.') + '</p>' +
-        '<button class="more" data-' + (p.verdict ? 'verdict' : 'place') + '="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button>' +
-        '</article>';
-    }).join('');
-    app.innerHTML =
-      '<header class="appbar">' + logo() + '<span class="wm">Still worth <em>it?</em></span>' +
-      '<button class="ib" data-nav="search" aria-label="Search"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></header>' +
-      '<div class="stories">' + stories + '</div>' +
-      '<article class="post feat">' +
-      '<header class="ph">' + logo() + '<span class="pn"><b>Hype map</b><span>Featured · last 12 months</span></span><button class="ib sm" data-heat="' + feat.key + '" aria-label="Open the full hype map"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></button></header>' +
-      heatTabs(feat, 'data-feat') + '<div class="featbody">' + heatTable(feat, false) + '</div>' +
-      '<p class="cap"><b>stillworthit</b> Red means the most views that month. Tap a square for the numbers, or a name to open the place.</p>' +
-      '</article>' +
-      '<div class="feedhead">Places, hottest first</div>' +
-      posts +
+    return '<header class="appbar">' + logo() + '<span class="wm">Still worth <em>it?</em></span>' +
+      '<button class="ib" data-nav="search" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></header>' +
+      '<div class="cats" role="tablist" aria-label="Categories">' + row + '</div>';
+  }
+  function centerCat() {
+    var sel = app.querySelector('.cats [aria-pressed=true]');
+    if (sel) { var rw = sel.parentNode; rw.scrollLeft = sel.offsetLeft - (rw.clientWidth - sel.offsetWidth) / 2; }
+  }
+  function renderHome(key) {
+    var ms = months(), c = cat(key), ps = hottest(catPlaces(c));
+    var feed = !ps.length ? emptyCat(c, 'data-cat') :
+      '<article class="post feat" style="--i:0">' +
+      '<header class="ph">' + logo() + '<span class="pn"><b>Hype map' + (c.key ? ' · ' + esc(c.name) : '') + '</b><span>Featured · last 12 months</span></span>' +
+      '<button class="play" data-story="' + c.key + '" aria-label="Play ' + esc(c.name) + ' as stories"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Watch</button></header>' +
+      '<div class="featbody">' + heatTable(c, false, 'data-cat') + '</div></article>' +
+      ps.map(function (p, i) { return post(p, ms, i + 1); }).join('');
+    app.innerHTML = topRow(c) +
+      '<div class="feed">' + feed + '</div>' +
       '<p class="foot">Counts are from Oriane on ' + day(DATA.builtAt) + '. Posts by the place itself, brands and ads are marked so you can leave them out.</p>' +
-      nav('home');
+      nav('feed');
+    centerCat();
   }
 
   /* ---------- story viewer: one slide per place in the category ---------- */
   var storyEl = null, storyT = null;
   function openStory(key) {
-    var c = cat(key), ps = catPlaces(c).slice().sort(function (a, b) { return recentViews(b) - recentViews(a); });
-    var seen = seenStories(); seen[c.key] = 1; store('swi-stories', seen);
-    var ms = months();
+    var c = cat(key), ps = hottest(catPlaces(c)), ms = months();
     if (!storyEl) { storyEl = document.createElement('div'); storyEl.className = 'storyv'; document.body.appendChild(storyEl); }
     var i = 0, DUR = 5000;
     function slide() {
@@ -641,24 +713,23 @@
       var head = '<div class="shead"><span class="sav">' + catIcon(c) + '</span><b>' + esc(c.name) + '</b>' +
         (ps.length ? '<span class="meta">' + (i + 1) + ' of ' + ps.length + '</span>' : '') + '<button class="sx" data-sclose aria-label="Close">×</button></div>';
       if (!ps.length) {
-        storyEl.innerHTML = '<div class="sframe empty">' + bars + head + '<div class="sbody"><span class="cic big">' + catIcon(c) + '</span><b>No ' + esc(c.name) + ' videos yet</b><p>We have not pulled any videos for this category. Everything here comes from real videos, so this stays empty until we do.</p></div></div>';
-      } else {
-        var p = ps[i], v = topVideo(p), b = byMonth(p), vals = ms.map(function (k) { return b[k] ? b[k].views : 0; }), mx = Math.max.apply(null, vals);
-        storyEl.innerHTML = '<div class="sframe">' + (v.thumb ? '<img class="sbg" src="' + esc(v.thumb) + '" alt="">' : '') + '<div class="sshade"></div>' + bars + head +
-          '<button class="stap prev" data-sprev aria-label="Previous"></button><button class="stap next" data-snext aria-label="Next"></button>' +
-          '<div class="sinfo">' + (p.verdict ? '<span class="pill ' + esc(p.label) + '">' + esc(p.label) + '</span>' : '') +
-          '<h3>' + esc(p.name) + '</h3><p>' + esc(p.verdict ? p.call : p.kind) + '</p>' +
-          '<div class="sstat"><b class="num">' + fmt(recentViews(p)) + '</b> views in the last ' + DATA.recentDays + ' days · ' + p.stats.videos + ' videos</div>' +
-          '<div class="pstrip">' + vals.map(function (x) { return '<i class="h' + level(x, mx) + '"></i>'; }).join('') + '</div>' +
-          '<button class="cta" data-place="' + p.slug + '" data-sclose>Is it still worth it?</button></div></div>';
-        var run = storyEl.querySelector('.sbars .run');
-        if (run) run.style.animationDuration = DUR + 'ms';
-        storyT = setTimeout(function () { step(1); }, DUR);
+        storyEl.innerHTML = '<div class="sframe empty">' + bars + head + '<div class="sbody"><span class="cic big">' + catIcon(c) + '</span><b>Nothing trending in ' + esc(c.name) + ' yet</b><p>We have not pulled videos for this category yet.</p></div></div>';
+        return;
       }
+      var p = ps[i], v = topVideo(p), b = byMonth(p), vals = ms.map(function (k) { return b[k] ? b[k].views : 0; }), mx = Math.max.apply(null, vals);
+      storyEl.innerHTML = '<div class="sframe">' + (v.thumb ? '<img class="sbg" src="' + esc(v.thumb) + '" alt="">' : '') + '<div class="sshade"></div>' + bars + head +
+        '<button class="stap prev" data-sprev aria-label="Previous"></button><button class="stap next" data-snext aria-label="Next"></button>' +
+        '<div class="sinfo">' + (p.verdict ? '<span class="pill ' + esc(p.label) + '">' + esc(p.label) + '</span>' : '') +
+        '<h3>' + esc(p.name) + '</h3><p>' + esc(p.verdict ? p.call : p.kind) + '</p>' +
+        '<div class="sstat"><b class="num">' + fmt(recentViews(p)) + '</b> views in the last ' + DATA.recentDays + ' days · ' + p.stats.videos + ' videos</div>' +
+        '<div class="pstrip">' + vals.map(function (x) { return '<i class="h' + level(x, mx) + '"></i>'; }).join('') + '</div>' +
+        '<button class="cta" data-place="' + p.slug + '" data-sclose>Is it still worth it?</button></div></div>';
+      var run = storyEl.querySelector('.sbars .run');
+      if (run) run.style.animationDuration = DUR + 'ms';
+      storyT = setTimeout(function () { step(1); }, DUR);
     }
     function step(d) {
-      i += d;
-      if (i < 0) i = 0;
+      i = Math.max(0, i + d);
       if (i >= ps.length) return closeStory();
       slide();
     }
@@ -672,69 +743,8 @@
     if (!storyEl) return;
     storyEl.hidden = true; storyEl.innerHTML = '';
     document.body.style.overflow = '';
-    var q = params();
-    if (!q.place && !q.view) renderHome(q.feat);
   }
 
-  function heatTabs(c, attr) {
-    return '<div class="chips tabs" role="tablist">' + CATS.map(function (x) {
-      return '<button class="chip" role="tab" ' + attr + '="' + x.key + '" aria-selected="' + (x.key === c.key) + '">' + esc(x.name) + '</button>';
-    }).join('') + '</div>';
-  }
-  function renderHeat(key) {
-    var c = cat(key);
-    app.innerHTML =
-      '<h1 class="ptitle">Hype map</h1>' +
-      '<p class="reason">Where the views are going, month by month. The redder the square, the bigger the hype.</p>' +
-      heatTabs(c, 'data-heat') + heatTable(c, true) + nav('heat');
-    var sel = app.querySelector('.tabs [aria-selected=true]');
-    if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }
-  // The heat map for one category: a row per place, a square per month, cream to red.
-  function heatTable(c, withFoot) {
-    var ms = months(), ps = catPlaces(c), body;
-    if (!ps.length) {
-      body = '<div class="hcard hempty"><span class="cic">' + catIcon(c) + '</span><b>No ' + esc(c.name) + ' videos yet</b>' +
-        '<p>We have not pulled any videos for this category, so there is nothing to map. Everything here comes from real videos, so we do not fill the gap with guesses.</p>' +
-        '<button class="ghost" data-heat="food">See Food &amp; drink</button></div>';
-    } else {
-      var rows = ps.map(function (p) { var b = byMonth(p); return { p: p, b: b, r: recentViews(p) }; })
-        .sort(function (a, b) { return b.r - a.r || b.p.stats.views - a.p.stats.views; });
-      var max = 0;
-      rows.forEach(function (r) { ms.forEach(function (k) { if (r.b[k] && r.b[k].views > max) max = r.b[k].views; }); });
-      var head = '<div class="hrow hhead"><span class="hn"></span><span class="hcells">' + ms.map(function (k, i) {
-        return '<span>' + (i === 0 || k.slice(5) === '01' ? MON[Number(k.slice(5)) - 1].charAt(0) + '<em>' + k.slice(2, 4) + '</em>' : MON[Number(k.slice(5)) - 1].charAt(0)) + '</span>';
-      }).join('') + '</span></div>';
-      var body1 = rows.map(function (r, ri) {
-        return '<div class="hrow"><button class="hn" data-place="' + r.p.slug + '"><b>' + esc(r.p.name) + '</b>' +
-          (r.p.verdict ? '<span class="pill ' + esc(r.p.label) + '">' + esc(r.p.label) + '</span>' : '<span class="meta">No verdict</span>') + '</button>' +
-          '<span class="hcells">' + ms.map(function (k) {
-            var c2 = r.b[k], v = c2 ? c2.views : 0;
-            var label = r.p.name + ', ' + monthName(k) + ': ' + (v ? fmt(v) + ' views on ' + c2.videos + (c2.videos === 1 ? ' video' : ' videos') : 'no videos');
-            return '<button class="hc h' + level(v, max) + '" data-cell="' + esc(label) + '" aria-label="' + esc(label) + '"></button>';
-          }).join('') + '</span></div>';
-      }).join('');
-      var top = rows[0];
-      body = '<div class="hcard">' +
-        (top.r ? '<p class="hsum"><span class="dot"></span><span><b>' + esc(top.p.name) + '</b> is the hottest ' + esc(c.name.toLowerCase()) + ' spot right now, with ' + fmt(top.r) + ' views in the last ' + DATA.recentDays + ' days.</span></p>' : '') +
-        '<div class="heat" role="group" aria-label="' + esc(c.name) + ' hype by month">' + head + body1 + '</div>' +
-        '<p class="hinfo" id="hinfo">Tap a square to see that month.</p>' +
-        legend() + '</div>' +
-        (withFoot ? '<p class="foot">Each square is the views on videos about that place posted that month, from the videos we pulled (the most viewed and the most recent for each place). Colours compare places within ' + esc(c.name) + ' only. Rows are sorted by views in the last ' + DATA.recentDays + ' days. Tap a name to open it.</p>' : '');
-    }
-    return body;
-  }
-  function showCell(b) {
-    var info = document.getElementById('hinfo');
-    if (!info) return;
-    app.querySelectorAll('.hc.on').forEach(function (x) { x.classList.remove('on'); });
-    b.classList.add('on');
-    info.textContent = b.getAttribute('data-cell');
-  }
-  document.addEventListener('pointerover', function (e) {
-    var b = e.target.closest && e.target.closest('.hc');
-    if (b && e.pointerType === 'mouse') showCell(b);
-  });
   /* ---------- hype bubbles (devina-ui prototype) ----------
      Each place is a bubble sized by the last 60 days of views. The solid core is the share
      of those views from regular visitors; the haze around it is ads, brand and promo posts.
@@ -769,16 +779,22 @@
     return Math.max.apply(null, placed.map(function (o) { return o.y + o.r + 30; }));
   }
 
+  // The landing page: category stories on top, then one bubble per place.
   function renderBubbles() {
     var W = Math.min(app.clientWidth || 358, 448) - 32;
-    var list = DATA.places.map(function (p) { return { p: p, b: buzz(p) }; });
+    var c = cat(params().cat || ''), cat0 = c.key;
+    var list = catPlaces(c).map(function (p) { return { p: p, b: buzz(p) }; });
+    var intro = '<p class="hb-intro">Each bubble is a viral Dubai spot, sized by the buzz in the last ' + DATA.recentDays + ' days. Tap one to let the hype out.</p>';
+    if (!list.length) {
+      app.innerHTML = topRow(c) + '<div class="hype">' + emptyCat(c, 'data-cat') + '</div>' + nav('home');
+      return centerCat();
+    }
     var max = Math.max.apply(null, list.map(function (x) { return x.b.views; })) || 1;
     list.forEach(function (x) { x.r = 30 + (W * 0.26 - 30) * Math.pow(x.b.views / max, 0.4); });
     list.sort(function (a, b) { return b.r - a.r; });
     var H = pack(list, W);
-    app.innerHTML = '<div class="hype">' +
-      '<header class="hb-head"><h1>Still worth it?</h1><p>Each bubble is a viral Dubai spot, sized by the buzz in the last ' + DATA.recentDays + ' days. Tap one to let the hype out.</p></header>' +
-      '<label class="hb-search"><input id="hbq" type="search" placeholder="Find a place" autocomplete="off" aria-label="Find a place"></label>' +
+    app.innerHTML = topRow(c) + '<div class="hype">' + intro +
+      '<label class="hb-search"><input id="hbq" type="search" placeholder="' + (cat0 ? 'Find in ' + esc(c.name) : 'Find a place') + '" autocomplete="off" aria-label="Find a place"></label>' +
       '<div class="hb-field" style="height:' + H + 'px">' + list.map(function (x, i) {
         var p = x.p, core = Math.max(0.18, Math.sqrt(x.b.real)), c = HUE[p.verdict ? p.label : 'None'] || HUE.None;
         return '<button class="hb' + (shaky(p) ? ' thin' : '') + '" data-pop="' + p.slug + '" data-name="' + esc((p.name + ' ' + p.kind).toLowerCase()) + '" aria-label="' + esc(p.name) + ', ' + Math.round(x.b.real * 100) + '% real visitors"' +
@@ -788,7 +804,8 @@
           '<span class="hb-name">' + esc(p.name) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="hb-key"><span><i class="k-core"></i>Real visitors</span><span><i class="k-shell"></i>Ads, brands and promos</span><span class="hb-key-n">% = real share · ? = too few visitors to be sure</span></div>' +
-      '<button class="hb-list" data-list>Show as a list</button></div>' + nav('bubbles');
+      '<button class="hb-list" data-nav="feed">See them as a feed</button></div>' + nav('home');
+    centerCat();
     var q = document.getElementById('hbq');
     q.addEventListener('input', function () {
       var t = q.value.trim().toLowerCase();
@@ -840,13 +857,13 @@
     closeSheet();
     var q = params(), p = q.place && place(q.place);
     // The bubble screens drop the receipt frame (devina-ui prototype).
-    document.body.classList.toggle('hype-mode', (!p && q.view === 'bubbles') || (!!p && q.view === 'pop'));
+    document.body.classList.toggle('hype-mode', !!p && q.view === 'pop');
     if (!p) {
       if (q.view === 'search' || q.list) { document.title = 'Search · Still Worth It?'; return renderSearch(); }
       if (q.view === 'heat') { document.title = 'Hype map · Still Worth It?'; return renderHeat(q.cat); }
-      if (q.view === 'bubbles') { document.title = 'Hype bubbles · Still Worth It?'; return renderBubbles(); }
+      if (q.view === 'feed') { document.title = 'Feed · Still Worth It?'; return renderHome(q.cat); }
       document.title = 'Still Worth It? · Is that viral Dubai place still worth it?';
-      return renderHome(q.feat);
+      return renderBubbles();
     }
     document.title = p.name + ' · Still Worth It?';
     if (q.view === 'verdict') return renderVerdict(p, q.when === 'then' ? 'then' : 'now');
@@ -862,18 +879,16 @@
     var sc = e.target.closest('[data-sclose]');
     if (sc) { closeStory(); if (!sc.hasAttribute('data-place')) return; }
     var hb = e.target.closest('[data-pop],[data-list]');
-    if (hb) return hb.hasAttribute('data-list') ? go({ view: 'search' }) : go({ place: hb.getAttribute('data-pop'), view: 'pop', from: 'bubbles' });
-    var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-range],[data-video],[data-close],[data-go],[data-heat],[data-cell],[data-nav],[data-feat]');
+    if (hb) return hb.hasAttribute('data-list') ? go({ view: 'search' }) : go({ place: hb.getAttribute('data-pop'), view: 'pop', from: 'bubbles', cat: params().cat });
+    var ct = e.target.closest('[data-cat]');
+    if (ct) { var qc = params(), yc = window.scrollY; go({ view: qc.place ? '' : qc.view, cat: ct.getAttribute('data-cat') }, true); return window.scrollTo(0, Math.min(yc, catTop())); }
+    var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-range],[data-video],[data-close],[data-go],[data-heat],[data-cell],[data-nav]');
     if (e.target === sheet) return closeSheet();
     if (!t) return;
     var q = params();
     if (t.hasAttribute('data-cell')) return showCell(t);
-    if (t.hasAttribute('data-nav')) return go({ view: t.getAttribute('data-nav') });
-    if (t.hasAttribute('data-feat')) {
-      var y3 = window.scrollY;
-      go({ feat: t.getAttribute('data-feat') }, true);
-      return window.scrollTo(0, y3);
-    }
+    // Switching between bubbles, feed and hype map keeps the chosen category.
+    if (t.hasAttribute('data-nav')) { var nv = t.getAttribute('data-nav'); return go({ view: nv, cat: nv === 'search' ? '' : q.cat }); }
     if (t.hasAttribute('data-close')) return closeSheet();
     if (t.hasAttribute('data-go')) return go({ view: t.getAttribute('data-go') });
     if (t.hasAttribute('data-heat')) {
@@ -881,8 +896,8 @@
       return go({ view: 'heat', cat: t.getAttribute('data-heat') }, inHeat);
     }
     // Remember where a place was opened from, so Back returns there.
-    var from = q.place ? q.from : (q.view === 'heat' ? 'heat' : q.view === 'search' ? 'search' : 'home');
-    var fcat = q.place ? q.cat : (q.view === 'heat' ? q.cat : '');
+    var from = q.place ? q.from : (q.view === 'heat' ? 'heat' : q.view === 'search' ? 'search' : q.view === 'feed' ? 'feed' : 'bubbles');
+    var fcat = q.place ? q.cat : (q.view === 'search' ? '' : q.cat);
     if (t.hasAttribute('data-place')) return go({ place: t.getAttribute('data-place'), from: from, cat: fcat });
     if (t.hasAttribute('data-verdict')) return go({ place: t.getAttribute('data-verdict'), view: 'verdict', src: q.src, from: from, cat: fcat });
     if (t.hasAttribute('data-when')) {
@@ -902,11 +917,11 @@
     }
     if (t.hasAttribute('data-back')) {
       if (!q.place) return go({});
-      if (q.view === 'pop') return go({ view: 'bubbles' });
+      if (q.view === 'pop') return go({ cat: q.cat });
       if (q.view === 'verdict') return go({ place: q.place, src: q.src, from: from, cat: fcat });
-      if (from === 'bubbles') return go({ place: q.place, view: 'pop', from: 'bubbles' });
+      if (from === 'bubbles') return go({ place: q.place, view: 'pop', from: 'bubbles', cat: q.cat });
       if (from === 'heat') return go({ view: 'heat', cat: fcat });
-      if (from === 'home') return go({});
+      if (from === 'feed') return go({ view: 'feed', cat: fcat });
       return go({ view: 'search' });
     }
     if (t.hasAttribute('data-video')) { var p = place(q.place); var v = p && video(p, t.getAttribute('data-video')); if (complete(v)) openSheet(p, v); }
