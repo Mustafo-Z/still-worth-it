@@ -23,6 +23,15 @@ NAMES = {"kagura": ("Kagura", "Japanese buffet, International City"),
          "fix-dessert-chocolatier": ("FIX Dessert Chocolatier", "Dubai chocolate, pop-ups and Careem"),
          "dubai-miracle-garden": ("Dubai Miracle Garden", "Seasonal flower garden"),
          "ain-dubai": ("Ain Dubai", "Observation wheel, Bluewaters")}
+# Categories for the chips on the bubble screen. A place can sit in more than one.
+CATEGORIES = [("food", "Food & drink"), ("attractions", "Attractions"), ("shopping", "Fashion & shopping"),
+              ("popups", "Pop-ups & events"), ("nightlife", "Nightlife"), ("beaches", "Beaches")]
+PLACE_CATEGORIES = {
+    "kagura": ["food"], "fix-dessert-chocolatier": ["food", "popups"], "claro-speciality-coffee": ["food"],
+    "godiva-cafe-dubai": ["food"], "mara-lounge": ["food"],
+    "global-village": ["attractions", "popups"], "museum-of-the-future": ["attractions"], "ain-dubai": ["attractions"],
+    "dubai-miracle-garden": ["attractions"], "house-of-hype": ["attractions"],
+}
 CANDIDATES = {"house-of-hype": ("House of Hype", "Immersive attraction"),
               "claro-speciality-coffee": ("Claro Speciality Coffee", "Speciality coffee"),
               "mara-lounge": ("Mara Lounge", "Lounge"),
@@ -196,7 +205,7 @@ for slug, (name, kind) in NAMES.items():
     for t in vd["tags"]:
         ids = [r["id"] for r in rows if re.search(t["match"], video_text(r), re.I)]
         if ids: tags.append({"tag": t["tag"], "count": len(ids)})
-    out.append({"slug": slug, "name": name, "kind": kind, "verdict": True, "trust": tr,
+    out.append({"slug": slug, "name": name, "kind": kind, "categories": PLACE_CATEGORIES.get(slug, []), "verdict": True, "trust": tr,
                 "check": bool(vd.get("check")) or bool({"thin", "promoHeavy", "trendShift"} & set(tr["flags"])),
                 "label": vd["label"], "labelReason": vd["labelReason"].format(**facts),
                 "call": vd["call"], "summary": vd["summary"], "then": vd["then"], "now": vd["now"], "tags": tags, "quotes": vd["quotes"],
@@ -215,7 +224,7 @@ for slug, (name, kind) in CANDIDATES.items():
         print(slug, "skipped:", len(videos), "videos"); continue
     grouped = group_crossposts(videos)
     facts, stats, weeks = summarise(videos)
-    out.append({"slug": slug, "name": name, "kind": kind, "verdict": False, "check": False,
+    out.append({"slug": slug, "name": name, "kind": kind, "categories": PLACE_CATEGORIES.get(slug, []), "verdict": False, "check": False,
                 "trust": bias.trust(videos, TODAY.isoformat()[:7]),
                 "label": "None", "labelReason": GENERIC_REASON.format(**facts),
                 "call": None, "summary": None, "then": [], "now": [], "tags": [], "quotes": [],
@@ -223,4 +232,7 @@ for slug, (name, kind) in CANDIDATES.items():
     print(slug, "split", {k: f"{x/stats['views']:.0%}" for k, x in stats["split"].items()})
     print(slug, len(videos), "videos (no verdict)", facts, "cross-post groups:", grouped)
 
-json.dump({"builtAt": TODAY.isoformat(), "recentDays": RECENT_DAYS, "places": out}, open("public/data.json", "w"), ensure_ascii=False)
+missing = [p["slug"] for p in out if not p["categories"]]
+if missing: print("  no category for:", missing)
+json.dump({"builtAt": TODAY.isoformat(), "recentDays": RECENT_DAYS,
+           "categories": [{"key": k, "label": l} for k, l in CATEGORIES], "places": out}, open("public/data.json", "w"), ensure_ascii=False)

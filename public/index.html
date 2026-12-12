@@ -11,8 +11,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<!-- The cloud splash plays only when the app opens on its landing page; links to a place skip it. -->
+<script>if (location.search) document.documentElement.classList.add('nosplash');</script>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="sp-cloud">
+    <svg viewBox="0 0 240 150" width="240" height="150">
+      <defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FCEBD3"/></linearGradient></defs>
+      <path d="M58 128a38 38 0 0 1-6-75.5A48 48 0 0 1 140 34a40 40 0 0 1 66 26 34 34 0 0 1-6 68z" fill="url(#spg)" stroke="#17382F" stroke-width="4" stroke-linejoin="round"/>
+      <g class="sp-eyes" fill="#17382F"><ellipse cx="100" cy="84" rx="6" ry="7.5"/><ellipse cx="148" cy="84" rx="6" ry="7.5"/></g>
+      <circle cx="102" cy="81" r="2" fill="#fff"/><circle cx="150" cy="81" r="2" fill="#fff"/>
+      <ellipse cx="86" cy="100" rx="9" ry="5.5" fill="#F2AA72" opacity=".55"/><ellipse cx="162" cy="100" rx="9" ry="5.5" fill="#F2AA72" opacity=".55"/>
+      <path d="M114 98q10 10 20 0" fill="none" stroke="#17382F" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <span class="sp-drop d1"></span><span class="sp-drop d2"></span><span class="sp-drop d3"></span>
+  </div>
+  <p class="sp-name">Still worth <em>it?</em></p>
+  <p class="sp-sub">Dubai's viral spots, checked</p>
+</div>
 <main id="app" aria-live="polite"></main>
 <div id="sheet" class="sheet" hidden></div>
 <script src="app.js"></script>
