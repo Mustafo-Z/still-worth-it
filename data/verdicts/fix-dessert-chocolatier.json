@@ -1,0 +1,31 @@
+{
+ "slug": "fix-dessert-chocolatier",
+ "label": "Cooling",
+ "labelReason": "Videos posted in {peakMonth} drew {peakViews} views. Videos from the last 60 days total {last60Views}.",
+ "call": "Not enough recent videos to say",
+ "summary": "Only three visitor videos in the last 60 days, and none reviews a visit in Dubai. Most recent posts are the brand's own.",
+ "then": [
+  {"text": "The most-viewed video, from January 2025, is a creator who tried the original bar and joked about wanting her money back.", "sources": ["115af2"]},
+  {"text": "It sells through pop-ups, not a shop: Museum of the Future in January 2026 at AED 68 a bar, Kite Beach in May.", "sources": ["e236ff", "0b5b5d", "02a57a"]},
+  {"text": "Creators abroad filmed bars brought back from Dubai, and one rated it 9.6 out of 10.", "sources": ["0cfbc7", "493161", "06c82d", "2571b9"]},
+  {"text": "The brand says you can order only through Careem and its pop-ups, including Terminals 1 and 3 at DXB.", "sources": ["b1a7da"]}
+ ],
+ "now": [
+  {"text": "Three visitor videos in 60 days: the largest has 77.6K views and no caption, the others are taste tests of bars taken home.", "sources": ["3ee349", "64e52e", "0c3d03"]},
+  {"text": "The brand's own posts push a Mini Mini Bag sold only on Careem.", "sources": ["186fc5", "fc20ba"]},
+  {"text": "The brand is teasing new flavours.", "sources": ["4349ff"]}
+ ],
+ "tags": [
+  {"tag": "Pistachio", "match": "pistach|pistacch|kataifi"},
+  {"tag": "Mango", "match": "mango"},
+  {"tag": "Pop-up", "match": "pop-?\\s?up|popped up"},
+  {"tag": "Careem", "match": "careem"},
+  {"tag": "Airport", "match": "airport|aeroporto|terminal"}
+ ],
+ "quotes": [
+  {"text": "now all of you send me my money back", "source": "115af2", "from": "caption"},
+  {"text": "Each bar costs AED 68", "source": "e236ff", "from": "caption"},
+  {"text": "resta uno dei miei snack preferiti al mondo", "source": "2571b9", "from": "caption"},
+  {"text": "Available exclusively on @careemuae.", "source": "186fc5", "from": "caption"}
+ ]
+}

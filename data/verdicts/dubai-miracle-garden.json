@@ -1,0 +1,31 @@
+{
+ "slug": "dubai-miracle-garden",
+ "label": "Seasonal",
+ "labelReason": "It reopens each autumn: no videos here from April to September 2026, then {last60Count} in the last 60 days.",
+ "call": "Still packed. Not cheap.",
+ "summary": "It is open for its 15th season. The one recent visitor who reviews it found it crowded and the tickets expensive; most others just film the flowers.",
+ "then": [
+  {"text": "The garden announced it was open again on 29 September 2025.", "sources": ["2c17ad", "dca00a", "8cece7"]},
+  {"text": "The garden's most-viewed post offered free entry on your birthday.", "sources": ["e1d854"]},
+  {"text": "Free entry for residents in March 2026 filled it over Eid, and one page said it had to close because of the crowds.", "sources": ["b2f156", "c75cd5", "632ca5", "7c4d3c", "287bdb"]}
+ ],
+ "now": [
+  {"text": "The most-viewed recent visitor found it very crowded and called the tickets expensive: AED 100 for adults, AED 80 for children.", "sources": ["64e598"]},
+  {"text": "Most recent videos are flower montages set to music, with no review.", "sources": ["214c3f", "ba5212", "ed56a8", "c33c7f", "34fd32", "293c66", "3dffc9"]},
+  {"text": "The visitors who do say something call it a favourite and a must-see.", "sources": ["703659", "9431a3", "47ca5a"]},
+  {"text": "The garden's own account says this is its 15th season.", "sources": ["2dd359"]}
+ ],
+ "tags": [
+  {"tag": "Flowers", "match": "flower|floral|flores|زهر"},
+  {"tag": "Crowds", "match": "crowd|cheio|full house"},
+  {"tag": "Free entry", "match": "\\bfree\\b"},
+  {"tag": "Tickets", "match": "ticket|tix|dirham"},
+  {"tag": "Family", "match": "famil|kids"}
+ ],
+ "quotes": [
+  {"text": "Achei caro, né?", "source": "64e598", "from": "transcript"},
+  {"text": "Miracle Garden is one of my favorite destinations here in Dubai.", "source": "703659", "from": "transcript"},
+  {"text": "Soo Dreamy & colourful absolutely Loved it!", "source": "9431a3", "from": "caption"},
+  {"text": "Miracle Garden had to close yesterday because of the crowds!", "source": "287bdb", "from": "caption"}
+ ]
+}

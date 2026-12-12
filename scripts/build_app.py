@@ -17,10 +17,11 @@ TODAY = datetime.date(2026, 12, 12)
 RECENT_DAYS = 60
 NAMES = {"kagura": ("Kagura", "Japanese buffet, International City"),
          "global-village": ("Global Village", "Seasonal festival park"),
-         "museum-of-the-future": ("Museum of the Future", "Museum, Sheikh Zayed Road")}
-CANDIDATES = {"ain-dubai": ("Ain Dubai", "Observation wheel, Bluewaters"),
-              "dubai-miracle-garden": ("Dubai Miracle Garden", "Seasonal flower garden"),
-              "house-of-hype": ("House of Hype", "Immersive attraction"),
+         "museum-of-the-future": ("Museum of the Future", "Museum, Sheikh Zayed Road"),
+         "fix-dessert-chocolatier": ("FIX Dessert Chocolatier", "Dubai chocolate, pop-ups and Careem"),
+         "dubai-miracle-garden": ("Dubai Miracle Garden", "Seasonal flower garden"),
+         "ain-dubai": ("Ain Dubai", "Observation wheel, Bluewaters")}
+CANDIDATES = {"house-of-hype": ("House of Hype", "Immersive attraction"),
               "claro-speciality-coffee": ("Claro Speciality Coffee", "Speciality coffee"),
               "mara-lounge": ("Mara Lounge", "Lounge"),
               "godiva-cafe-dubai": ("Godiva Cafe", "Cafe")}

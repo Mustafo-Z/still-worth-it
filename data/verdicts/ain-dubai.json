@@ -1,0 +1,29 @@
+{
+ "slug": "ain-dubai",
+ "label": "Peaked",
+ "labelReason": "Videos posted in {peakMonth} drew {peakViews} views. Videos from the last 60 days total {last60Views}.",
+ "call": "Lots of views of it. No reviews of it.",
+ "summary": "Six recent videos are about the wheel, and none says what the ride costs or whether it was worth it. Most videos that mention Ain Dubai use it as a backdrop for restaurants and flats, and are left out here.",
+ "then": [
+  {"text": "A magazine reported the wheel was back in action at Christmas 2024.", "sources": ["d8829d"]},
+  {"text": "One family visit drew 1.8M views in January 2026.", "sources": ["8f57af"]},
+  {"text": "A gift seller advertised a ride with a three-course dinner.", "sources": ["5b2448"]},
+  {"text": "Other videos are short clips of the wheel with little or no caption.", "sources": ["ae0133", "20e4b9", "1e0713", "c71c50", "7f29df"]}
+ ],
+ "now": [
+  {"text": "One page gives the practical facts: 250 metres tall, about 38 minutes per rotation, arrive 30 to 60 minutes before your slot.", "sources": ["8e440f"]},
+  {"text": "The other recent videos show the wheel from outside or the view from it, with no price and no opinion.", "sources": ["e890ab", "01f000", "51e3d2", "93f5ed", "4d1355"]},
+  {"text": "The largest of the six has 16.2K views.", "sources": ["e890ab"]}
+ ],
+ "tags": [
+  {"tag": "Views", "match": "\\bviews?\\b"},
+  {"tag": "Bluewaters", "match": "blue\\s*waters?"},
+  {"tag": "Sunset", "match": "sunset"},
+  {"tag": "Largest wheel", "match": "largest observation wheel"}
+ ],
+ "quotes": [
+  {"text": "A full rotation takes about 38 minutes", "source": "8e440f", "from": "caption"},
+  {"text": "Ain Dubai is back in action", "source": "d8829d", "from": "caption"},
+  {"text": "Some places just hit differently when you experience them with the people you love", "source": "8f57af", "from": "caption"}
+ ]
+}

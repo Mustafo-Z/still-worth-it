@@ -28,28 +28,33 @@ def video_url(x):
     raise ValueError(p)
 
 
-for slug, name in PLACES.items():
-    rows = json.load(open(f"data/raw/places/{slug}.json"))["data"]["results"]
-    out = []
-    for x in rows:
-        if x.get("viewsCount") is None or not x.get("publishedAt"):
-            continue
-        r = {k: x.get(k) for k in KEEP}
-        r["media"] = [{k: m.get(k) for k in MEDIA_KEEP} for m in (x.get("media") or [])]
-        r["videoUrl"] = video_url(x)
-        out.append(r)
-    out.sort(key=lambda r: r["publishedAt"])
-    json.dump({"slug": slug, "name": name, "source": "Oriane search_contents, projection default",
-               "fetchedAt": "2026-12-12", "videos": out},
-              open(f"data/places/{slug}.json", "w"), ensure_ascii=False, indent=1)
-    by = collections.Counter()
-    for r in out:
-        by[r["publishedAt"][:7]] += r["viewsCount"]
-    last60 = sum(1 for r in out if (TODAY - datetime.date.fromisoformat(r["publishedAt"][:10])).days <= 60)
-    peak = max(by.items(), key=lambda kv: kv[1])
-    tr = sum(1 for r in out if any((m.get("transcript") or "").strip() for m in r["media"]))
-    print(slug, "videos", len(out), "range", out[0]["publishedAt"][:10], out[-1]["publishedAt"][:10],
-          "peak", peak, "last60", last60, "transcripts", tr,
-          "platforms", dict(collections.Counter(r["platform"] for r in out)),
-          "types", dict(collections.Counter(r["platformType"] for r in out)),
-          "nulls", {k: sum(1 for r in out if r[k] is None) for k in ["likesCount", "profileFollowersCount", "thumbnailMediaUrl", "caption"]})
+def main():
+    for slug, name in PLACES.items():
+        rows = json.load(open(f"data/raw/places/{slug}.json"))["data"]["results"]
+        out = []
+        for x in rows:
+            if x.get("viewsCount") is None or not x.get("publishedAt"):
+                continue
+            r = {k: x.get(k) for k in KEEP}
+            r["media"] = [{k: m.get(k) for k in MEDIA_KEEP} for m in (x.get("media") or [])]
+            r["videoUrl"] = video_url(x)
+            out.append(r)
+        out.sort(key=lambda r: r["publishedAt"])
+        json.dump({"slug": slug, "name": name, "source": "Oriane search_contents, projection default",
+                   "fetchedAt": "2026-12-12", "videos": out},
+                  open(f"data/places/{slug}.json", "w"), ensure_ascii=False, indent=1)
+        by = collections.Counter()
+        for r in out:
+            by[r["publishedAt"][:7]] += r["viewsCount"]
+        last60 = sum(1 for r in out if (TODAY - datetime.date.fromisoformat(r["publishedAt"][:10])).days <= 60)
+        peak = max(by.items(), key=lambda kv: kv[1])
+        tr = sum(1 for r in out if any((m.get("transcript") or "").strip() for m in r["media"]))
+        print(slug, "videos", len(out), "range", out[0]["publishedAt"][:10], out[-1]["publishedAt"][:10],
+              "peak", peak, "last60", last60, "transcripts", tr,
+              "platforms", dict(collections.Counter(r["platform"] for r in out)),
+              "types", dict(collections.Counter(r["platformType"] for r in out)),
+              "nulls", {k: sum(1 for r in out if r[k] is None) for k in ["likesCount", "profileFollowersCount", "thumbnailMediaUrl", "caption"]})
+
+
+if __name__ == "__main__":
+    main()
