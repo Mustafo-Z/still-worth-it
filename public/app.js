@@ -203,7 +203,7 @@
       return '<button class="chip" data-place="' + p.slug + '">' + esc(p.name) + '</button>';
     }).join('');
     app.innerHTML =
-      '<header class="brand"><h1>Still Worth It?</h1>' +
+      '<header class="brand"><p class="eyebrow">Dubai · from real videos</p><h1>Still worth <em>it?</em></h1>' +
       '<p class="sub">Is that viral Dubai place still worth going to? Answered from real TikTok and Instagram videos.</p></header>' +
       '<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
       '<input id="q" type="search" placeholder="Search a place" autocomplete="off" aria-label="Search a place"></label>' +
@@ -223,7 +223,8 @@
       el.innerHTML = '<div class="empty"><b>No videos about that place yet</b><span class="meta">Try one of the places above.</span></div>';
       return;
     }
-    el.innerHTML = '<ul class="rows">' + list.map(function (p) {
+    el.innerHTML = '<div class="listhead"><b>' + (t ? 'Results' : 'Places') + '</b><span class="meta">' + list.length + (list.length === 1 ? ' place' : ' places') + '</span></div>' +
+      '<ul class="rows">' + list.map(function (p) {
       var ranked = p.videos.filter(complete).sort(function (a, b) { return b.views - a.views; });
       var top = ranked.filter(function (v) { return v.thumb && !v.source; })[0] || ranked.filter(function (v) { return v.thumb; })[0] || ranked[0];
       return '<li><button class="row" data-place="' + p.slug + '">' + thumb(top, true) +
@@ -242,11 +243,11 @@
       '<div class="head"><h1>' + esc(p.name) + '</h1>' + pill(p, 'both') + '</div>' +
       '<p class="reason" id="reason">' + esc(p.labelReason) + '</p>' +
       shareLine(p) + srcToggle() +
-      '<div class="big"><div class="v num" id="bigv"></div><div class="l" id="bigl"></div></div>' +
+      '<section class="panel"><div class="big"><div class="k">Views</div><div class="v num" id="bigv"></div><div class="l" id="bigl"></div></div>' +
       '<div class="chart" id="chart" role="img" aria-label="Views on videos posted each week"></div>' +
       '<div class="axis"><span>' + day(p.weeks[0].start) + '</span><span>' + day(p.weeks[p.weeks.length - 1].start) + '</span></div>' +
       '<div id="weektop"></div>' +
-      '<p class="hint">Drag along the chart to see each week</p>' +
+      '<p class="hint">Drag along the chart to see each week</p></section>' +
       '<div class="stats">' +
       '<div class="stat"><b>' + esc(V.peakMonth) + '</b><span>peak month</span></div>' +
       '<div class="stat"><b class="num">' + V.recent + '</b><span>videos in last ' + DATA.recentDays + ' days</span></div>' +
@@ -257,24 +258,44 @@
   }
   function chart(p, V) {
     var el = document.getElementById('chart');
-    var W = 390, H = 220, padT = 16, padB = 12, padX = 16;
+    var W = 390, H = 190, padT = 14, padB = 10, padX = 16;
     var weeks = V.weeks, n = weeks.length;
     var max = Math.max.apply(null, weeks.map(function (w) { return w.views; })) || 1;
     function x(i) { return padX + (W - 2 * padX) * (n === 1 ? 0.5 : i / (n - 1)); }
     function y(v) { return padT + (H - padT - padB) * (1 - v / max); }
-    var pts = weeks.map(function (w, i) { return x(i).toFixed(1) + ',' + y(w.views).toFixed(1); });
-    var line = 'M' + pts.join(' L');
+    // Monotone cubic curve: smooth, but never overshoots below zero or above a peak.
+    var P = weeks.map(function (w, i) { return [x(i), y(w.views)]; });
+    var line = 'M' + P[0][0].toFixed(1) + ',' + P[0][1].toFixed(1);
+    if (n > 1) {
+      var d = [], m = [];
+      for (var i = 0; i < n - 1; i++) d.push((P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]));
+      m.push(d[0]);
+      for (i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2);
+      m.push(d[n - 2]);
+      for (i = 0; i < n - 1; i++) {
+        if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+        var a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+        if (s > 9) { var t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+      }
+      for (i = 0; i < n - 1; i++) {
+        var h = (P[i + 1][0] - P[i][0]) / 3;
+        line += ' C' + (P[i][0] + h).toFixed(1) + ',' + (P[i][1] + m[i] * h).toFixed(1) + ' ' +
+          (P[i + 1][0] - h).toFixed(1) + ',' + (P[i + 1][1] - m[i + 1] * h).toFixed(1) + ' ' +
+          P[i + 1][0].toFixed(1) + ',' + P[i + 1][1].toFixed(1);
+      }
+    }
     var area = line + ' L' + x(n - 1).toFixed(1) + ',' + (H - padB) + ' L' + x(0).toFixed(1) + ',' + (H - padB) + ' Z';
     el.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
-      '<defs><clipPath id="clipL"><rect id="clipRect" x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs>' +
-      '<line x1="' + padX + '" x2="' + (W - padX) + '" y1="' + (H - padB) + '" y2="' + (H - padB) + '" stroke="#E4E4E4" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
-      '<path d="' + line + '" fill="none" stroke="#E4E4E4" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
-      '<g clip-path="url(#clipL)"><path d="' + area + '" fill="#00B86B" opacity=".12"/>' +
-      '<path d="' + line + '" fill="none" stroke="#00B86B" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>' +
-      '<line id="cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#8A8A8A" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
-      '<circle id="halo" r="12" fill="#00B86B" opacity=".18" visibility="hidden"/>' +
-      '<circle id="dot" r="6" fill="#00B86B" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<defs><clipPath id="clipL"><rect id="clipRect" x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath>' +
+      '<linearGradient id="fillG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g0"/><stop offset="1" class="g1"/></linearGradient></defs>' +
+      '<line class="c-base" x1="' + padX + '" x2="' + (W - padX) + '" y1="' + (H - padB) + '" y2="' + (H - padB) + '" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+      '<path class="c-ghost" d="' + line + '" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/>' +
+      '<g clip-path="url(#clipL)"><path d="' + area + '" fill="url(#fillG)"/>' +
+      '<path class="c-line" d="' + line + '" fill="none" stroke-width="2.25" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g>' +
+      '<line id="cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<circle id="halo" r="12" opacity=".18" visibility="hidden"/>' +
+      '<circle id="dot" r="6" stroke-width="3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
       '</svg>';
     var cur = el.querySelector('#cur'), dot = el.querySelector('#dot'), halo = el.querySelector('#halo'), clip = el.querySelector('#clipRect');
     var bigv = document.getElementById('bigv'), bigl = document.getElementById('bigl'), wt = document.getElementById('weektop');
