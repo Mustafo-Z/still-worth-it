@@ -22,7 +22,7 @@ Hard rule: zero placeholder content. Every creator, number, caption and thumbnai
 
 ```
 python3 scripts/build_app.py      # rebuilds public/data.json and downloads thumbnails
-cd public && python3 -m http.server 8000
+python3 server.py                 # serves public/ and saves crowd flags to data/flags.json
 ```
 
 Open `/` for search, or `/?place=kagura` (also `global-village`, `museum-of-the-future`) to jump to a place.
@@ -44,4 +44,12 @@ Only posts with no tag count as independent. For the last 60 days the build adds
 - `trendShift`: the trend computed from visitors only differs from the one computed from all posts
 
 `thin`, `promoHeavy` and `trendShift` add a Check pill next to the hand-written label. Verdict lines say how many of their sources are tagged posts. To clear a false match, add the id's end to `NOT_AD` in `scripts/bias.py`.
+
+## Crowd flags
+
+In the video sheet, people can flag a video as **Looks AI-generated**, **Undisclosed ad** or **Not about this place**. `server.py` (standard library only) saves the votes to `data/flags.json`: one vote per device per video (device ids stored hashed, voting again replaces it, tapping the same button undoes it), only video ids from `data.json`, at most 30 votes per IP per minute.
+
+A flag shows on cards (AI?, Ad?, Off-topic?) once at least 3 people voted and 60% agree; below that the sheet only says how many people flagged it. When `build_app.py` runs on the same machine, agreed flags become `source: "crowd"`, so those videos stop counting as independent visitors in the trust checks.
+
+`data/flags.json` is git-ignored: it lives on whatever machine runs `server.py`. On a static host with no `server.py`, `/api/flags` fails and the buttons stay hidden.
 
