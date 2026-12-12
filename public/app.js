@@ -739,7 +739,7 @@
      Each place is a bubble sized by the last 60 days of views. The solid core is the share
      of those views from regular visitors; the haze around it is ads, brand and promo posts.
      Tapping a bubble lets the haze out and shows a gauge from "Mostly hype" to "Real deal". */
-  var HUE = { Rising: '#12B76A', Steady: '#2E7CF6', Seasonal: '#8B5CF6', Cooling: '#F59E0B', Peaked: '#EF4444', None: '#9CA3AF' };
+  var HUE = { Rising: '#1F7A4D', Steady: '#245D8C', Seasonal: '#C9962B', Cooling: '#D0702B', Peaked: '#C2461A', None: '#A39E8D' };
   function buzz(p) {
     var t = p.trust || {};
     if (t.recentViews) return { views: t.recentViews, real: (t.recentSplit.visitor || 0) / t.recentViews, recent: true };
@@ -777,7 +777,7 @@
     list.sort(function (a, b) { return b.r - a.r; });
     var H = pack(list, W);
     app.innerHTML = '<div class="hype">' +
-      '<header class="hb-head"><h1>Still worth it?</h1><p>Each bubble is a viral Dubai spot, sized by the buzz in the last ' + DATA.recentDays + ' days. Tap one to let the hype out.</p></header>' +
+      '<header class="hb-head"><h1 class="ptitle">Hype bubbles</h1><p class="reason">Each bubble is a viral Dubai spot, sized by the buzz in the last ' + DATA.recentDays + ' days. Tap one to let the hype out.</p></header>' +
       '<label class="hb-search"><input id="hbq" type="search" placeholder="Find a place" autocomplete="off" aria-label="Find a place"></label>' +
       '<div class="hb-field" style="height:' + H + 'px">' + list.map(function (x, i) {
         var p = x.p, core = Math.max(0.18, Math.sqrt(x.b.real)), c = HUE[p.verdict ? p.label : 'None'] || HUE.None;
@@ -803,8 +803,8 @@
     function pt(f, r) { var a = Math.PI * (1 - f); return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy - r * Math.sin(a)).toFixed(1); }
     function arc(f0, f1, col) { return '<path d="M' + pt(f0, R) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(f1, R) + '" stroke="' + col + '" stroke-width="16" fill="none" stroke-linecap="butt"/>'; }
     return '<div class="hb-gauge' + (wobble ? ' wobble' : '') + '" style="--deg:' + (x * 180 - 90).toFixed(1) + 'deg">' +
-      '<svg viewBox="0 0 280 150" aria-hidden="true">' + arc(0, 0.398, '#FCA5A5') + arc(0.402, 0.698, '#FCD34D') + arc(0.702, 1, '#86EFAC') +
-      '<g class="needle"><line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R + 10) + '" stroke="#111" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#111"/></g></svg>' +
+      '<svg viewBox="0 0 280 150" aria-hidden="true">' + arc(0, 0.398, '#F1B9A4') + arc(0.402, 0.698, '#F3C98B') + arc(0.702, 1, '#9CCFB0') +
+      '<g class="needle"><line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R + 10) + '" stroke="#17382F" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#17382F"/></g></svg>' +
       '<div class="hb-gl"><span>Mostly hype</span><span>Real deal</span></div></div>';
   }
 
