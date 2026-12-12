@@ -56,6 +56,7 @@ h2 + .srcseg{margin:0 0 12px}
 .src.brand{background:#EFE8FC;color:#7A4FD6}
 .src.paid,.src.campaign{background:#FFF1D6;color:#B26A00}
 .src.promo{background:#FDE7E7;color:#C62828}
+.src.crowd{background:#111111;color:#fff}
 .card .src{position:absolute;right:8px;top:9px}
 .srcnote{margin:12px 0 0;font-size:14px;color:var(--g700)}
 
@@ -195,3 +196,12 @@ h1{letter-spacing:-.03em}
 .sheet{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .sheet .box{border-radius:24px 24px 0 0;padding-top:20px;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+
+/* crowd flags */
+.flags{margin-top:12px;padding:12px;border-radius:12px;background:var(--g50)}
+.flags .fh{margin:0 0 8px;font-size:14px;font-weight:500}
+.fbtns{display:flex;flex-wrap:wrap;gap:8px}
+.fbtns button{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--g200);font-size:13px;font-weight:500}
+.fbtns button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fnote{margin:8px 0 0;font-size:13px;color:var(--g500)}
+.fnote.agreed{color:var(--ink)}

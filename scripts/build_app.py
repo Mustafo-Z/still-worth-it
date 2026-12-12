@@ -61,8 +61,11 @@ def source_of(slug, r):
     if h in BRANDS: return "brand", None
     m = PAID_RE.search(video_text(r))
     if m and not any(r["id"].endswith(x) for x in NOT_PAID): return "paid", m.group(0)
-    return bias.extra(r, video_text(r))
+    src = bias.extra(r, video_text(r))
+    # Posts people using the app agree are AI-generated, an ad, or off-topic stop counting as visitors.
+    return src if src[0] else bias.crowd(FLAGS, r["id"])
 
+FLAGS = bias.load_flags("data/flags.json")
 GENERIC_REASON = "Videos posted in {peakMonth} drew {peakViews} views. Videos from the last 60 days total {last60Views}."
 
 def video_text(v):
