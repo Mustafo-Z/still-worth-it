@@ -187,24 +187,41 @@
   function topBar(label) {
     return '<div class="top"><button class="back" data-back aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="meta">' + esc(label) + '</span></div>';
   }
+  var RANGES = [['3M', 13], ['6M', 26], ['1Y', 52], ['All', 0]];
   function renderPlace(p) {
-    var V = view(p);
+    var V = view(p), r = params().r || 'All', keep = 0;
+    RANGES.forEach(function (x) { if (x[0] === r) keep = x[1]; });
+    if (keep && V.weeks.length > keep) {
+      V.weeks = V.weeks.slice(-keep);
+      var from = V.weeks[0].start, vs = shown(p).filter(function (v) { return v.date >= from; });
+      V.views = 0; vs.forEach(function (v) { V.views += v.views; });
+      V.videos = vs.length; V.first = from;
+    }
+    var strip = shown(p).filter(function (v) { return v.thumb && !v.dupOf; }).sort(function (a, b) { return b.views - a.views; }).slice(0, 8).map(function (v) {
+      return '<button class="shot" data-video="' + v.id + '" aria-label="@' + esc(v.handle) + ' on ' + PLAT[v.platform] + '">' + thumb(v, true) +
+        '<span class="plat">' + PLAT[v.platform] + '</span><span class="views num">' + fmt(v.views) + '</span></button>';
+    }).join('');
     app.innerHTML = topBar('Search') +
-      '<div class="head"><h1>' + esc(p.name) + '</h1>' + pill(p, 'both') + '</div>' +
-      '<p class="reason" id="reason">' + esc(p.labelReason) + '</p>' +
-      shareLine(p) + srcToggle() +
+      '<div class="head"><div><h1>' + esc(p.name) + '</h1><p class="meta kind">' + esc(p.kind) + '</p></div>' + pill(p, 'both') + '</div>' +
+      (strip ? '<div class="strip">' + strip + '</div>' : '') +
+      (p.verdict ? '<button class="answer" data-verdict="' + p.slug + '"><span><b>' + esc(p.call) + '</b><span class="sub">' + esc(p.labelReason) + '</span></span>' +
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'
+        : '<p class="reason" id="reason">' + esc(p.labelReason) + '</p>') +
       '<div class="big"><div class="v num" id="bigv"></div><div class="l" id="bigl"></div></div>' +
       '<div class="chart" id="chart" role="img" aria-label="Views on videos posted each week"></div>' +
-      '<div class="axis"><span>' + day(p.weeks[0].start) + '</span><span>' + day(p.weeks[p.weeks.length - 1].start) + '</span></div>' +
+      '<div class="axis"><span>' + day(V.weeks[0].start) + '</span><span>' + day(V.weeks[V.weeks.length - 1].start) + '</span></div>' +
+      '<div class="ranges" role="tablist" aria-label="Time range">' + RANGES.map(function (x) {
+        return '<button role="tab" data-range="' + x[0] + '" aria-selected="' + (x[0] === r) + '">' + x[0] + '</button>';
+      }).join('') + '</div>' +
       '<div id="weektop"></div>' +
-      '<p class="hint">Drag along the chart to see each week</p>' +
+      srcToggle() + shareLine(p) +
       '<div class="stats">' +
-      '<div class="stat"><b>' + esc(V.peakMonth) + '</b><span>peak month</span></div>' +
-      '<div class="stat"><b class="num">' + V.recent + '</b><span>videos in last ' + DATA.recentDays + ' days</span></div>' +
-      '<div class="stat"><b class="num">' + V.videos + '</b><span>videos in total</span></div></div>' +
-      '<button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button>' +
+      '<div class="stat"><span>Peak month</span><b>' + esc(V.peakMonth) + '</b></div>' +
+      '<div class="stat"><span>Last ' + DATA.recentDays + ' days</span><b class="num">' + V.recent + ' videos</b></div>' +
+      '<div class="stat"><span>In total</span><b class="num">' + shown(p).length + ' videos</b></div></div>' +
       indexBlock(p) +
-      '<p class="foot">Each point is the total views on the videos posted that week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
+      '<p class="foot">Each point is the total views on the videos posted that week. Drag along the chart to see each week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>' +
+      '<div class="dock"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div>';
     chart(p, V);
     indexChart(p);
   }
@@ -416,7 +433,7 @@
     renderPlace(p);
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-video],[data-close]');
+    var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-range],[data-video],[data-close]');
     if (e.target === sheet) return closeSheet();
     if (!t) return;
     var q = params();
@@ -428,9 +445,14 @@
       go({ place: q.place, view: 'verdict', when: t.getAttribute('data-when'), src: q.src }, true);
       return window.scrollTo(0, y);
     }
+    if (t.hasAttribute('data-range')) {
+      var y3 = window.scrollY;
+      go({ place: q.place, src: q.src, r: t.getAttribute('data-range') }, true);
+      return window.scrollTo(0, y3);
+    }
     if (t.hasAttribute('data-src')) {
       var y2 = window.scrollY;
-      go({ place: q.place, view: q.view, when: q.when, src: t.getAttribute('data-src') }, true);
+      go({ place: q.place, view: q.view, when: q.when, src: t.getAttribute('data-src'), r: q.r }, true);
       return window.scrollTo(0, y2);
     }
     if (t.hasAttribute('data-back')) return q.view === 'verdict' ? go({ place: q.place, src: q.src }) : go({});
