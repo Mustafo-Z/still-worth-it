@@ -25,7 +25,7 @@ python3 scripts/build_app.py      # rebuilds public/data.json and downloads thum
 python3 server.py                 # serves public/ and saves crowd flags to data/flags.json
 ```
 
-Open `/` for the landing page, `/?view=search` for search, `/?view=heat&cat=food` for the hype map, or `/?place=kagura` (also `global-village`, `museum-of-the-future`) to jump to a place. On Windows, run the server with `PYTHONUTF8=1` so `data.json` is read as UTF-8.
+Open `/` for the home feed (categories as stories, the hype map as the featured post, then one post per place, hottest first), `/?view=search` for search, `/?view=heat&cat=food` for the hype map, or `/?place=kagura` (also `global-village`, `museum-of-the-future`) to jump to a place. On Windows, run the server with `PYTHONUTF8=1` so `data.json` is read as UTF-8.
 
 ## Hype map
 
