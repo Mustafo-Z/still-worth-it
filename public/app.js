@@ -848,6 +848,7 @@
       '<p class="pop-score"><b class="num">' + Math.round((1 - b.real) * 100) + '% hype.</b> That share of ' + (b.recent ? 'the last ' + DATA.recentDays + ' days’' : 'all') + ' views is on posts by the place itself, brands, media, ads and promos. <span>' + BAND[band(1 - b.real)][0] + (shaky(p) ? ', but shaky' : '') + '.</span></p>' +
       (p.verdict ? '<p class="pop-sum">' + esc(p.summary) + '</p>' : '') +
       (notes.length ? '<ul class="pop-notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="been" id="been">' + beenBox(p) + '</div>' +
       '<div class="pop-go"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'See the videos behind it' : 'See the videos') + '</button>' +
       '<button class="pop-alt" data-replay="' + p.slug + '">Replay the hype, month by month</button><button class="pop-alt" data-place="' + p.slug + '">See the trend</button></div></div></div>';
     fillUp(h, k, S, shaky(p));
@@ -885,6 +886,71 @@
         done();
       }, 620);
     });
+  }
+
+  /* ---------- visitor vote: proof of visit first, then one vote per phone ---------- */
+  var POPS = null; // shared counts; stays null when there is no server, then votes stay on this phone
+  var GENERIC = /^(the|dubai|cafe|mall|beach|club|lounge|city|house|garden|avenue|west|night|speciality|coffee|festival|and|of|uae|jbr)$/;
+  function nameWords(p) {
+    return p.name.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 3 && !GENERIC.test(w); });
+  }
+  function near(a, b) { // equal, or one letter off (OCR slips)
+    if (a === b) return true;
+    if (Math.abs(a.length - b.length) > 1 || b.length < 5) return false;
+    var i = 0, j = 0, miss = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++miss > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return true;
+  }
+  // True when every distinctive word of the place name is printed on the receipt.
+  function receiptNames(p, text) {
+    var seen = text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' '), want = nameWords(p);
+    return want.length > 0 && want.every(function (w) { return seen.some(function (s) { return near(s, w); }); });
+  }
+  function ocr(file) {
+    return new Promise(function (ok, fail) {
+      function run() { window.Tesseract.recognize(file, 'eng').then(function (r) { ok(r.data.text || ''); }, fail); }
+      if (window.Tesseract) return run();
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = run; s.onerror = fail; document.head.appendChild(s);
+    });
+  }
+  function beenBox(p, msg) {
+    var ok = (store('swi-visited') || {})[p.slug], mine = (store('swi-pops') || {})[p.slug], c = POPS && POPS[p.slug], line = '';
+    if (c && c.votes) line = '<p class="been-n"><b class="num">' + c.pop + ' of ' + c.votes + '</b> verified visitor' + (c.votes === 1 ? '' : 's') + ' say it is overhyped.</p>';
+    if (!ok) return '<p class="been-h">Been there?</p><p class="been-t">Only visitors can vote. Add a photo of your receipt or ticket; it is read on your phone and never uploaded.</p>' + line +
+      '<label class="been-up"><input type="file" accept="image/*" id="beenfile" hidden>Add my receipt</label>' +
+      (msg ? '<p class="been-msg" role="status">' + msg + '</p>' : '');
+    return '<p class="been-h">Visit checked <span>✓</span></p><p class="been-t">Your receipt names ' + esc(p.name) + '. One vote per phone.</p>' + line +
+      '<div class="been-btns"><button data-been="pop" aria-pressed="' + (mine === 'pop') + '">Overhyped, pop it</button><button data-been="keep" aria-pressed="' + (mine === 'keep') + '">Worth it</button></div>' +
+      (mine ? '<p class="been-msg" role="status">You voted “' + (mine === 'pop' ? 'Overhyped' : 'Worth it') + '”. Tap it again to undo.' + (POPS ? '' : ' Saved on this phone.') + '</p>' : '');
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'beenfile' || !e.target.files[0]) return;
+    var p = place(params().place), box = document.getElementById('been'); if (!p || !box) return;
+    box.innerHTML = '<p class="been-h">Reading your receipt…</p><p class="been-t">This happens on your phone and can take a few seconds.</p><div class="been-bar"><i></i></div>';
+    ocr(e.target.files[0]).then(function (text) {
+      if (!document.getElementById('been')) return;
+      if (!receiptNames(p, text)) return box.innerHTML = beenBox(p, 'We could not find “' + esc(p.name) + '” on that photo. Try a sharper one with the name at the top.');
+      var v = store('swi-visited') || {}; v[p.slug] = new Date().toISOString().slice(0, 10); store('swi-visited', v);
+      box.innerHTML = beenBox(p);
+    }, function () { box.innerHTML = beenBox(p, 'The reader could not load. Check your connection and try again.'); });
+  });
+  function beenVote(p, kind, btn) {
+    var all = store('swi-pops') || {}, undo = all[p.slug] === kind, box = document.getElementById('been');
+    if (undo) delete all[p.slug]; else all[p.slug] = kind;
+    store('swi-pops', all);
+    if (!undo && kind === 'pop') burst(btn, BAND.over[1]);
+    if (!POPS) return box.innerHTML = beenBox(p);
+    fetch('/api/pops', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ place: p.slug, kind: undo ? 'none' : kind, device: device() }) })
+      .then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function (c) { POPS[p.slug] = c; box.innerHTML = beenBox(p); })
+      .catch(function () { box.innerHTML = beenBox(p); });
   }
 
   /* ---------- burst: a bubble pops into droplets that scatter over the whole screen ---------- */
@@ -1059,6 +1125,8 @@
     if (s && storyEl) return storyEl.step(s.hasAttribute('data-sprev') ? -1 : 1);
     var sc = e.target.closest('[data-sclose]');
     if (sc) { closeStory(); if (!sc.hasAttribute('data-place')) return; }
+    var bn = e.target.closest('[data-been]');
+    if (bn) { var bp = place(params().place); return bp && (store('swi-visited') || {})[bp.slug] ? beenVote(bp, bn.getAttribute('data-been'), bn) : null; }
     var rpl = e.target.closest('[data-replay]');
     if (rpl) return go({ place: rpl.getAttribute('data-replay'), view: 'replay', from: 'bubbles', cat: params().cat });
     var hb = e.target.closest('[data-pop],[data-list]');
@@ -1135,6 +1203,8 @@
     // Crowd flags need server.py; on a plain static host this fails quietly and the buttons stay hidden.
     fetch('/api/flags').then(function (r) { if (!r.ok) throw r; return r.json(); })
       .then(function (f) { FLAGS = f; if (sheet.hidden) render(); }).catch(function () {});
+    fetch('/api/pops').then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function (f) { POPS = f; var b = document.getElementById('been'), p = place(params().place); if (b && p) b.innerHTML = beenBox(p); }).catch(function () {});
   })
     .catch(function () { hideSplash(); app.innerHTML = '<p class="empty"><b>Could not load the video data</b></p>'; });
 })();

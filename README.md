@@ -55,5 +55,7 @@ In the video sheet, people can flag a video as **Looks AI-generated**, **Undiscl
 
 A flag shows on cards (AI?, Ad?, Off-topic?) once at least 3 people voted and 60% agree; below that the sheet only says how many people flagged it. When `build_app.py` runs on the same machine, agreed flags become `source: "crowd"`, so those videos stop counting as independent visitors in the trust checks.
 
+On a place's bubble screen, **Been there?** lets a visitor vote "Overhyped, pop it" or "Worth it". The vote buttons only appear after the app finds the place name on a photo of a receipt or ticket; the photo is read on the phone with Tesseract.js and is never uploaded. This check can be fooled by a staged photo, and the server cannot repeat it. `server.py` saves the votes to `data/pops.json` under the same rules as flags (one vote per device per place, hashed device ids, rate limit). On a static host the vote is kept on the phone only and no shared count is shown.
+
 `data/flags.json` is git-ignored: it lives on whatever machine runs `server.py`. On a static host with no `server.py`, `/api/flags` fails and the buttons stay hidden.
 
