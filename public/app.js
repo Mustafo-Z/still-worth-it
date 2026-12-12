@@ -752,28 +752,45 @@
   function shaky(p) { var t = p.trust || {}; return (t.flags || []).indexOf('thin') >= 0; }
 
   var seenPop = {}; // when each popped bubble first burst on screen
-  // One bubble: frosted glass with the place's photo inside. The more hype, the more solid the photo.
-  // Clear glass = regular visitors; a fully solid bubble pops.
+  // Hand-picked frames from our own pulled videos, one clean shot of each place (cropped into public/photos).
+  var PHOTO = {
+    'kagura': 'cnt_1470a6effc80412e151bb324753b', 'global-village': 'cnt_4b1399654ddada4329312041e48b',
+    'museum-of-the-future': 'cnt_d4f5b56305d2b1d50b3b97f060bd', 'fix-dessert-chocolatier': 'cnt_a664db563f4147e637e392eaeca8',
+    'dubai-miracle-garden': 'cnt_737a1599cc1ec910e0554bd9326b', 'ain-dubai': 'cnt_7516ed3ed0d4def9e0797e20e4b9',
+    'house-of-hype': 'cnt_42acd58cf19488e3778f26dae542', 'claro-speciality-coffee': 'cnt_69bada3259e307f4c0a2c626de43',
+    'mara-lounge': 'cnt_12b02cfea17f8b7433b198d1946a', 'godiva-cafe-dubai': 'cnt_e4826407f5d10ba7edcd55488f1f',
+    'kite-beach': 'cnt_ecfea515dc50486c7d04512c8575', 'the-beach-jbr': 'cnt_822c4c2400823f66a0cb3ba2c0f6',
+    'palm-west-beach': 'cnt_0884ebfff1b154bff336aec88553', 'j1-beach': 'cnt_635971b5c42010268e15faa40ee2',
+    'surf-club-dubai': 'cnt_d9e922e0336eec3381092a852ce1', 'dubai-festival-city-mall': 'cnt_2edd92286a4547be157f9b0edcdd',
+    'ibn-battuta-mall': 'cnt_a7f48cc8b39cd2a34f8e79314b1e', 'palm-jumeirah-mall': 'cnt_0cf2d0d2719366a17e62828ee481',
+    'mall-of-the-emirates': 'cnt_37bcb39482fe0771d5793fc8b5c4', 'alserkal-avenue': 'cnt_b4ea27700b48004531bde21a13e2',
+    'marq-dubai': 'cnt_26964a5f1b1a247751bf152e8b1e', 'cloud-22': 'cnt_37c6454722f6e4c60a4ca831622e',
+    'raspoutine-dubai': 'cnt_319daf82717df2d879288248ba48'
+  };
+  function photo(p) { if (PHOTO[p.slug]) return 'photos/' + p.slug + '.webp'; var v = topVideo(p); return v && v.thumb; }
+  var FILL = 3400, BURST = 5000; // ms: water reaches the top, then a full bubble bursts
+  // One bubble: the place's photo behind frosted glass. Hype is the water; where it rises the glass turns clear.
+  // A full bubble bursts.
   function bubble(p, size, extra) {
-    var h = 1 - buzz(p).real, popped = h >= POP_AT, pct = Math.round(h * 100), v = topVideo(p);
+    var h = 1 - buzz(p).real, popped = h >= POP_AT, pct = Math.round(h * 100), src = photo(p);
     var drops = '';
     for (var i = 0; i < 10; i++) drops += '<i style="--a:' + (i * 36 + (i % 3) * 9) + 'deg;--d:' + (0.55 + (i * 7) % 5 * 0.12) + ';--s:' + (4 + (i * 3) % 5) + 'px"></i>';
     // pops once per visit; a re-render in the first moments replays it instead of skipping it
     var key = p.slug + size, now = Date.now();
     if (popped && !seenPop[key]) seenPop[key] = now;
     var fresh = popped && now - seenPop[key] < 1500;
-    return '<span class="gb' + (popped ? ' popped' + (fresh ? ' fresh' : '') : '') + (extra || '') + '" style="--h:' + Math.max(0.04, h).toFixed(3) + '">' +
-      '<span class="gb-glass">' + (v && v.thumb ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy">' : '') + '</span>' +
+    var img = src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '';
+    return '<span class="gb' + (popped ? ' popped' + (fresh ? ' fresh' : '') : '') + (extra || '') + '" style="--w:' + (popped ? 1 : Math.max(0.03, h)).toFixed(3) + '">' +
+      '<span class="gb-glass">' + img.replace('<img', '<img class="gb-frost"') + '<span class="gb-water">' + img + '</span><span class="gb-surface"></span></span>' +
       '<span class="gb-drops">' + drops + '</span>' +
       '<span class="gb-pct num">' + (popped ? 'Popped' : pct + '% hype') + '</span></span>';
   }
-
 
   // The landing page: category stories on top, then one bubble per place.
   function readKey() {
     return '<section class="hb-key"><p>How to read it</p><div class="hb-scale">' + [[0.08, 'Real buzz', 'under 35% hype'], [0.5, 'Mixed', '35 to 65%'], [0.8, 'Mostly hype', '65 to 90%'], [1, 'Popped', '90% and up']].map(function (e) {
       return '<span><i class="gb-mini' + (e[0] >= 1 ? ' gone' : '') + '" style="--h:' + e[0] + '"></i><b>' + e[1] + '</b><small>' + e[2] + '</small></span>';
-    }).join('') + '</div><span class="hb-key-n">Each bubble is glass with the place inside. The more of its last ' + DATA.recentDays + ' days of views come from the place itself, brands, media and ads, the more solid the picture. Clear glass means regular visitors are doing the talking. A solid bubble pops and drops to the bottom. Tap any bubble for the details.</span></section>';
+    }).join('') + '</div><span class="hb-key-n">Each bubble is frosted glass with the place inside. Hype is the water: views from the last ' + DATA.recentDays + ' days on posts by the place itself, brands, media and ads. Wherever the water rises, the glass turns clear. The frosted part is regular visitors. A full bubble pops and sinks to the bottom. Tap any bubble for the details.</span></section>';
   }
   function renderBubbles() {
     var W = Math.min(app.clientWidth || 358, 448) - 32;
@@ -809,7 +826,7 @@
           var el = field.querySelector('[data-pop="' + x.p.slug + '"]'), o = spot(settled, x);
           el.style.left = o.left + 'px'; el.style.top = o.top + 'px';
         });
-      }, 2700);
+      }, BURST + 1300 + list.filter(function (x) { return x.popped; }).length * 120 + splashLeft());
     }
     centerCat();
     var q = document.getElementById('hbq');
@@ -1078,7 +1095,7 @@
     if (q.view === 'pop') {
       renderPop(p);
       var big = app.querySelector('.gb.big.fresh');
-      if (big) setTimeout(function () { if (big.isConnected) burst(big, '#2B86B0'); }, 1750);
+      if (big) setTimeout(function () { if (big.isConnected) burst(big, '#2B86B0'); }, BURST + splashLeft());
       return;
     }
     if (q.view === 'replay') return renderReplay(p);
@@ -1155,15 +1172,18 @@
 
   // The title splash stays for at least SPLASH ms, then lifts off once the data is in. Tap to skip.
   var splash = document.getElementById('splash'), SPLASH = 2700, opened = Date.now();
+  function splashLeft() { return splash && !splash.classList.contains('out') ? Math.max(0, SPLASH - (Date.now() - opened)) : 0; }
   function hideSplash() {
     if (!splash || splash.classList.contains('out')) return;
-    splash.classList.add('out');
+    splash.classList.add('out'); document.body.classList.remove('held');
     setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 700);
   }
   if (splash) {
     if (document.documentElement.classList.contains('nosplash')) splash.parentNode.removeChild(splash), splash = null;
     else splash.addEventListener('click', hideSplash);
   }
+  // Bubbles wait behind the splash and start filling as it lifts.
+  if (splash) document.body.classList.add('held');
   fetch('data.json').then(function (r) { return r.json(); }).then(function (d) {
     DATA = d;
     // Opening the app always starts at the top of All; only a link to a place keeps its spot.
