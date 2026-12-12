@@ -44,6 +44,20 @@ h2{font-size:20px;margin:32px 0 12px;font-weight:700;letter-spacing:-.01em}
 .empty{padding:32px 0 8px;text-align:center}
 .empty b{display:block;font-size:16px;font-weight:500}
 
+/* who posted it */
+.share{margin:8px 0 0;font-size:14px;color:var(--g700)}
+.share b{font-weight:700;color:var(--ink)}
+.share.warn b{color:#B26A00}
+.share.ok{color:#00804A}
+.srcseg{margin-top:16px}
+h2 + .srcseg{margin:0 0 12px}
+.src{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;vertical-align:middle;white-space:nowrap}
+.src.venue,.src.tourism{background:#E4EEFD;color:#1D5FD1}
+.src.brand{background:#EFE8FC;color:#7A4FD6}
+.src.paid,.src.campaign{background:#FFF1D6;color:#B26A00}
+.card .src{position:absolute;right:8px;top:9px}
+.srcnote{margin:12px 0 0;font-size:14px;color:var(--g700)}
+
 /* thumbs */
 .thumb{position:relative;display:block;flex:none;overflow:hidden;background:var(--g50)}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}

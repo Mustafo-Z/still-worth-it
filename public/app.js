@@ -45,6 +45,52 @@
     var check = '<span class="pill Check">Check</span>';
     return mode === 'both' ? '<span class="pills">' + trend + check + '</span>' : check;
   }
+  /* ---------- who posted it ---------- */
+  var SRC = {
+    venue: { badge: 'Official', sheet: "Posted by the place's own account" },
+    tourism: { badge: 'Official', sheet: 'Posted by a Dubai tourism account' },
+    brand: { badge: 'Brand', sheet: 'Posted by a business account' },
+    paid: { badge: 'Ad', sheet: 'Marked as an ad in the post' },
+    campaign: { badge: 'Campaign', sheet: 'Part of a campaign' }
+  };
+  function visitorsOnly() { return params().src === 'visitors'; }
+  function shown(p) {
+    var vis = visitorsOnly();
+    return p.videos.filter(function (v) { return complete(v) && (!vis || !v.source); });
+  }
+  function srcBadge(v) {
+    return v.source ? '<span class="src ' + v.source + '">' + SRC[v.source].badge + '</span>' : '';
+  }
+  function srcToggle() {
+    var vis = visitorsOnly();
+    return '<div class="seg srcseg" role="tablist" aria-label="Which posts">' +
+      '<button role="tab" data-src="" aria-selected="' + !vis + '">All posts</button>' +
+      '<button role="tab" data-src="visitors" aria-selected="' + vis + '">Visitors only</button></div>';
+  }
+  function shareLine(p) {
+    var s = p.stats.split || {}, total = p.stats.views || 1;
+    var sold = (s.venue || 0) + (s.tourism || 0) + (s.brand || 0) + (s.paid || 0) + (s.campaign || 0);
+    var pct = Math.round(100 * sold / total);
+    if (pct < 5) return '<p class="share ok">Almost all of these views are on posts by regular visitors.</p>';
+    return '<p class="share' + (pct >= 40 ? ' warn' : '') + '"><b class="num">' + pct + '%</b> of these views are on posts by the place itself, Dubai tourism accounts, brands, ads or campaigns.</p>';
+  }
+  // Weekly series and totals for the posts currently shown (all, or visitors only).
+  function view(p) {
+    var vs = shown(p), byMonth = {}, views = 0, recent = 0;
+    var weeks = p.weeks.map(function (w) {
+      var end = new Date(Date.parse(w.start) + 7 * 864e5).toISOString().slice(0, 10), sum = 0, n = 0, top = null;
+      vs.forEach(function (v) {
+        if (v.date >= w.start && v.date < end) { sum += v.views; n++; if (!top || v.views > top.views) top = v; }
+      });
+      return { start: w.start, views: sum, videos: n, top: top && top.id };
+    });
+    vs.forEach(function (v) { views += v.views; if (v.recent) recent++; byMonth[v.date.slice(0, 7)] = (byMonth[v.date.slice(0, 7)] || 0) + v.views; });
+    var peak = Object.keys(byMonth).sort(function (a, b) { return byMonth[b] - byMonth[a]; })[0];
+    var dates = vs.map(function (v) { return v.date; }).sort();
+    return { weeks: weeks, videos: vs.length, views: views, recent: recent, first: dates[0], last: dates[dates.length - 1],
+      peakMonth: peak ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(peak.slice(5)) - 1] + ' ' + peak.slice(0, 4) : '–' };
+  }
+
   // One creator posting the same video on several platforms counts once on screen.
   function group(p, v) {
     return v.dupOf ? (video(p, v.dupOf) || v) : v;
@@ -109,31 +155,32 @@
     return '<div class="top"><button class="back" data-back aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="meta">' + esc(label) + '</span></div>';
   }
   function renderPlace(p) {
+    var V = view(p);
     app.innerHTML = topBar('Search') +
       '<div class="head"><h1>' + esc(p.name) + '</h1>' + pill(p, 'both') + '</div>' +
       '<p class="reason" id="reason">' + esc(p.labelReason) + '</p>' +
+      shareLine(p) + srcToggle() +
       '<div class="big"><div class="v num" id="bigv"></div><div class="l" id="bigl"></div></div>' +
       '<div class="chart" id="chart" role="img" aria-label="Views on videos posted each week"></div>' +
       '<div class="axis"><span>' + day(p.weeks[0].start) + '</span><span>' + day(p.weeks[p.weeks.length - 1].start) + '</span></div>' +
       '<div id="weektop"></div>' +
       '<p class="hint">Drag along the chart to see each week</p>' +
       '<div class="stats">' +
-      '<div class="stat"><b>' + esc(p.stats.peakMonth) + '</b><span>peak month</span></div>' +
-      '<div class="stat"><b class="num">' + p.stats.recentVideos + '</b><span>videos in last ' + DATA.recentDays + ' days</span></div>' +
-      '<div class="stat"><b class="num">' + p.stats.videos + '</b><span>videos in total</span></div></div>' +
-      (p.sourceSplit && p.sourceSplit.officialOrPaidPct >= 20 ? '<p class="segnote">' + p.sourceSplit.officialOrPaidPct + '% of views came from official or paid posts</p>' : '') +
+      '<div class="stat"><b>' + esc(V.peakMonth) + '</b><span>peak month</span></div>' +
+      '<div class="stat"><b class="num">' + V.recent + '</b><span>videos in last ' + DATA.recentDays + ' days</span></div>' +
+      '<div class="stat"><b class="num">' + V.videos + '</b><span>videos in total</span></div></div>' +
       '<button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button>' +
-      '<p class="foot">Each point is the total views on the videos posted that week. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
-    chart(p);
+      '<p class="foot">Each point is the total views on the videos posted that week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
+    chart(p, V);
   }
-  function chart(p) {
+  function chart(p, V) {
     var el = document.getElementById('chart');
     var W = 390, H = 220, padT = 16, padB = 12, padX = 16;
-    var n = p.weeks.length;
-    var max = Math.max.apply(null, p.weeks.map(function (w) { return w.views; })) || 1;
+    var weeks = V.weeks, n = weeks.length;
+    var max = Math.max.apply(null, weeks.map(function (w) { return w.views; })) || 1;
     function x(i) { return padX + (W - 2 * padX) * (n === 1 ? 0.5 : i / (n - 1)); }
     function y(v) { return padT + (H - padT - padB) * (1 - v / max); }
-    var pts = p.weeks.map(function (w, i) { return x(i).toFixed(1) + ',' + y(w.views).toFixed(1); });
+    var pts = weeks.map(function (w, i) { return x(i).toFixed(1) + ',' + y(w.views).toFixed(1); });
     var line = 'M' + pts.join(' L');
     var area = line + ' L' + x(n - 1).toFixed(1) + ',' + (H - padB) + ' L' + x(0).toFixed(1) + ',' + (H - padB) + ' Z';
     el.innerHTML =
@@ -149,13 +196,13 @@
     var bigv = document.getElementById('bigv'), bigl = document.getElementById('bigl'), wt = document.getElementById('weektop');
     function show(i) {
       if (i === null) {
-        bigv.textContent = fmt(p.stats.views);
-        bigl.textContent = 'views on ' + p.stats.videos + ' videos, ' + day(p.stats.first) + ' to ' + day(p.stats.last);
+        bigv.textContent = fmt(V.views);
+        bigl.textContent = V.videos ? 'views on ' + V.videos + ' videos, ' + day(V.first) + ' to ' + day(V.last) : 'No videos';
         cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden');
         clip.setAttribute('width', W); wt.innerHTML = '';
         return;
       }
-      var w = p.weeks[i];
+      var w = weeks[i];
       bigv.textContent = fmt(w.views);
       bigl.textContent = 'Week of ' + day(w.start) + ' · ' + (w.videos === 1 ? '1 video posted' : w.videos + ' videos posted');
       cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.setAttribute('visibility', 'visible');
@@ -164,7 +211,7 @@
       el.setAttribute('data-week', w.start);
       var v = w.top && video(p, w.top);
       wt.innerHTML = complete(v)
-        ? '<button class="weektop" data-video="' + v.id + '">' + thumb(v, true) + '<span class="t"><b>Top that week: @' + esc(v.handle) + '</b><span class="meta num">' + metaLine(v) + '</span></span></button>'
+        ? '<button class="weektop" data-video="' + v.id + '">' + thumb(v, true) + '<span class="t"><b>Top that week: @' + esc(v.handle) + ' ' + srcBadge(v) + '</b><span class="meta num">' + metaLine(v) + '</span></span></button>'
         : '<div class="weektop"><span class="t meta">No videos posted that week</span></div>';
     }
     function at(e) {
@@ -196,14 +243,14 @@
       var v = video(p, q.source);
       return '<button class="quote" data-video="' + v.id + '">' + thumb(v, false) + '<span><p>“' + esc(q.text) + '”</p><span class="meta num">@' + esc(v.handle) + ' · ' + metaLine(v) + '</span></span></button>';
     }).join('');
-    var vids = p.videos.filter(function (v) { return complete(v) && v.recent === recent; }).sort(function (a, b) { return b.views - a.views; });
+    var vids = shown(p).filter(function (v) { return v.recent === recent; }).sort(function (a, b) { return b.views - a.views; });
     var cards = vids.filter(function (v) { return !v.dupOf; }).map(function (v) {
       var all = [v].concat(v.also || []), plats = [], views = 0;
       all.forEach(function (a) { views += a.views; if (plats.indexOf(PLAT[a.platform]) < 0) plats.push(PLAT[a.platform]); });
       return '<a class="card" href="' + esc(v.url) + '" target="_blank" rel="noopener">' +
         '<span class="thumb">' + tile(v) +
         (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') +
-        '<span class="plat">' + plats.join(' + ') + '</span><span class="views num">' + fmt(views) + ' views</span></span>' +
+        '<span class="plat">' + plats.join(' + ') + '</span>' + srcBadge(v) + '<span class="views num">' + fmt(views) + ' views</span></span>' +
         '<span class="h">@' + esc(v.handle) + '</span><span class="d num">' + day(v.date) + (all.length > 1 ? ' · posted ' + all.length + ' times' : '') + '</span></a>';
     }).join('');
     var call = p.verdict ? p.call : 'No verdict yet';
@@ -218,7 +265,8 @@
       (p.tags.length ? '<h2>Often mentioned</h2><div class="tags">' + p.tags.map(function (t) { return '<span class="tag">' + esc(t.tag) + ' <b class="num">' + t.count + '</b></span>'; }).join('') + '</div>' +
       '<p class="segnote">Number of videos, out of ' + p.stats.videos + ', that mention each one.</p>' : '') +
       (quotes ? '<h2>In their words</h2>' + quotes : '') +
-      '<h2>The videos</h2><div class="grid">' + cards + '</div>' +
+      '<h2>The videos</h2>' + srcToggle() +
+      (cards ? '<div class="grid">' + cards + '</div>' : '<p class="segnote">No visitor videos in this period.</p>') +
       '<p class="foot">Summary lines are written from the captions and transcripts of the videos shown under them. View counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
   }
 
@@ -228,6 +276,7 @@
       '<div class="t"><b>@' + esc(v.handle) + '</b><span class="meta num">' + metaLine(v) + '</span>' +
       (v.followers != null ? '<br><span class="meta num">' + fmt(v.followers) + ' followers</span>' : '') + '</div>' +
       '<button class="x" data-close aria-label="Close">×</button></div>' +
+      (v.source ? '<p class="srcnote">' + srcBadge(v) + ' ' + SRC[v.source].sheet + (v.paidWord ? (v.source === 'paid' ? ' (“' + esc(v.paidWord) + '”)' : ': ' + esc(v.paidWord)) : '') + '</p>' : '') +
       (v.caption ? '<p class="cap">' + esc(v.caption) + '</p>' : '') +
       '<a class="cta" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open on ' + PLAT[v.platform] + '</a>' +
       (v.also || []).map(function (a) {
@@ -254,19 +303,24 @@
     renderPlace(p);
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-video],[data-close]');
+    var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-video],[data-close]');
     if (e.target === sheet) return closeSheet();
     if (!t) return;
     var q = params();
     if (t.hasAttribute('data-close')) return closeSheet();
     if (t.hasAttribute('data-place')) return go({ place: t.getAttribute('data-place') });
-    if (t.hasAttribute('data-verdict')) return go({ place: t.getAttribute('data-verdict'), view: 'verdict' });
+    if (t.hasAttribute('data-verdict')) return go({ place: t.getAttribute('data-verdict'), view: 'verdict', src: q.src });
     if (t.hasAttribute('data-when')) {
       var y = window.scrollY;
-      go({ place: q.place, view: 'verdict', when: t.getAttribute('data-when') }, true);
+      go({ place: q.place, view: 'verdict', when: t.getAttribute('data-when'), src: q.src }, true);
       return window.scrollTo(0, y);
     }
-    if (t.hasAttribute('data-back')) return q.view === 'verdict' ? go({ place: q.place }) : go({});
+    if (t.hasAttribute('data-src')) {
+      var y2 = window.scrollY;
+      go({ place: q.place, view: q.view, when: q.when, src: t.getAttribute('data-src') }, true);
+      return window.scrollTo(0, y2);
+    }
+    if (t.hasAttribute('data-back')) return q.view === 'verdict' ? go({ place: q.place, src: q.src }) : go({});
     if (t.hasAttribute('data-video')) { var p = place(q.place); var v = p && video(p, t.getAttribute('data-video')); if (complete(v)) openSheet(p, v); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
