@@ -555,3 +555,10 @@ body.hype-mode #app{padding:12px 16px 110px}
 .rp-bars .on i{background:var(--accent)}
 .rp .pop-go{margin-top:16px}
 .rp .pop-go .pop-alt{margin:0 0 8px}
+
+/* pop: swell, snap, shake */
+.rp-b.swell{animation:swell .52s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes swell{0%{transform:scale(1)}30%{transform:scale(1.06,.96)}55%{transform:scale(.98,1.08)}80%{transform:scale(1.14,1.1)}100%{transform:scale(1.22)}}
+.rp-b.snap{transition:none;animation:rpin .5s .25s cubic-bezier(.2,.8,.2,1) backwards}
+body.shake #app{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translate(-1px,0)}20%,80%{transform:translate(3px,-1px)}30%,50%,70%{transform:translate(-5px,2px)}40%,60%{transform:translate(5px,-1px)}}

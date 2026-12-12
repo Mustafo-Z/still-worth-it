@@ -833,6 +833,58 @@
       '<button class="pop-alt" data-replay="' + p.slug + '">Replay the hype, month by month</button><button class="pop-alt" data-place="' + p.slug + '">See the trend</button></div></div></div>';
   }
 
+  /* ---------- burst: a bubble pops into droplets that scatter over the whole screen ---------- */
+  function burst(el, col) {
+    if (!el || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) return;
+    var b = el.getBoundingClientRect(), R = b.width / 2, cx = b.left + R, cy = b.top + R;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+    var cv = document.createElement('canvas');
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none';
+    document.body.appendChild(cv);
+    var g = cv.getContext('2d'); g.scale(dpr, dpr);
+    var ps = [], i, a, sp;
+    // droplets start on the skin of the bubble and fly outward
+    for (i = 0; i < 90; i++) {
+      a = Math.PI * 2 * i / 90 + Math.random() * 0.3; sp = 3 + Math.random() * 11;
+      ps.push({ x: cx + Math.cos(a) * R * (0.75 + Math.random() * 0.25), y: cy + Math.sin(a) * R * (0.75 + Math.random() * 0.25),
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, r: 2 + Math.random() * 7, life: 1, fade: 0.008 + Math.random() * 0.012, lite: Math.random() < 0.35 });
+    }
+    // a few bigger blobs that wobble as they fall
+    for (i = 0; i < 9; i++) {
+      a = Math.random() * Math.PI * 2; sp = 2 + Math.random() * 5;
+      ps.push({ x: cx + Math.cos(a) * R * 0.5, y: cy + Math.sin(a) * R * 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3, r: 9 + Math.random() * 9, life: 1, fade: 0.01, lite: false, blob: true });
+    }
+    var t0 = performance.now(), last = t0;
+    document.body.classList.add('shake');
+    setTimeout(function () { document.body.classList.remove('shake'); }, 420);
+    (function frame(now) {
+      var k = Math.min(2.5, (now - last) / 16.7), age = (now - t0) / 1000, alive = false; last = now;
+      g.clearRect(0, 0, W, H);
+      // shockwave ring and a short flash
+      if (age < 0.5) {
+        var e = 1 - Math.pow(1 - age / 0.5, 3);
+        g.globalAlpha = 0.55 * (1 - age / 0.5); g.strokeStyle = col; g.lineWidth = 10 * (1 - e) + 1;
+        g.beginPath(); g.arc(cx, cy, R * (1 + 1.6 * e), 0, 6.283); g.stroke();
+        if (age < 0.12) { g.globalAlpha = 0.5 * (1 - age / 0.12); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, R * 1.05, 0, 6.283); g.fill(); }
+      }
+      ps.forEach(function (p) {
+        if (p.life <= 0) return;
+        p.vx *= Math.pow(0.975, k); p.vy = p.vy * Math.pow(0.975, k) + 0.42 * k;
+        p.x += p.vx * k; p.y += p.vy * k; p.life -= p.fade * k;
+        if (p.y > H - p.r && p.vy > 0) { p.y = H - p.r; p.vy *= -0.35; p.vx *= 0.7; p.fade *= 1.6; }
+        if (p.life <= 0) return;
+        alive = true;
+        var r = p.r * (p.blob ? 1 + 0.12 * Math.sin(age * 18 + p.r) : 1) * Math.min(1, p.life * 2.2);
+        g.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
+        g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.283); g.fill();
+        if (p.lite || p.blob) { g.globalAlpha *= 0.6; g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x - r * 0.3, p.y - r * 0.35, r * 0.32, 0, 6.283); g.fill(); }
+      });
+      g.globalAlpha = 1;
+      if (alive || age < 0.5) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
+  }
+
   /* ---------- replay: one place's views month by month, from real videos ---------- */
   var replayT = null;
   function replayData(p) {
@@ -867,13 +919,11 @@
   }
   function renderReplay(p) {
     var ms = replayData(p), i = -1, COL = { low: '#1F7A4D', bal: '#C9962B', over: '#C2461A', gone: '#A39E8D' };
-    var air = '';
-    for (var j = 0; j < 16; j++) air += '<i style="--a:' + (j * 22.5 + (j % 3) * 6) + 'deg;--d:' + (50 + (j * 37) % 80) + 'px;--s:' + (6 + (j * 5) % 12) + 'px"></i>';
     app.innerHTML = '<div class="hype rp">' + topBar(p.name) +
       '<h1 class="ptitle">The hype, replayed</h1>' +
       '<p class="reason">Views on the videos about ' + esc(p.name) + ' that we pulled, by the month they were posted. The bubble is drawn to scale against its biggest month. Months with no videos are skipped.</p>' +
       '<div class="rp-card"><div class="rp-top"><b class="rp-month" id="rpm"></b><span class="rp-stage" id="rps"></span></div>' +
-      '<div class="rp-stagebox"><span class="rp-b" id="rpb"><b class="num" id="rpv"></b></span><span class="rp-air" id="rpa">' + air + '</span></div>' +
+      '<div class="rp-stagebox"><span class="rp-b" id="rpb"><b class="num" id="rpv"></b></span></div>' +
       '<p class="rp-line" id="rpl"></p>' +
       '<div class="rp-top3" id="rpt"></div>' +
       '<div class="rp-bars" id="rpbars">' + ms.map(function (m, n) {
@@ -883,13 +933,15 @@
       '<div class="pop-go"><button class="pop-alt" id="rpagain">Play again</button>' +
       '<button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div></div>';
     var B = document.getElementById('rpb'), bars = app.querySelectorAll('#rpbars button');
-    function show(n) {
+    function show(n, live) {
+      if (live && ms[n].pop && !B.classList.contains('swell')) {
+        B.classList.add('swell');
+        return setTimeout(function () { if (!B.isConnected) return; burst(B, COL.over); B.classList.remove('swell'); show(n); B.classList.add('snap'); }, 520);
+      }
       i = n;
       var m = ms[n], k = m.stage[1], size = m.views ? Math.max(44, 200 * Math.sqrt(m.ratio)) : 0;
       B.style.setProperty('--c', COL[k]); B.style.width = B.style.height = size + 'px';
       B.className = 'rp-b ' + k;
-      document.getElementById('rpa').style.setProperty('--c', COL.over);
-      if (m.pop) { var A = document.getElementById('rpa'); A.classList.remove('go'); void A.offsetWidth; A.classList.add('go'); }
       document.getElementById('rpv').textContent = m.views ? fmt(m.views) : '';
       document.getElementById('rpm').textContent = monthName(m.k);
       var S = document.getElementById('rps'); S.textContent = m.stage[0]; S.style.setProperty('--c', COL[k]);
@@ -905,8 +957,8 @@
       clearTimeout(replayT);
       (function step(n) {
         if (!document.getElementById('rpb')) return;
-        show(n);
-        if (n < ms.length - 1) replayT = setTimeout(function () { step(n + 1); }, ms[n].pop ? 1700 : 1100);
+        show(n, true);
+        if (n < ms.length - 1) replayT = setTimeout(function () { step(n + 1); }, ms[n].pop ? 2600 : ms[n].stage[1] === 'over' ? 1900 : 1200);
       })(from);
     }
     document.getElementById('rpbars').addEventListener('click', function (e) {
