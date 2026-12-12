@@ -678,11 +678,23 @@
   }
   // App bar plus the category stories, shared by the bubbles (landing) and the feed.
   // Tapping a story filters the screen; "Watch" on the feed plays it as stories.
+  // Hand-picked frames from our own pulled videos, so the circle shows the category, not whoever posted most.
+  var COVER = { beaches: 'a40ee2', nightlife: 'b04448', popups: '55fc11' };
+  function cover(key) {
+    var id = COVER[key];
+    if (!id) return null;
+    for (var i = 0; i < DATA.places.length; i++)
+      for (var j = 0; j < DATA.places[i].videos.length; j++) { var v = DATA.places[i].videos[j]; if (v.id.slice(-6) === id && v.thumb) return v; }
+    return null;
+  }
+  function appMark(n) {
+    return '<svg viewBox="0 0 32 32" width="' + n + '" height="' + n + '" aria-hidden="true"><rect width="32" height="32" rx="9" fill="url(#lgm)"/><defs><linearGradient id="lgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E87F48"/><stop offset="1" stop-color="#B3261E"/></linearGradient></defs><path d="M6.5 21l5.5-7.5 4.5 3.7 5.5-9.2 4.5 5.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
   function topRow(c) {
     var row = [ALL].concat(cats()).map(function (x) {
-      var xs = catPlaces(x), tv = xs.length && topVideo(hottest(xs)[0]);
+      var xs = catPlaces(x), tv = xs.length && (cover(x.key) || topVideo(hottest(xs)[0]));
       return '<button class="cat' + (xs.length ? '' : ' none') + '" data-cat="' + x.key + '" aria-pressed="' + (x.key === c.key) + '">' +
-        '<span class="ring"><span class="av">' + (tv && tv.thumb && x.key ? '<img src="' + esc(tv.thumb) + '" alt="">' : catIcon(x)) + '</span></span>' +
+        '<span class="ring"><span class="av' + (x.key ? '' : ' app') + '">' + (!x.key ? appMark(40) : tv && tv.thumb ? '<img src="' + esc(tv.thumb) + '" alt="">' : catIcon(x)) + '</span></span>' +
         '<span class="sl">' + esc(x.name) + '</span><span class="sn num">' + (xs.length ? xs.length + (xs.length === 1 ? ' place' : ' places') : 'Soon') + '</span></button>';
     }).join('');
     return '<header class="appbar">' + logo() + '<span class="wm">Still worth <em>it?</em></span>' +
@@ -1184,8 +1196,8 @@
   });
   window.addEventListener('popstate', render);
 
-  // The cloud splash stays for at least SPLASH ms, then lifts off once the data is in. Tap to skip.
-  var splash = document.getElementById('splash'), SPLASH = 2200, opened = Date.now();
+  // The title splash stays for at least SPLASH ms, then lifts off once the data is in. Tap to skip.
+  var splash = document.getElementById('splash'), SPLASH = 2700, opened = Date.now();
   function hideSplash() {
     if (!splash || splash.classList.contains('out')) return;
     splash.classList.add('out');
