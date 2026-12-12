@@ -585,37 +585,42 @@
     var c = cat(key);
     app.innerHTML =
       '<h1 class="ptitle">Hype map</h1>' +
-      '<p class="reason">Where the views are going, month by month. The redder the square, the bigger the hype.</p>' +
+      '<p class="reason">Who is hot now, who peaked and who went quiet, over the last 12 months.</p>' +
       heatTabs(c, 'data-heat') + heatTable(c, true, 'data-heat') + nav('heat');
     var sel = app.querySelector('.tabs [aria-selected=true]');
     if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
-  // The heat map for one category: a row per place, a square per month, cream to red.
+  // Hype map for one category: a ranked row per place with its 12-month curve, peak marked, and where it stands now.
   function heatTable(c, withFoot, attr) {
     var ms = months(), ps = catPlaces(c);
     if (!ps.length) return emptyCat(c, attr);
     var rows = hottest(ps).map(function (p) { return { p: p, b: byMonth(p), r: recentViews(p) }; });
-    var max = 0;
-    rows.forEach(function (r) { ms.forEach(function (k) { if (r.b[k] && r.b[k].views > max) max = r.b[k].views; }); });
-    var head = '<div class="hrow hhead"><span class="hn"></span><span class="hcells">' + ms.map(function (k, i) {
-      var m = MON[Number(k.slice(5)) - 1].charAt(0);
-      return '<span>' + (i === 0 || k.slice(5) === '01' ? m + '<em>' + k.slice(2, 4) + '</em>' : m) + '</span>';
-    }).join('') + '</span></div>';
-    var body = rows.map(function (r) {
-      return '<div class="hrow"><button class="hn" data-place="' + r.p.slug + '"><b>' + esc(r.p.name) + '</b>' +
-        (r.p.verdict ? '<span class="pill ' + esc(r.p.label) + '">' + esc(r.p.label) + '</span>' : '<span class="meta">No verdict</span>') + '</button>' +
-        '<span class="hcells">' + ms.map(function (k) {
-          var c2 = r.b[k], v = c2 ? c2.views : 0;
-          var label = r.p.name + ', ' + monthName(k) + ': ' + (v ? fmt(v) + ' views on ' + c2.videos + (c2.videos === 1 ? ' video' : ' videos') : 'no videos');
-          return '<button class="hc h' + level(v, max) + '" data-cell="' + esc(label) + '" aria-label="' + esc(label) + '"></button>';
-        }).join('') + '</span></div>';
+    var shown = withFoot ? rows : rows.slice(0, 6), W = 150, H = 40;
+    var body = shown.map(function (r, n) {
+      var vals = ms.map(function (k) { return r.b[k] ? r.b[k].views : 0; }), pk = 0;
+      vals.forEach(function (v, i) { if (v > vals[pk]) pk = i; });
+      var max = vals[pk] || 1, pts = vals.map(function (v, i) { return [i * W / 11, H - 3 - (H - 9) * v / max]; });
+      var d = 'M' + pts[0][0] + ',' + pts[0][1].toFixed(1);
+      for (var i = 1; i < pts.length; i++) { var mx = (pts[i - 1][0] + pts[i][0]) / 2; d += ' C' + mx.toFixed(1) + ',' + pts[i - 1][1].toFixed(1) + ' ' + mx.toFixed(1) + ',' + pts[i][1].toFixed(1) + ' ' + pts[i][0].toFixed(1) + ',' + pts[i][1].toFixed(1); }
+      // Now = views in the recent window against the peak month.
+      var ratio = Math.min(1, r.r / max), st;
+      if (!vals[pk]) st = ['none', 'No videos this year', ''];
+      else if (pk >= 10) st = ['hot', 'Peaking now', 'Biggest month: ' + MONTH[+ms[pk].slice(5) - 1] + '.'];
+      else if (ratio >= 0.5) st = ['warm', 'Still near its peak', 'Peaked in ' + MONTH[+ms[pk].slice(5) - 1] + '.'];
+      else if (ratio > 0) st = ['cool', 'Down ' + Math.round((1 - ratio) * 100) + '% from its peak', 'Peaked in ' + MONTH[+ms[pk].slice(5) - 1] + '.'];
+      else st = ['gone', 'Gone quiet', 'Peaked in ' + MONTH[+ms[pk].slice(5) - 1] + '. No videos in the last ' + DATA.recentDays + ' days.'];
+      var col = { hot: '#C2461A', warm: '#C9962B', cool: '#5F7F9A', gone: '#A39E8D', none: '#A39E8D' }[st[0]];
+      return '<button class="hm-row" data-place="' + r.p.slug + '" style="--c:' + col + ';--i:' + n + '" aria-label="' + esc(r.p.name + ': ' + st[1] + '. ' + st[2]) + '">' +
+        '<span class="hm-rank num">' + (n + 1) + '</span>' +
+        '<span class="hm-txt"><b>' + esc(r.p.name) + '</b><span class="hm-st">' + st[1] + '</span><span class="hm-sub">' + st[2] + (r.r ? ' ' + fmt(r.r) + ' views lately.' : '') + '</span></span>' +
+        '<svg class="hm-spark" viewBox="0 -4 ' + W + ' ' + (H + 4) + '" aria-hidden="true"><path class="hm-area" d="' + d + ' L' + W + ',' + H + ' L0,' + H + ' Z"/><path class="hm-line" pathLength="1" d="' + d + '"/>' +
+        (vals[pk] ? '<circle class="hm-peak" cx="' + pts[pk][0].toFixed(1) + '" cy="' + pts[pk][1].toFixed(1) + '" r="3.5"/>' : '') + '</svg></button>';
     }).join('');
-    var top = rows[0], where = c.key ? esc(c.name.toLowerCase()) + ' spot' : 'spot';
-    return '<div class="hcard">' +
-      (top.r ? '<p class="hsum"><span class="dot"></span><span><b>' + esc(top.p.name) + '</b> is the hottest ' + where + ' right now, with ' + fmt(top.r) + ' views in the last ' + DATA.recentDays + ' days.</span></p>' : '') +
-      '<div class="heat" role="group" aria-label="' + esc(c.name) + ' hype by month">' + head + body + '</div>' +
-      '<p class="hinfo" id="hinfo">Tap a square to see that month.</p>' + legend() + '</div>' +
-      (withFoot ? '<p class="foot">Each square is the views on videos about that place posted that month, from the videos we pulled (the most viewed and the most recent for each place). Colours compare the places shown here only. Rows are sorted by views in the last ' + DATA.recentDays + ' days. Tap a name to open it.</p>' : '');
+    var axis = '<div class="hm-axis"><span>' + MON[+ms[0].slice(5) - 1] + ' ' + ms[0].slice(2, 4) + '</span><span>' + MON[+ms[11].slice(5) - 1] + ' ' + ms[11].slice(2, 4) + '</span></div>';
+    return '<div class="hcard hm">' + axis + body +
+      (!withFoot && rows.length > shown.length ? '<button class="hm-more" data-go="heat">See all ' + rows.length + ' places</button>' : '') +
+      '<p class="hm-key"><i></i>dot = peak month, “lately” = last ' + DATA.recentDays + ' days. Each curve is that place’s own 12 months, tallest at its own peak.</p></div>' +
+      (withFoot ? '<p class="foot">Curves are views on videos about each place by the month they were posted, from the videos we pulled (the most viewed and the most recent for each place). Ranked by views in the last ' + DATA.recentDays + ' days. Tap a row to open the place.</p>' : '');
   }
   function showCell(b) {
     var info = document.getElementById('hinfo');
