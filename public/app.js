@@ -204,7 +204,7 @@
     }).join('');
     app.innerHTML =
       '<header class="brand compact"><h1>Find a place</h1>' +
-      '<p class="sub">Is that viral Dubai place still worth going to? Answered from real TikTok and Instagram videos.</p></header>' +
+      '<p class="sub">Is that viral Dubai place still worth going to? Answered from real TikTok, Instagram and YouTube videos.</p></header>' +
       '<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
       '<input id="q" type="search" placeholder="Search a place" autocomplete="off" aria-label="Search a place"></label>' +
       '<div class="chips" id="chips">' + chips + '</div>' +
@@ -218,6 +218,8 @@
     var list = DATA.places.filter(function (p) {
       return !t || (p.name + ' ' + p.kind).toLowerCase().indexOf(t) !== -1;
     });
+    // Places with a written verdict come first.
+    list = list.filter(function (p) { return p.verdict; }).concat(list.filter(function (p) { return !p.verdict; }));
     var el = document.getElementById('results');
     if (!list.length) {
       el.innerHTML = '<div class="empty"><b>No videos about that place yet</b><span class="meta">Try one of the places above.</span></div>';
@@ -237,25 +239,102 @@
   function topBar(label) {
     return '<div class="top"><button class="back" data-back aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="meta">' + esc(label) + '</span></div>';
   }
+  var RANGES = [['3M', 13], ['6M', 26], ['1Y', 52], ['All', 0]];
   function renderPlace(p) {
-    var V = view(p);
+    var V = view(p), r = params().r || 'All', keep = 0;
+    RANGES.forEach(function (x) { if (x[0] === r) keep = x[1]; });
+    if (keep && V.weeks.length > keep) {
+      V.weeks = V.weeks.slice(-keep);
+      var from = V.weeks[0].start, vs = shown(p).filter(function (v) { return v.date >= from; });
+      V.views = 0; vs.forEach(function (v) { V.views += v.views; });
+      V.videos = vs.length; V.first = from;
+    }
+    var strip = shown(p).filter(function (v) { return v.thumb && !v.dupOf; }).sort(function (a, b) { return b.views - a.views; }).slice(0, 8).map(function (v) {
+      return '<button class="shot" data-video="' + v.id + '" aria-label="@' + esc(v.handle) + ' on ' + PLAT[v.platform] + '">' + thumb(v, true) +
+        '<span class="plat">' + PLAT[v.platform] + '</span><span class="views num">' + fmt(v.views) + '</span></button>';
+    }).join('');
     var fq = params().from;
-    app.innerHTML = topBar(fq === 'heat' ? 'Hype map' : fq === 'home' ? 'Home' : 'Search') +
-      '<div class="head"><h1>' + esc(p.name) + '</h1>' + pill(p, 'both') + '</div>' +
-      '<p class="reason" id="reason">' + esc(p.labelReason) + '</p>' +
-      shareLine(p) + srcToggle() +
+    app.innerHTML = topBar(fq === 'heat' ? 'Hype map' : fq === 'home' ? 'Home' : fq === 'bubbles' ? 'Back' : 'Search') +
+      '<div class="head"><div><h1>' + esc(p.name) + '</h1><p class="meta kind">' + esc(p.kind) + '</p></div>' + pill(p, 'both') + '</div>' +
+      (strip ? '<div class="strip">' + strip + '</div>' : '') +
+      (p.verdict ? '<button class="answer" data-verdict="' + p.slug + '"><span><b>' + esc(p.call) + '</b><span class="sub">' + esc(p.labelReason) + '</span></span>' +
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'
+        : '<p class="reason" id="reason">' + esc(p.labelReason) + '</p>') +
       '<section class="panel"><div class="big"><div class="k">Views</div><div class="v num" id="bigv"></div><div class="l" id="bigl"></div></div>' +
       '<div class="chart" id="chart" role="img" aria-label="Views on videos posted each week"></div>' +
-      '<div class="axis"><span>' + day(p.weeks[0].start) + '</span><span>' + day(p.weeks[p.weeks.length - 1].start) + '</span></div>' +
+      '<div class="axis"><span>' + day(V.weeks[0].start) + '</span><span>' + day(V.weeks[V.weeks.length - 1].start) + '</span></div>' +
+      '<div class="ranges" role="tablist" aria-label="Time range">' + RANGES.map(function (x) {
+        return '<button role="tab" data-range="' + x[0] + '" aria-selected="' + (x[0] === r) + '">' + x[0] + '</button>';
+      }).join('') + '</div>' +
       '<div id="weektop"></div>' +
-      '<p class="hint">Drag along the chart to see each week</p></section>' +
+      '</section>' +
+      srcToggle() + shareLine(p) +
       '<div class="stats">' +
-      '<div class="stat"><b>' + esc(V.peakMonth) + '</b><span>peak month</span></div>' +
-      '<div class="stat"><b class="num">' + V.recent + '</b><span>videos in last ' + DATA.recentDays + ' days</span></div>' +
-      '<div class="stat"><b class="num">' + V.videos + '</b><span>videos in total</span></div></div>' +
-      '<div class="ctabar"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div>' +
-      '<p class="foot">Each point is the total views on the videos posted that week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
+      '<div class="stat"><span>Peak month</span><b>' + esc(V.peakMonth) + '</b></div>' +
+      '<div class="stat"><span>Last ' + DATA.recentDays + ' days</span><b class="num">' + V.recent + ' videos</b></div>' +
+      '<div class="stat"><span>In total</span><b class="num">' + shown(p).length + ' videos</b></div></div>' +
+      indexBlock(p) +
+      '<p class="foot">Each point is the total views on the videos posted that week. Drag along the chart to see each week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>' +
+      '<div class="ctabar"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div>';
     chart(p, V);
+    indexChart(p);
+  }
+  /* Every video Oriane has indexed that names the place, by month and platform. */
+  var IDX = [['tiktok', '#17382F'], ['instagram', '#D0702B'], ['youtube', '#F3C98B']];
+  function indexBlock(p) {
+    if (!p.index || !p.index.length) return '';
+    var n = 0, views = 0, per = {};
+    p.index.forEach(function (m) { IDX.forEach(function (k) { n += m[k[0]].videos; views += m[k[0]].views; per[k[0]] = (per[k[0]] || 0) + m[k[0]].videos; }); });
+    return '<h2>Across all three feeds</h2>' +
+      '<p class="segnote">Every video Oriane has indexed that names this place, not only the ones shown here.</p>' +
+      '<div class="big"><div class="v num" id="idxv">' + fmt(views) + '</div><div class="l" id="idxl">views on ' + n.toLocaleString('en') + ' videos since ' + monthLabel(p.index[0].month) + '</div></div>' +
+      '<div class="chart idx" id="idx" role="img" aria-label="Views on videos posted each month, by platform"></div>' +
+      '<div class="axis"><span>' + monthLabel(p.index[0].month) + '</span><span>' + monthLabel(p.index[p.index.length - 1].month) + '</span></div>' +
+      '<div class="legend">' + IDX.map(function (k) {
+        return '<span><i style="background:' + k[1] + '"></i>' + PLAT[k[0]] + ' <b class="num" data-idx="' + k[0] + '">' + per[k[0]].toLocaleString('en') + '</b></span>';
+      }).join('') + '</div>' +
+      '<p class="foot">Matched on the caption or hashtags naming the place. Not checked by hand, so a few unrelated videos are counted.</p>';
+  }
+  function monthLabel(ym) {
+    return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4);
+  }
+  function indexChart(p) {
+    var el = document.getElementById('idx');
+    if (!el) return;
+    var W = 390, H = 140, padX = 16, ms = p.index, n = ms.length, bw = (W - 2 * padX) / n;
+    function tot(m) { return m.tiktok.views + m.instagram.views + m.youtube.views; }
+    var max = Math.max.apply(null, ms.map(tot)) || 1, svg = '';
+    ms.forEach(function (m, i) {
+      var y = H;
+      IDX.forEach(function (k) {
+        var h = (H - 8) * m[k[0]].views / max;
+        if (!h) return;
+        y -= h;
+        svg += '<rect class="b" data-i="' + i + '" x="' + (padX + i * bw + 1).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + k[1] + '"/>';
+      });
+    });
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + svg + '</svg>';
+    var v = document.getElementById('idxv'), l = document.getElementById('idxl'), v0 = v.textContent, l0 = l.textContent;
+    var leg = {}, leg0 = {};
+    IDX.forEach(function (k) { leg[k[0]] = document.querySelector('[data-idx=' + k[0] + ']'); leg0[k[0]] = leg[k[0]].textContent; });
+    function show(i) {
+      [].forEach.call(el.querySelectorAll('.b'), function (r) { r.style.opacity = i === null || Number(r.getAttribute('data-i')) === i ? 1 : .25; });
+      if (i === null) { v.textContent = v0; l.textContent = l0; IDX.forEach(function (k) { leg[k[0]].textContent = leg0[k[0]]; }); return; }
+      var m = ms[i], c = m.tiktok.videos + m.instagram.videos + m.youtube.videos;
+      v.textContent = fmt(tot(m));
+      l.textContent = monthLabel(m.month) + ' · ' + (c === 1 ? '1 video posted' : c.toLocaleString('en') + ' videos posted');
+      IDX.forEach(function (k) { leg[k[0]].textContent = m[k[0]].videos.toLocaleString('en'); });
+    }
+    function at(e) {
+      var r = el.getBoundingClientRect();
+      show(Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width * W - padX) / bw))));
+    }
+    var down = false;
+    el.addEventListener('pointerdown', function (e) { down = true; try { el.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+    el.addEventListener('pointermove', function (e) { if (down || e.pointerType === 'mouse') at(e); });
+    el.addEventListener('pointerup', function () { down = false; });
+    el.addEventListener('pointercancel', function () { down = false; });
+    el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') show(null); });
   }
   function chart(p, V) {
     var el = document.getElementById('chart');
@@ -381,6 +460,7 @@
       '<div class="call">' + esc(call) + '</div>' +
       '<p class="sub" style="margin:0;font-size:16px">' + esc(summary) + '</p>' +
       whoBlock(p) +
+      moodBlock(p) +
       '<div class="seg" role="tablist"><button role="tab" data-when="then" aria-selected="' + !recent + '">Then</button><button role="tab" data-when="now" aria-selected="' + recent + '">Now</button></div>' +
       '<p class="segnote">' + (recent ? 'Videos posted in the last ' + DATA.recentDays + ' days' : 'Videos posted more than ' + DATA.recentDays + ' days ago') + ' · ' + vids.length + ' videos</p>' +
       '<ul class="lines">' + lines + '</ul>' +
@@ -392,6 +472,23 @@
       '<p class="foot">Summary lines are written from the captions and transcripts of the videos shown under them. View counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
   }
 
+  /* What the comments under the videos say, where Oriane scored them. */
+  function moodOf(v) { return typeof v.mood !== 'number' ? null : v.mood >= 0.5 ? 'pos' : v.mood <= -0.25 ? 'neg' : 'mix'; }
+  var MOOD = { pos: 'mostly positive', mix: 'mixed', neg: 'mostly negative' };
+  function moodBlock(p) {
+    var vs = shown(p).filter(function (v) { return moodOf(v); });
+    if (vs.length < 5) return '';
+    var n = { pos: 0, mix: 0, neg: 0 }, comments = 0;
+    vs.forEach(function (v) { n[moodOf(v)]++; comments += v.comments || 0; });
+    var odd = vs.filter(function (v) { return moodOf(v) !== 'pos'; }).sort(function (a, b) { return a.mood - b.mood; }).slice(0, 4);
+    return '<h2>What the comments say</h2>' +
+      '<div class="moodbar"><i class="pos" style="flex:' + n.pos + '"></i><i class="mix" style="flex:' + n.mix + '"></i><i class="neg" style="flex:' + n.neg + '"></i></div>' +
+      '<p class="segnote num">' + n.pos + ' mostly positive · ' + n.mix + ' mixed · ' + n.neg + ' mostly negative. Oriane scored the comments under ' + vs.length + ' of these videos, ' + comments.toLocaleString('en') + ' comments in total.</p>' +
+      (odd.length ? '<div class="srcs">' + odd.map(function (v) {
+        return '<button data-video="' + v.id + '" aria-label="Comments ' + MOOD[moodOf(v)] + ': @' + esc(v.handle) + '">' + thumb(v, true) + '</button>';
+      }).join('') + '<span>where the comments were not mostly positive</span></div>' : '');
+  }
+
   /* ---------- sheet ---------- */
   function openSheet(p, v) {
     sheet.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd">' + thumb(v, true) +
@@ -400,6 +497,7 @@
       '<button class="x" data-close aria-label="Close">×</button></div>' +
       (v.source ? '<p class="srcnote">' + srcBadge(v) + ' ' + SRC[v.source].sheet + (v.paidWord ? (v.source === 'paid' || v.source === 'promo' ? ' (“' + esc(v.paidWord) + '”)' : ': ' + esc(v.paidWord)) : '') + '</p>' : '') +
       flagBox(v) +
+      (moodOf(v) ? '<p class="srcnote mood"><i class="' + moodOf(v) + '"></i>Comments under it read ' + MOOD[moodOf(v)] + (v.comments ? ' · ' + v.comments.toLocaleString('en') + ' comments' : '') + '</p>' : '') +
       (v.caption ? '<p class="cap">' + esc(v.caption) + '</p>' : '') +
       '<a class="cta" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open on ' + PLAT[v.platform] + '</a>' +
       (v.also || []).map(function (a) {
@@ -480,7 +578,8 @@
     var items = [
       ['home', '', 'Home', '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'],
       ['search', 'search', 'Search', '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'],
-      ['heat', 'heat', 'Hype map', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>']
+      ['heat', 'heat', 'Hype map', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'],
+      ['bubbles', 'bubbles', 'Bubbles', '<circle cx="9" cy="14" r="6"/><circle cx="17.5" cy="7" r="3.5"/>']
     ];
     return '<nav class="bnav">' + items.map(function (it) {
       return '<button data-nav="' + it[1] + '"' + (it[0] === active ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + it[3] + '</svg><span>' + it[2] + '</span></button>';
@@ -636,6 +735,98 @@
     var b = e.target.closest && e.target.closest('.hc');
     if (b && e.pointerType === 'mouse') showCell(b);
   });
+  /* ---------- hype bubbles (devina-ui prototype) ----------
+     Each place is a bubble sized by the last 60 days of views. The solid core is the share
+     of those views from regular visitors; the haze around it is ads, brand and promo posts.
+     Tapping a bubble lets the haze out and shows a gauge from "Mostly hype" to "Real deal". */
+  var HUE = { Rising: '#12B76A', Steady: '#2E7CF6', Seasonal: '#8B5CF6', Cooling: '#F59E0B', Peaked: '#EF4444', None: '#9CA3AF' };
+  function buzz(p) {
+    var t = p.trust || {};
+    if (t.recentViews) return { views: t.recentViews, real: (t.recentSplit.visitor || 0) / t.recentViews, recent: true };
+    var s = p.stats.split || {}, all = p.stats.views || 1;
+    return { views: 0, real: (s.visitor || 0) / all, recent: false };
+  }
+  function realWord(x) { return x >= 0.7 ? 'Real deal' : x >= 0.4 ? 'Mixed' : 'Mostly hype'; }
+  function shaky(p) { var t = p.trust || {}; return (t.flags || []).indexOf('thin') >= 0; }
+
+  // Greedy circle packing: biggest first, each next one as high up as it fits.
+  function pack(items, W) {
+    var gap = 10, placed = [];
+    items.forEach(function (it, i) {
+      var R = it.r + 18, half = Math.max(it.r, 58); // room for the name under the bubble
+      if (!i) { it.x = W / 2; it.y = R; placed.push(it); return; }
+      var best = null;
+      placed.forEach(function (o) {
+        for (var a = 0; a < 360; a += 10) {
+          var d = o.r + 18 + R + gap, x = o.x + d * Math.cos(a * Math.PI / 180), y = o.y + d * Math.sin(a * Math.PI / 180);
+          if (x - half < 0 || x + half > W || y - R < 0) continue;
+          var ok = placed.every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + 18 + R + gap; });
+          if (ok && (!best || y < best.y - 0.5 || (Math.abs(y - best.y) < 0.5 && Math.abs(x - W / 2) < Math.abs(best.x - W / 2)))) best = { x: x, y: y };
+        }
+      });
+      it.x = best ? best.x : W / 2; it.y = best ? best.y : R; placed.push(it);
+    });
+    return Math.max.apply(null, placed.map(function (o) { return o.y + o.r + 30; }));
+  }
+
+  function renderBubbles() {
+    var W = Math.min(app.clientWidth || 358, 448) - 32;
+    var list = DATA.places.map(function (p) { return { p: p, b: buzz(p) }; });
+    var max = Math.max.apply(null, list.map(function (x) { return x.b.views; })) || 1;
+    list.forEach(function (x) { x.r = 30 + (W * 0.26 - 30) * Math.pow(x.b.views / max, 0.4); });
+    list.sort(function (a, b) { return b.r - a.r; });
+    var H = pack(list, W);
+    app.innerHTML = '<div class="hype">' +
+      '<header class="hb-head"><h1>Still worth it?</h1><p>Each bubble is a viral Dubai spot, sized by the buzz in the last ' + DATA.recentDays + ' days. Tap one to let the hype out.</p></header>' +
+      '<label class="hb-search"><input id="hbq" type="search" placeholder="Find a place" autocomplete="off" aria-label="Find a place"></label>' +
+      '<div class="hb-field" style="height:' + H + 'px">' + list.map(function (x, i) {
+        var p = x.p, core = Math.max(0.18, Math.sqrt(x.b.real)), c = HUE[p.verdict ? p.label : 'None'] || HUE.None;
+        return '<button class="hb' + (shaky(p) ? ' thin' : '') + '" data-pop="' + p.slug + '" data-name="' + esc((p.name + ' ' + p.kind).toLowerCase()) + '" aria-label="' + esc(p.name) + ', ' + Math.round(x.b.real * 100) + '% real visitors"' +
+          ' style="--r:' + x.r.toFixed(1) + 'px;--c:' + c + ';--core:' + core.toFixed(3) + ';left:' + (x.x - x.r).toFixed(1) + 'px;top:' + (x.y - x.r - 12).toFixed(1) + 'px;animation-delay:-' + (i * 0.7).toFixed(1) + 's">' +
+          '<span class="hb-shell"></span><span class="hb-core"></span>' +
+          '<span class="hb-pct num">' + Math.round(x.b.real * 100) + '%' + (shaky(p) ? '?' : '') + '</span>' +
+          '<span class="hb-name">' + esc(p.name) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="hb-key"><span><i class="k-core"></i>Real visitors</span><span><i class="k-shell"></i>Ads, brands and promos</span><span class="hb-key-n">% = real share · ? = too few visitors to be sure</span></div>' +
+      '<button class="hb-list" data-list>Show as a list</button></div>' + nav('bubbles');
+    var q = document.getElementById('hbq');
+    q.addEventListener('input', function () {
+      var t = q.value.trim().toLowerCase();
+      app.querySelectorAll('.hb').forEach(function (b) { b.classList.toggle('dim', !!t && b.getAttribute('data-name').indexOf(t) < 0); });
+    });
+  }
+
+  function gauge(x, wobble) {
+    // Half circle, left = mostly hype, right = real deal.
+    var R = 120, cx = 140, cy = 132;
+    if (wobble) x = Math.min(0.94, Math.max(0.06, x)); // keep the trembling needle on the arc
+    function pt(f, r) { var a = Math.PI * (1 - f); return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy - r * Math.sin(a)).toFixed(1); }
+    function arc(f0, f1, col) { return '<path d="M' + pt(f0, R) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(f1, R) + '" stroke="' + col + '" stroke-width="16" fill="none" stroke-linecap="butt"/>'; }
+    return '<div class="hb-gauge' + (wobble ? ' wobble' : '') + '" style="--deg:' + (x * 180 - 90).toFixed(1) + 'deg">' +
+      '<svg viewBox="0 0 280 150" aria-hidden="true">' + arc(0, 0.398, '#FCA5A5') + arc(0.402, 0.698, '#FCD34D') + arc(0.702, 1, '#86EFAC') +
+      '<g class="needle"><line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R + 10) + '" stroke="#111" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#111"/></g></svg>' +
+      '<div class="hb-gl"><span>Mostly hype</span><span>Real deal</span></div></div>';
+  }
+
+  function renderPop(p) {
+    var b = buzz(p), t = p.trust || {}, c = HUE[p.verdict ? p.label : 'None'] || HUE.None, core = Math.max(0.18, Math.sqrt(b.real));
+    var notes = [];
+    if (shaky(p)) notes.push('Only ' + t.voices + ' regular visitor' + (t.voices === 1 ? '' : 's') + ' posted lately, so the needle can’t settle.');
+    if (t.oneVoice) notes.push('@' + t.oneVoice.handle + ' posted ' + t.oneVoice.videos + ' of the ' + t.oneVoice.of + ' recent videos.');
+    if ((t.flags || []).indexOf('trendShift') >= 0) notes.push('Without ads and brand posts the trend reads ' + t.labelVisitors + ', not ' + t.labelAll + '.');
+    var bubbles = '';
+    for (var i = 0; i < 14; i++) bubbles += '<i style="--a:' + (i * 360 / 14 + (i % 3) * 7) + 'deg;--d:' + (60 + (i * 37) % 70) + 'px;--s:' + (6 + (i * 5) % 10) + 'px;animation-delay:' + (0.55 + (i % 5) * 0.04) + 's"></i>';
+    app.innerHTML = '<div class="hype pop">' + topBar('All places') +
+      '<h1 class="pop-name">' + esc(p.name) + '</h1><p class="pop-kind">' + esc(p.kind) + '</p>' +
+      '<div class="pop-stage" style="--c:' + c + ';--core:' + core.toFixed(3) + '">' +
+      '<span class="pop-shell"></span><span class="pop-core"><b>' + esc(p.verdict ? p.call : 'No verdict yet') + '</b></span><span class="pop-air">' + bubbles + '</span></div>' +
+      '<div class="pop-read">' + gauge(b.real, shaky(p)) +
+      '<p class="pop-score"><b class="num">' + Math.round(b.real * 100) + '%</b> of ' + (b.recent ? 'the last ' + DATA.recentDays + ' days’' : 'all') + ' views are on posts by regular visitors. <span>' + realWord(b.real) + (shaky(p) ? ', but shaky' : '') + '.</span></p>' +
+      (p.verdict ? '<p class="pop-sum">' + esc(p.summary) + '</p>' : '') +
+      (notes.length ? '<ul class="pop-notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="pop-go"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'See the videos behind it' : 'See the videos') + '</button>' +
+      '<button class="pop-alt" data-place="' + p.slug + '">See the trend</button></div></div></div>';
+  }
 
   /* ---------- router ---------- */
   function params() {
@@ -648,14 +839,18 @@
   function render() {
     closeSheet();
     var q = params(), p = q.place && place(q.place);
+    // The bubble screens drop the receipt frame (devina-ui prototype).
+    document.body.classList.toggle('hype-mode', (!p && q.view === 'bubbles') || (!!p && q.view === 'pop'));
     if (!p) {
-      if (q.view === 'search') { document.title = 'Search · Still Worth It?'; return renderSearch(); }
+      if (q.view === 'search' || q.list) { document.title = 'Search · Still Worth It?'; return renderSearch(); }
       if (q.view === 'heat') { document.title = 'Hype map · Still Worth It?'; return renderHeat(q.cat); }
+      if (q.view === 'bubbles') { document.title = 'Hype bubbles · Still Worth It?'; return renderBubbles(); }
       document.title = 'Still Worth It? · Is that viral Dubai place still worth it?';
       return renderHome(q.feat);
     }
     document.title = p.name + ' · Still Worth It?';
     if (q.view === 'verdict') return renderVerdict(p, q.when === 'then' ? 'then' : 'now');
+    if (q.view === 'pop') return renderPop(p);
     renderPlace(p);
   }
   document.addEventListener('click', function (e) {
@@ -666,7 +861,9 @@
     if (s && storyEl) return storyEl.step(s.hasAttribute('data-sprev') ? -1 : 1);
     var sc = e.target.closest('[data-sclose]');
     if (sc) { closeStory(); if (!sc.hasAttribute('data-place')) return; }
-    var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-video],[data-close],[data-go],[data-heat],[data-cell],[data-nav],[data-feat]');
+    var hb = e.target.closest('[data-pop],[data-list]');
+    if (hb) return hb.hasAttribute('data-list') ? go({ view: 'search' }) : go({ place: hb.getAttribute('data-pop'), view: 'pop', from: 'bubbles' });
+    var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-range],[data-video],[data-close],[data-go],[data-heat],[data-cell],[data-nav],[data-feat]');
     if (e.target === sheet) return closeSheet();
     if (!t) return;
     var q = params();
@@ -693,14 +890,21 @@
       go({ place: q.place, view: 'verdict', when: t.getAttribute('data-when'), src: q.src, from: from, cat: fcat }, true);
       return window.scrollTo(0, y);
     }
+    if (t.hasAttribute('data-range')) {
+      var y3 = window.scrollY;
+      go({ place: q.place, src: q.src, r: t.getAttribute('data-range'), from: from, cat: fcat }, true);
+      return window.scrollTo(0, y3);
+    }
     if (t.hasAttribute('data-src')) {
       var y2 = window.scrollY;
-      go({ place: q.place, view: q.view, when: q.when, src: t.getAttribute('data-src'), from: from, cat: fcat }, true);
+      go({ place: q.place, view: q.view, when: q.when, src: t.getAttribute('data-src'), r: q.r, from: from, cat: fcat }, true);
       return window.scrollTo(0, y2);
     }
     if (t.hasAttribute('data-back')) {
-      if (q.view === 'verdict') return go({ place: q.place, src: q.src, from: from, cat: fcat });
       if (!q.place) return go({});
+      if (q.view === 'pop') return go({ view: 'bubbles' });
+      if (q.view === 'verdict') return go({ place: q.place, src: q.src, from: from, cat: fcat });
+      if (from === 'bubbles') return go({ place: q.place, view: 'pop', from: 'bubbles' });
       if (from === 'heat') return go({ view: 'heat', cat: fcat });
       if (from === 'home') return go({});
       return go({ view: 'search' });
