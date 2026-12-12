@@ -277,7 +277,7 @@
     indexChart(p);
   }
   /* Every video Oriane has indexed that names the place, by month and platform. */
-  var IDX = [['tiktok', '#111111'], ['instagram', '#E1306C'], ['youtube', '#FF0000']];
+  var IDX = [['tiktok', '#17382F'], ['instagram', '#D0702B'], ['youtube', '#F3C98B']];
   function indexBlock(p) {
     if (!p.index || !p.index.length) return '';
     var n = 0, views = 0, per = {};

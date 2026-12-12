@@ -423,8 +423,20 @@ button.weektop:active{transform:scale(.98)}
 .ranges{display:flex;gap:4px;margin-top:12px}
 .ranges button{flex:1;height:32px;border-radius:999px;font-size:13px;font-weight:500;color:var(--g700)}
 .ranges button[aria-selected=true]{background:var(--ink);color:#fff}
-@media (min-width:600px){
-  html,body{background:#ECECEC}
-  #app{max-width:390px;background:var(--bg);margin:24px auto;min-height:calc(100vh - 48px);border-radius:32px;box-shadow:0 12px 40px rgba(0,0,0,.12)}
-  .sheet .box{max-width:390px}
-}
+/* the same blocks in the paper theme */
+.strip{margin:16px -18px 0;padding:0 18px}
+.shot .thumb{border-radius:0;outline:2px solid var(--ink)}
+.shot .plat{border-radius:0;background:var(--ink);font-family:var(--font);text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+.shot .views{font-family:Rubik,system-ui,sans-serif;font-size:15px}
+.answer{border-radius:0;background:none;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--hl);padding:14px 12px 14px 14px}
+.answer b{font-family:Rubik,system-ui,sans-serif;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.answer svg{color:var(--stamp)}
+.answer:active{background:none;transform:translate(2px,2px);box-shadow:2px 2px 0 var(--hl)}
+.ranges{gap:6px}
+.ranges button{height:34px;border-radius:999px;border:1.5px solid #D8CFBB;font-family:Rubik,system-ui,sans-serif;font-size:14px;color:var(--ink)}
+.ranges button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.moodbar{border-radius:0;height:14px;background:none}
+.moodbar i,.mood i{background:var(--ink)}
+.moodbar i.mix,.mood i.mix{background:#D8CFBB}
+.moodbar i.neg,.mood i.neg{background:var(--stamp)}
+.chart.idx svg{animation:none}
