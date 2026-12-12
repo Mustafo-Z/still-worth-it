@@ -838,18 +838,53 @@
     if (shaky(p)) notes.push('Only ' + t.voices + ' regular visitor' + (t.voices === 1 ? '' : 's') + ' posted lately, so the needle can’t settle.');
     if (t.oneVoice) notes.push('@' + t.oneVoice.handle + ' posted ' + t.oneVoice.videos + ' of the ' + t.oneVoice.of + ' recent videos.');
     if ((t.flags || []).indexOf('trendShift') >= 0) notes.push('Without ads and brand posts the trend reads ' + t.labelVisitors + ', not ' + t.labelAll + '.');
-    var bubbles = '';
-    for (var i = 0; i < 14; i++) bubbles += '<i style="--a:' + (i * 360 / 14 + (i % 3) * 7) + 'deg;--d:' + (60 + (i * 37) % 70) + 'px;--s:' + (6 + (i * 5) % 10) + 'px;animation-delay:' + (0.55 + (i % 5) * 0.04) + 's"></i>';
+    var h = 1 - b.real, k = band(h), S = 230, line = S * Math.sqrt(0.65);
     app.innerHTML = '<div class="hype pop">' + topBar('All places') +
       '<h1 class="pop-name">' + esc(p.name) + '</h1><p class="pop-kind">' + esc(p.kind) + '</p>' +
-      '<div class="pop-stage" style="--c:' + c + ';--core:' + core.toFixed(3) + '">' +
-      '<span class="pop-shell"></span><span class="pop-core"><b>' + esc(p.verdict ? p.call : 'No verdict yet') + '</b></span><span class="pop-air">' + bubbles + '</span></div>' +
+      '<div class="fill-stage' + (k === 'over' ? ' will-pop' : '') + '" style="--S:' + S + 'px;--line:' + line.toFixed(1) + 'px" role="img" aria-label="' + Math.round(h * 100) + '% hype, ' + BAND[k][0] + '">' +
+      '<span class="fill-line"><em>pops here · 65%</em></span><span class="fill-b" id="fb"><b class="num" id="fn">0%</b></span></div>' +
+      '<p class="fill-say" id="fs">Filling with hype…</p>' +
       '<div class="pop-read">' + gauge(1 - b.real, shaky(p)) +
       '<p class="pop-score"><b class="num">' + Math.round((1 - b.real) * 100) + '% hype.</b> That share of ' + (b.recent ? 'the last ' + DATA.recentDays + ' days’' : 'all') + ' views is on posts by the place itself, brands, media, ads and promos. <span>' + BAND[band(1 - b.real)][0] + (shaky(p) ? ', but shaky' : '') + '.</span></p>' +
       (p.verdict ? '<p class="pop-sum">' + esc(p.summary) + '</p>' : '') +
       (notes.length ? '<ul class="pop-notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
       '<div class="pop-go"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'See the videos behind it' : 'See the videos') + '</button>' +
       '<button class="pop-alt" data-replay="' + p.slug + '">Replay the hype, month by month</button><button class="pop-alt" data-place="' + p.slug + '">See the trend</button></div></div></div>';
+    fillUp(h, k, S, shaky(p));
+  }
+  // The bubble fills from empty to the place's hype share, area to scale. Past the 65% line it bursts.
+  function fillUp(h, k, S, thin) {
+    var B = document.getElementById('fb'), N = document.getElementById('fn'), say = document.getElementById('fs');
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function set(x) {
+      var kk = band(x), d = Math.max(34, S * Math.sqrt(x));
+      B.style.width = B.style.height = d + 'px'; B.style.setProperty('--c', BAND[kk][1]);
+      B.classList.toggle('tight', x >= 0.65);
+      N.textContent = Math.round(x * 100) + '%' + (thin && x === h ? '?' : '');
+    }
+    function done() {
+      say.innerHTML = k === 'over' ? '<b style="color:' + BAND.over[1] + '">Popped.</b> Past 65% hype is more noise than visitors.'
+        : k === 'bal' ? '<b style="color:' + BAND.bal[1] + '">Balanced.</b> About half hype, half visitors. It holds.'
+        : '<b style="color:' + BAND.low[1] + '">Low hype.</b> Mostly real visitors. Nowhere near popping.';
+      say.classList.add('on');
+    }
+    if (still) { set(h); return done(); }
+    var t0 = null, dur = 900 + 1500 * h;
+    requestAnimationFrame(function step(now) {
+      if (!B.isConnected) return;
+      if (t0 === null) t0 = now;
+      var u = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - u, 2.2);
+      set(u < 1 ? h * e : h);
+      if (u < 1) return requestAnimationFrame(step);
+      if (k !== 'over') { B.classList.add('rest'); return done(); }
+      B.classList.add('swell');
+      setTimeout(function () {
+        if (!B.isConnected) return;
+        burst(B, BAND.over[1]);
+        B.classList.remove('swell', 'tight'); B.classList.add('popped'); B.style.width = B.style.height = '64px';
+        done();
+      }, 620);
+    });
   }
 
   /* ---------- burst: a bubble pops into droplets that scatter over the whole screen ---------- */
@@ -982,7 +1017,7 @@
     }
     document.getElementById('rpbars').addEventListener('click', function (e) {
       var b = e.target.closest('[data-rp]'); if (!b) return;
-      clearTimeout(replayT); show(+b.getAttribute('data-rp'));
+      clearTimeout(replayT); var n = +b.getAttribute('data-rp'); show(n, n === i + 1); // stepping one month forward pops like the replay does
     });
     document.getElementById('rpagain').addEventListener('click', function () { play(0); });
     show(0);
