@@ -280,7 +280,7 @@
     indexChart(p);
   }
   /* Every video Oriane has indexed that names the place, by month and platform. */
-  var IDX = [['tiktok', '#17382F'], ['instagram', '#D0702B'], ['youtube', '#F3C98B']];
+  var IDX = [['tiktok', '#2B2118'], ['instagram', '#FF6B4A'], ['youtube', '#FFC94D']];
   function indexBlock(p) {
     if (!p.index || !p.index.length) return '';
     var n = 0, views = 0, per = {};
@@ -749,7 +749,8 @@
      Each place is a bubble sized by the last 60 days of views. The solid core is the share
      of those views from regular visitors; the haze around it is ads, brand and promo posts.
      Tapping a bubble lets the haze out and shows a gauge from "Mostly hype" to "Real deal". */
-  var HUE = { Rising: '#12B76A', Steady: '#2E7CF6', Seasonal: '#8B5CF6', Cooling: '#F59E0B', Peaked: '#EF4444', None: '#9CA3AF' };
+  // Retro pastels, one per trend label.
+  var HUE = { Rising: '#8FE3B0', Steady: '#9CCBFF', Seasonal: '#CDB8FF', Cooling: '#FFD27A', Peaked: '#FF9E88', None: '#E6DCCB' };
   function buzz(p) {
     var t = p.trust || {};
     if (t.recentViews) return { views: t.recentViews, real: (t.recentSplit.visitor || 0) / t.recentViews, recent: true };
@@ -763,47 +764,57 @@
   function pack(items, W) {
     var gap = 10, placed = [];
     items.forEach(function (it, i) {
-      var R = it.r + 18, half = Math.max(it.r, 58); // room for the name under the bubble
+      var R = it.r + 34, half = Math.max(it.r + 10, 62); // room for the name under the bubble
       if (!i) { it.x = W / 2; it.y = R; placed.push(it); return; }
       var best = null;
       placed.forEach(function (o) {
         for (var a = 0; a < 360; a += 10) {
-          var d = o.r + 18 + R + gap, x = o.x + d * Math.cos(a * Math.PI / 180), y = o.y + d * Math.sin(a * Math.PI / 180);
+          var d = o.r + 34 + R + gap, x = o.x + d * Math.cos(a * Math.PI / 180), y = o.y + d * Math.sin(a * Math.PI / 180);
           if (x - half < 0 || x + half > W || y - R < 0) continue;
-          var ok = placed.every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + 18 + R + gap; });
+          var ok = placed.every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + 34 + R + gap; });
           if (ok && (!best || y < best.y - 0.5 || (Math.abs(y - best.y) < 0.5 && Math.abs(x - W / 2) < Math.abs(best.x - W / 2)))) best = { x: x, y: y };
         }
       });
       it.x = best ? best.x : W / 2; it.y = best ? best.y : R; placed.push(it);
     });
-    return Math.max.apply(null, placed.map(function (o) { return o.y + o.r + 30; }));
+    return Math.max.apply(null, placed.map(function (o) { return o.y + o.r + 56; }));
   }
 
   // The landing page: category stories on top, then one bubble per place.
+  // Size is the buzz in the last 60 days. The hottest bubbles are about to burst (they wobble and
+  // throw sparks every few seconds), mid ones smile and float, quiet ones are small and sleepy.
+  function tier(t) { return t >= 0.3 ? 'hot' : t >= 0.04 ? 'mid' : 'low'; }
+  function sparks() {
+    var s = '';
+    for (var i = 0; i < 8; i++) s += '<i style="--a:' + (i * 45 + (i % 2) * 12) + 'deg;--k:' + (i % 4) + '"></i>';
+    return '<span class="hb-fx" aria-hidden="true">' + s + '</span>';
+  }
   function renderBubbles() {
     var W = Math.min(app.clientWidth || 358, 448) - 32;
     var c = cat(params().cat || ''), cat0 = c.key;
     var list = catPlaces(c).map(function (p) { return { p: p, b: buzz(p) }; });
-    var intro = '<p class="hb-intro">Each bubble is a viral Dubai spot, sized by the buzz in the last ' + DATA.recentDays + ' days. Tap one to let the hype out.</p>';
+    var intro = '<p class="hb-intro">Bigger bubble, bigger buzz in the last ' + DATA.recentDays + ' days. The ones about to burst are the hottest right now. Tap one to pop it.</p>';
     if (!list.length) {
       app.innerHTML = topRow(c) + '<div class="hype">' + emptyCat(c, 'data-cat') + '</div>' + nav('home');
       return centerCat();
     }
     var max = Math.max.apply(null, list.map(function (x) { return x.b.views; })) || 1;
-    list.forEach(function (x) { x.r = 30 + (W * 0.26 - 30) * Math.pow(x.b.views / max, 0.4); });
+    list.forEach(function (x) { x.t = x.b.views / max; x.r = 22 + (W * 0.27 - 22) * Math.pow(x.t, 0.55); });
     list.sort(function (a, b) { return b.r - a.r; });
     var H = pack(list, W);
     app.innerHTML = topRow(c) + '<div class="hype">' + intro +
-      '<label class="hb-search"><input id="hbq" type="search" placeholder="' + (cat0 ? 'Find in ' + esc(c.name) : 'Find a place') + '" autocomplete="off" aria-label="Find a place"></label>' +
+      '<label class="hb-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hbq" type="search" placeholder="' + (cat0 ? 'Find in ' + esc(c.name) : 'Find a place') + '" autocomplete="off" aria-label="Find a place"></label>' +
       '<div class="hb-field" style="height:' + H + 'px">' + list.map(function (x, i) {
-        var p = x.p, core = Math.max(0.18, Math.sqrt(x.b.real)), c = HUE[p.verdict ? p.label : 'None'] || HUE.None;
-        return '<button class="hb' + (shaky(p) ? ' thin' : '') + '" data-pop="' + p.slug + '" data-name="' + esc((p.name + ' ' + p.kind).toLowerCase()) + '" aria-label="' + esc(p.name) + ', ' + Math.round(x.b.real * 100) + '% real visitors"' +
-          ' style="--r:' + x.r.toFixed(1) + 'px;--c:' + c + ';--core:' + core.toFixed(3) + ';left:' + (x.x - x.r).toFixed(1) + 'px;top:' + (x.y - x.r - 12).toFixed(1) + 'px;animation-delay:-' + (i * 0.7).toFixed(1) + 's">' +
-          '<span class="hb-shell"></span><span class="hb-core"></span>' +
-          '<span class="hb-pct num">' + Math.round(x.b.real * 100) + '%' + (shaky(p) ? '?' : '') + '</span>' +
-          '<span class="hb-name">' + esc(p.name) + '</span></button>';
+        var p = x.p, col = HUE[p.verdict ? p.label : 'None'] || HUE.None, tr = tier(x.t), real = Math.round(x.b.real * 100);
+        return '<button class="hb ' + tr + (shaky(p) ? ' thin' : '') + '" data-pop="' + p.slug + '" data-name="' + esc((p.name + ' ' + p.kind).toLowerCase()) + '"' +
+          ' aria-label="' + esc(p.name) + ', ' + fmt(x.b.views) + ' views in ' + DATA.recentDays + ' days, ' + real + '% from real visitors"' +
+          ' style="--r:' + x.r.toFixed(1) + 'px;--c:' + col + ';--d:' + (i * 0.55).toFixed(2) + 's;left:' + (x.x - x.r).toFixed(1) + 'px;top:' + (x.y - x.r - 12).toFixed(1) + 'px">' +
+          '<span class="hb-body"><span class="hb-face"><i class="e"></i><i class="e"></i><i class="m"></i></span></span>' + sparks() +
+          (tr === 'hot' ? '<span class="hb-hot">Hot</span>' : '') +
+          '<span class="hb-name">' + esc(p.name) + '<small class="num">' + real + '% real' + (shaky(p) ? '?' : '') + '</small></span></button>';
       }).join('') + '</div>' +
-      '<div class="hb-key"><span><i class="k-core"></i>Real visitors</span><span><i class="k-shell"></i>Ads, brands and promos</span><span class="hb-key-n">% = real share · ? = too few visitors to be sure</span></div>' +
+      '<div class="hb-key"><span><i class="k-big"></i>Bigger = more views lately</span><span><i class="k-hot"></i>Bursting = hottest now</span><span><i class="k-zzz"></i>Sleepy = quiet</span>' +
+      '<span class="hb-key-n">% real = share of recent views from regular visitors, not ads or the place itself. ? = too few visitors to be sure.</span></div>' +
       '<button class="hb-list" data-nav="feed">See them as a feed</button></div>' + nav('home');
     centerCat();
     var q = document.getElementById('hbq');
@@ -820,8 +831,8 @@
     function pt(f, r) { var a = Math.PI * (1 - f); return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy - r * Math.sin(a)).toFixed(1); }
     function arc(f0, f1, col) { return '<path d="M' + pt(f0, R) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(f1, R) + '" stroke="' + col + '" stroke-width="16" fill="none" stroke-linecap="butt"/>'; }
     return '<div class="hb-gauge' + (wobble ? ' wobble' : '') + '" style="--deg:' + (x * 180 - 90).toFixed(1) + 'deg">' +
-      '<svg viewBox="0 0 280 150" aria-hidden="true">' + arc(0, 0.398, '#FCA5A5') + arc(0.402, 0.698, '#FCD34D') + arc(0.702, 1, '#86EFAC') +
-      '<g class="needle"><line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R + 10) + '" stroke="#111" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#111"/></g></svg>' +
+      '<svg viewBox="0 0 280 150" aria-hidden="true">' + arc(0, 0.398, '#FF9E88') + arc(0.402, 0.698, '#FFD27A') + arc(0.702, 1, '#8FE3B0') +
+      '<g class="needle"><line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R + 10) + '" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#2B2118"/></g></svg>' +
       '<div class="hb-gl"><span>Mostly hype</span><span>Real deal</span></div></div>';
   }
 
@@ -879,7 +890,15 @@
     var sc = e.target.closest('[data-sclose]');
     if (sc) { closeStory(); if (!sc.hasAttribute('data-place')) return; }
     var hb = e.target.closest('[data-pop],[data-list]');
-    if (hb) return hb.hasAttribute('data-list') ? go({ view: 'search' }) : go({ place: hb.getAttribute('data-pop'), view: 'pop', from: 'bubbles', cat: params().cat });
+    if (hb && hb.hasAttribute('data-list')) return go({ view: 'search' });
+    if (hb) {
+      // Pop the bubble (a quick burst of sparks), then open its gauge.
+      var dest = { place: hb.getAttribute('data-pop'), view: 'pop', from: 'bubbles', cat: params().cat };
+      if (hb.classList.contains('popping')) return;
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return go(dest);
+      hb.classList.add('popping');
+      return setTimeout(function () { go(dest); }, 430);
+    }
     var ct = e.target.closest('[data-cat]');
     if (ct) { var qc = params(), yc = window.scrollY; go({ view: qc.place ? '' : qc.view, cat: ct.getAttribute('data-cat') }, true); return window.scrollTo(0, Math.min(yc, catTop())); }
     var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-range],[data-video],[data-close],[data-go],[data-heat],[data-cell],[data-nav]');
