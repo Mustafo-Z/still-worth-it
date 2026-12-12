@@ -107,9 +107,11 @@ def make_videos(slug, rows, local_thumbs):
             else:
                 thumb = r["thumbnailMediaUrl"]
         src, word = source_of(slug, r)
+        # Oriane's read of the comments under the video, -1 to 1. Confidence 0 means it was not scored.
+        mood = r.get("commentsGlobalSentimentPolarity") if r.get("commentsGlobalSentimentPolarityConfidence") else None
         videos.append({"source": src, "paidWord": word, "id": r["id"], "platform": r["platform"], "handle": r["profileHandle"],
                        "followers": r.get("profileFollowersCount"), "views": r["viewsCount"], "likes": r.get("likesCount"),
-                       "date": r["publishedAt"][:10], "caption": (r.get("caption") or r.get("title") or "").strip(),
+                       "comments": r.get("commentsCount"), "mood": mood, "date": r["publishedAt"][:10], "caption": (r.get("caption") or r.get("title") or "").strip(),
                        "thumb": thumb, "url": url, "recent": (TODAY - d).days <= RECENT_DAYS})
     videos.sort(key=lambda v: v["date"])
     return videos

@@ -167,6 +167,8 @@
     var list = DATA.places.filter(function (p) {
       return !t || (p.name + ' ' + p.kind).toLowerCase().indexOf(t) !== -1;
     });
+    // Places with a written verdict come first.
+    list = list.filter(function (p) { return p.verdict; }).concat(list.filter(function (p) { return !p.verdict; }));
     var el = document.getElementById('results');
     if (!list.length) {
       el.innerHTML = '<div class="empty"><b>No videos about that place yet</b><span class="meta">Try one of the places above.</span></div>';
@@ -351,6 +353,7 @@
       '<div class="call">' + esc(call) + '</div>' +
       '<p class="sub" style="margin:0;font-size:16px">' + esc(summary) + '</p>' +
       whoBlock(p) +
+      moodBlock(p) +
       '<div class="seg" role="tablist"><button role="tab" data-when="then" aria-selected="' + !recent + '">Then</button><button role="tab" data-when="now" aria-selected="' + recent + '">Now</button></div>' +
       '<p class="segnote">' + (recent ? 'Videos posted in the last ' + DATA.recentDays + ' days' : 'Videos posted more than ' + DATA.recentDays + ' days ago') + ' · ' + vids.length + ' videos</p>' +
       '<ul class="lines">' + lines + '</ul>' +
@@ -362,6 +365,23 @@
       '<p class="foot">Summary lines are written from the captions and transcripts of the videos shown under them. View counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
   }
 
+  /* What the comments under the videos say, where Oriane scored them. */
+  function moodOf(v) { return typeof v.mood !== 'number' ? null : v.mood >= 0.5 ? 'pos' : v.mood <= -0.25 ? 'neg' : 'mix'; }
+  var MOOD = { pos: 'mostly positive', mix: 'mixed', neg: 'mostly negative' };
+  function moodBlock(p) {
+    var vs = shown(p).filter(function (v) { return moodOf(v); });
+    if (vs.length < 5) return '';
+    var n = { pos: 0, mix: 0, neg: 0 }, comments = 0;
+    vs.forEach(function (v) { n[moodOf(v)]++; comments += v.comments || 0; });
+    var odd = vs.filter(function (v) { return moodOf(v) !== 'pos'; }).sort(function (a, b) { return a.mood - b.mood; }).slice(0, 4);
+    return '<h2>What the comments say</h2>' +
+      '<div class="moodbar"><i class="pos" style="flex:' + n.pos + '"></i><i class="mix" style="flex:' + n.mix + '"></i><i class="neg" style="flex:' + n.neg + '"></i></div>' +
+      '<p class="segnote num">' + n.pos + ' mostly positive · ' + n.mix + ' mixed · ' + n.neg + ' mostly negative. Oriane scored the comments under ' + vs.length + ' of these videos, ' + comments.toLocaleString('en') + ' comments in total.</p>' +
+      (odd.length ? '<div class="srcs">' + odd.map(function (v) {
+        return '<button data-video="' + v.id + '" aria-label="Comments ' + MOOD[moodOf(v)] + ': @' + esc(v.handle) + '">' + thumb(v, true) + '</button>';
+      }).join('') + '<span>where the comments were not mostly positive</span></div>' : '');
+  }
+
   /* ---------- sheet ---------- */
   function openSheet(p, v) {
     sheet.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd">' + thumb(v, true) +
@@ -369,6 +389,7 @@
       (v.followers != null ? '<br><span class="meta num">' + fmt(v.followers) + ' followers</span>' : '') + '</div>' +
       '<button class="x" data-close aria-label="Close">×</button></div>' +
       (v.source ? '<p class="srcnote">' + srcBadge(v) + ' ' + SRC[v.source].sheet + (v.paidWord ? (v.source === 'paid' || v.source === 'promo' ? ' (“' + esc(v.paidWord) + '”)' : ': ' + esc(v.paidWord)) : '') + '</p>' : '') +
+      (moodOf(v) ? '<p class="srcnote mood"><i class="' + moodOf(v) + '"></i>Comments under it read ' + MOOD[moodOf(v)] + (v.comments ? ' · ' + v.comments.toLocaleString('en') + ' comments' : '') + '</p>' : '') +
       (v.caption ? '<p class="cap">' + esc(v.caption) + '</p>' : '') +
       '<a class="cta" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open on ' + PLAT[v.platform] + '</a>' +
       (v.also || []).map(function (a) {
