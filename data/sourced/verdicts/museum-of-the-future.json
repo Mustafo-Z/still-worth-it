@@ -1,0 +1,590 @@
+{
+  "place": "Museum of the Future",
+  "slug": "museum-of-the-future",
+  "asOf": "2026-12-12",
+  "sampleNote": "This is a sample, not every video ever posted: at most ~40 videos per place, picked from Oriane search results as the top by views plus the most recent (recent-weighted).",
+  "window": {
+    "recentFrom": "2026-10-13",
+    "to": "2026-12-12",
+    "days": 60
+  },
+  "counts": {
+    "videosInFile": 23,
+    "offTopic": 10,
+    "onTopic": 13,
+    "onTopicRecent": 8,
+    "onTopicVisitor": 9,
+    "onTopicRecentVisitor": 6
+  },
+  "verdictBasis": "On-topic visitor videos from the last 60 days only",
+  "verdict": null,
+  "verdictLines": [
+    {
+      "text": "Still included in a recent “Best way to see Dubai” trip list.",
+      "videoIds": [
+        "cnt_0f87f243c2a0fcf9e8c3ee8bdd62"
+      ]
+    },
+    {
+      "text": "Recent visitor clips have no spoken review of the visit.",
+      "videoIds": [
+        "cnt_0f87f243c2a0fcf9e8c3ee8bdd62",
+        "cnt_229cd12945a82d5f3925f0d9fa37",
+        "cnt_411820342113c12a61e019f0efd3",
+        "cnt_a3a3cff0497c3ff60b60abcf3c39",
+        "cnt_bc4eea149c9f7633d6b10875b093",
+        "cnt_d1f283ba93608077c120155be5a4"
+      ]
+    },
+    {
+      "text": "No recent visitor video mentions queues, prices, crowds or closures.",
+      "videoIds": [
+        "cnt_0f87f243c2a0fcf9e8c3ee8bdd62",
+        "cnt_229cd12945a82d5f3925f0d9fa37",
+        "cnt_411820342113c12a61e019f0efd3",
+        "cnt_a3a3cff0497c3ff60b60abcf3c39",
+        "cnt_bc4eea149c9f7633d6b10875b093",
+        "cnt_d1f283ba93608077c120155be5a4"
+      ]
+    }
+  ],
+  "sourceSplit": {
+    "onTopic": {
+      "official": {
+        "videos": 4,
+        "views": 503301,
+        "shareOfViews": 0.0536
+      },
+      "paid": {
+        "videos": 0,
+        "views": 0,
+        "shareOfViews": 0.0
+      },
+      "visitor": {
+        "videos": 9,
+        "views": 8881785,
+        "shareOfViews": 0.9464
+      },
+      "totalViews": 9385086
+    },
+    "allVideosInFile": {
+      "official": {
+        "videos": 11,
+        "views": 21629944,
+        "shareOfViews": 0.6492
+      },
+      "paid": {
+        "videos": 0,
+        "views": 0,
+        "shareOfViews": 0.0
+      },
+      "visitor": {
+        "videos": 12,
+        "views": 11689405,
+        "shareOfViews": 0.3508
+      },
+      "totalViews": 33319349
+    }
+  },
+  "ticker": {
+    "label": "Peaked",
+    "numbers": {
+      "peakMonth": "2026-02",
+      "peakMonthViews": 3400000,
+      "last2Months": [
+        "2026-11",
+        "2026-12"
+      ],
+      "last2MonthsViews": [
+        13424,
+        2036
+      ],
+      "last2MonthsAvgViews": 7730,
+      "last2AvgAsShareOfPeak": 0.0023,
+      "sixMonths": [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "sixMonthAvgViews": 586883,
+      "seasonalPeakCandidates": [
+        "2026-02",
+        "2026-05",
+        "2026-08"
+      ],
+      "seasonalPairs": []
+    },
+    "rules": {
+      "checkedInOrder": [
+        "Seasonal",
+        "Peaked",
+        "Cooling",
+        "Rising",
+        "Steady"
+      ],
+      "Seasonal": "two peak months (each a local high and >=50% of the top month) 10-14 months apart, with a month between them under 10% of the top month",
+      "Peaked": "average of the last 2 months < 10% of the peak month",
+      "Cooling": "average of the last 2 months is 10-50% of the peak month",
+      "Rising": "average of the last 2 months > average of the last 6 months (incl. the last 2), and not Seasonal",
+      "Steady": "otherwise",
+      "note": "Only on-topic videos count. December 2026 is partial (1-12 Dec)."
+    }
+  },
+  "tickerAllSources": {
+    "label": "Peaked",
+    "numbers": {
+      "peakMonth": "2026-02",
+      "peakMonthViews": 3677100,
+      "last2Months": [
+        "2026-11",
+        "2026-12"
+      ],
+      "last2MonthsViews": [
+        21771,
+        11490
+      ],
+      "last2MonthsAvgViews": 16630,
+      "last2AvgAsShareOfPeak": 0.0045,
+      "sixMonths": [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "sixMonthAvgViews": 589850,
+      "seasonalPeakCandidates": [
+        "2026-02",
+        "2026-05",
+        "2026-08"
+      ],
+      "seasonalPairs": []
+    },
+    "rules": {
+      "checkedInOrder": [
+        "Seasonal",
+        "Peaked",
+        "Cooling",
+        "Rising",
+        "Steady"
+      ],
+      "Seasonal": "two peak months (each a local high and >=50% of the top month) 10-14 months apart, with a month between them under 10% of the top month",
+      "Peaked": "average of the last 2 months < 10% of the peak month",
+      "Cooling": "average of the last 2 months is 10-50% of the peak month",
+      "Rising": "average of the last 2 months > average of the last 6 months (incl. the last 2), and not Seasonal",
+      "Steady": "otherwise",
+      "note": "Only on-topic videos count. December 2026 is partial (1-12 Dec)."
+    }
+  },
+  "tags": [
+    {
+      "videoId": "cnt_a3d239369e2b2f7c86ee283b5c3e",
+      "videoSource": "official",
+      "tag": "quality",
+      "source": "caption",
+      "quote": "This building is poetry in real life."
+    }
+  ],
+  "recentVideoIds": [
+    "cnt_a3d239369e2b2f7c86ee283b5c3e",
+    "cnt_bc4eea149c9f7633d6b10875b093",
+    "cnt_0f87f243c2a0fcf9e8c3ee8bdd62",
+    "cnt_7c9251b65c3ee3319939b65e0fe1",
+    "cnt_d1f283ba93608077c120155be5a4",
+    "cnt_229cd12945a82d5f3925f0d9fa37",
+    "cnt_a3a3cff0497c3ff60b60abcf3c39",
+    "cnt_411820342113c12a61e019f0efd3"
+  ],
+  "recentVisitorVideoIds": [
+    "cnt_bc4eea149c9f7633d6b10875b093",
+    "cnt_0f87f243c2a0fcf9e8c3ee8bdd62",
+    "cnt_d1f283ba93608077c120155be5a4",
+    "cnt_229cd12945a82d5f3925f0d9fa37",
+    "cnt_a3a3cff0497c3ff60b60abcf3c39",
+    "cnt_411820342113c12a61e019f0efd3"
+  ],
+  "chart": [
+    {
+      "month": "2026-01",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-02",
+      "videoCount": 1,
+      "totalViews": 3400000
+    },
+    {
+      "month": "2026-03",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-04",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-05",
+      "videoCount": 1,
+      "totalViews": 1960489
+    },
+    {
+      "month": "2026-06",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-07",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-08",
+      "videoCount": 1,
+      "totalViews": 3051350
+    },
+    {
+      "month": "2026-09",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-10",
+      "videoCount": 3,
+      "totalViews": 454486
+    },
+    {
+      "month": "2026-11",
+      "videoCount": 2,
+      "totalViews": 13424
+    },
+    {
+      "month": "2026-12",
+      "videoCount": 1,
+      "totalViews": 2036
+    }
+  ],
+  "chartAllSources": [
+    {
+      "month": "2026-01",
+      "videoCount": 1,
+      "totalViews": 208400
+    },
+    {
+      "month": "2026-02",
+      "videoCount": 2,
+      "totalViews": 3677100
+    },
+    {
+      "month": "2026-03",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-04",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-05",
+      "videoCount": 1,
+      "totalViews": 1960489
+    },
+    {
+      "month": "2026-06",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-07",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-08",
+      "videoCount": 1,
+      "totalViews": 3051350
+    },
+    {
+      "month": "2026-09",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-10",
+      "videoCount": 3,
+      "totalViews": 454486
+    },
+    {
+      "month": "2026-11",
+      "videoCount": 3,
+      "totalViews": 21771
+    },
+    {
+      "month": "2026-12",
+      "videoCount": 2,
+      "totalViews": 11490
+    }
+  ],
+  "sourceRules": {
+    "official": "Posted by the venue, a tourism account or a brand account (see officialAccounts)",
+    "paid": "Caption or transcript contains #ad, ad, sponsored, gifted, paid partnership or \"collab with\" (words stored in paidTriggers)",
+    "visitor": "Everything else"
+  },
+  "officialAccounts": {
+    "fixdessertchocolatier": "FIX brand account",
+    "museumofthefuture": "Museum of the Future venue account",
+    "dubai.official": "Dubai tourism account",
+    "visit.dubai": "Dubai tourism account",
+    "dreamdubai": "Dream Dubai prize-draw brand",
+    "fiestastreetgv": "Food stall brand inside Global Village",
+    "alamia.spices": "Spice brand promoting its pavilion stall",
+    "organic.beauty.ae": "Cosmetics brand with Global Village stalls",
+    "theqapp_uae": "Ticket-booking brand",
+    "dubairoyaltourism": "Tour operator"
+  },
+  "notPaidOverrides": {
+    "cnt_5ffbb3eed144e294c8af0e493161": "\"ad\" here is Italian for \"to\" (\"andarla ad assaggiare\")"
+  },
+  "paidVideos": [],
+  "videoSources": [
+    {
+      "videoId": "cnt_878d5982f65e241e8d623a174ff7",
+      "profileHandle": "mayansong_mad",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 3271
+    },
+    {
+      "videoId": "cnt_67324610d9b8b8560cbefd13b726",
+      "profileHandle": "museumofthefuture",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 2291
+    },
+    {
+      "videoId": "cnt_a3d239369e2b2f7c86ee283b5c3e",
+      "profileHandle": "dubai.official",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 9454
+    },
+    {
+      "videoId": "cnt_bc4eea149c9f7633d6b10875b093",
+      "profileHandle": "rifstick_boogy.travel",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 2036
+    },
+    {
+      "videoId": "cnt_7f53f08fb1a3a8ee7db070d63640",
+      "profileHandle": "reynasylvani",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 4349
+    },
+    {
+      "videoId": "cnt_0f87f243c2a0fcf9e8c3ee8bdd62",
+      "profileHandle": "__zigram",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 8512
+    },
+    {
+      "videoId": "cnt_7c9251b65c3ee3319939b65e0fe1",
+      "profileHandle": "dubai.official",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 8347
+    },
+    {
+      "videoId": "cnt_d1f283ba93608077c120155be5a4",
+      "profileHandle": "amirali_699",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 4912
+    },
+    {
+      "videoId": "cnt_229cd12945a82d5f3925f0d9fa37",
+      "profileHandle": "danya_milokhin",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 197900
+    },
+    {
+      "videoId": "cnt_a3a3cff0497c3ff60b60abcf3c39",
+      "profileHandle": "danya_milokhin",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 152986
+    },
+    {
+      "videoId": "cnt_d4f5b56305d2b1d50b3b97f060bd",
+      "profileHandle": "rj.models",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 2800000
+    },
+    {
+      "videoId": "cnt_411820342113c12a61e019f0efd3",
+      "profileHandle": "i.love.dubai.uae007",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 103600
+    },
+    {
+      "videoId": "cnt_41ccb38030c99dbc2f87d318d925",
+      "profileHandle": "museumofthefuture",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 2157660
+    },
+    {
+      "videoId": "cnt_a80c92342c80262c885c289e872d",
+      "profileHandle": "museumofthefuture",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 2213623
+    },
+    {
+      "videoId": "cnt_1ef3923d49a6265fc2375107750e",
+      "profileHandle": "museumofthefuture",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 10700000
+    },
+    {
+      "videoId": "cnt_1d6489ebe293e5ba3d88c593b355",
+      "profileHandle": "museumofthefuture",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 2172706
+    },
+    {
+      "videoId": "cnt_165c7e122da4281c8fd7c1aaf1ed",
+      "profileHandle": "museumofthefuture",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 1740664
+    },
+    {
+      "videoId": "cnt_2b31b485055feeff3b164a705b2b",
+      "profileHandle": "museumofthefuture",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 2139699
+    },
+    {
+      "videoId": "cnt_16899169e946f1b7c7f2bc8bc27c",
+      "profileHandle": "dejiwastaken",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 3051350
+    },
+    {
+      "videoId": "cnt_2dbcf938fef289760a990ecc55b4",
+      "profileHandle": "aliona.ess",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 1960489
+    },
+    {
+      "videoId": "cnt_3ee9931f8059159a982e47a77698",
+      "profileHandle": "realtoronaharley",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 3400000
+    },
+    {
+      "videoId": "cnt_1ad61196011a4163ccbce7135670",
+      "profileHandle": "dubai.official",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 277100
+    },
+    {
+      "videoId": "cnt_533cb19c61b0220d81cad6a0b185",
+      "profileHandle": "dubai.official",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 208400
+    }
+  ],
+  "offTopicVideos": [
+    {
+      "videoId": "cnt_878d5982f65e241e8d623a174ff7",
+      "offTopic": true,
+      "reason": "About a TED talk held there, not about visiting",
+      "profileHandle": "mayansong_mad",
+      "publishedAt": "2026-12-11T03:52:14.000Z"
+    },
+    {
+      "videoId": "cnt_67324610d9b8b8560cbefd13b726",
+      "offTopic": true,
+      "reason": "Merchandise ad, not about visiting",
+      "profileHandle": "museumofthefuture",
+      "publishedAt": "2026-12-10T14:01:46.000Z"
+    },
+    {
+      "videoId": "cnt_7f53f08fb1a3a8ee7db070d63640",
+      "offTopic": true,
+      "reason": "Makeup brand launch event held there, not about visiting",
+      "profileHandle": "reynasylvani",
+      "publishedAt": "2026-11-26T03:05:32.000Z"
+    },
+    {
+      "videoId": "cnt_d4f5b56305d2b1d50b3b97f060bd",
+      "offTopic": true,
+      "reason": "A 1:200 scale model shown elsewhere, not the museum",
+      "profileHandle": "rj.models",
+      "publishedAt": "2026-10-29T13:58:55.000Z"
+    },
+    {
+      "videoId": "cnt_41ccb38030c99dbc2f87d318d925",
+      "offTopic": true,
+      "reason": "Job recruitment ad",
+      "profileHandle": "museumofthefuture",
+      "publishedAt": "2026-10-24T13:58:30.000Z"
+    },
+    {
+      "videoId": "cnt_a80c92342c80262c885c289e872d",
+      "offTopic": true,
+      "reason": "Job recruitment ad",
+      "profileHandle": "museumofthefuture",
+      "publishedAt": "2026-10-23T10:28:00.000Z"
+    },
+    {
+      "videoId": "cnt_1ef3923d49a6265fc2375107750e",
+      "offTopic": true,
+      "reason": "Clip from the museum job recruitment campaign",
+      "profileHandle": "museumofthefuture",
+      "publishedAt": "2026-10-22T11:40:59.000Z"
+    },
+    {
+      "videoId": "cnt_1d6489ebe293e5ba3d88c593b355",
+      "offTopic": true,
+      "reason": "Job recruitment ad",
+      "profileHandle": "museumofthefuture",
+      "publishedAt": "2026-10-22T09:19:28.000Z"
+    },
+    {
+      "videoId": "cnt_165c7e122da4281c8fd7c1aaf1ed",
+      "offTopic": true,
+      "reason": "Job recruitment ad",
+      "profileHandle": "museumofthefuture",
+      "publishedAt": "2026-10-21T15:54:53.000Z"
+    },
+    {
+      "videoId": "cnt_2b31b485055feeff3b164a705b2b",
+      "offTopic": true,
+      "reason": "Job recruitment ad",
+      "profileHandle": "museumofthefuture",
+      "publishedAt": "2026-10-21T09:37:05.000Z"
+    }
+  ]
+}

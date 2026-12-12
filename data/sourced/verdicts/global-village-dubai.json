@@ -1,0 +1,914 @@
+{
+  "place": "Global Village Dubai",
+  "slug": "global-village-dubai",
+  "asOf": "2026-12-12",
+  "sampleNote": "This is a sample, not every video ever posted: at most ~40 videos per place, picked from Oriane search results as the top by views plus the most recent (recent-weighted).",
+  "window": {
+    "recentFrom": "2026-10-13",
+    "to": "2026-12-12",
+    "days": 60
+  },
+  "counts": {
+    "videosInFile": 39,
+    "offTopic": 5,
+    "onTopic": 34,
+    "onTopicRecent": 22,
+    "onTopicVisitor": 28,
+    "onTopicRecentVisitor": 18
+  },
+  "verdictBasis": "On-topic visitor videos from the last 60 days only",
+  "verdict": null,
+  "verdictLines": [
+    {
+      "text": "Season 31 has been open since 14 Oct 2026, and no recent visitor video mentions queues or closures.",
+      "videoIds": [
+        "cnt_a26836a568b21637f139f14ed4ad",
+        "cnt_1258538a305618a5166b19acd5c4",
+        "cnt_040ac8fd553b48a4c546a2ec5b09",
+        "cnt_1a8baf3a866dbb9bc10e77ee2cba",
+        "cnt_1ddb61373ded3357f0c451382906",
+        "cnt_21ebaaa32708bf4555da93877751",
+        "cnt_4b9139c1274d24caa6c087122b3c",
+        "cnt_4c1d7291ff49f8178b8cd7e0394f",
+        "cnt_6fcf21f4607ec5cce1d379209b75",
+        "cnt_70d687ad9ca7c391428a3ed66eab",
+        "cnt_8e446a757a405c23a594d8d80cd5",
+        "cnt_905fef1b0c25db90a4669691c573",
+        "cnt_aa9ad014b68090f98d1b3e55ad3c",
+        "cnt_c4dad815353d25e8e401d691589c",
+        "cnt_d01d58110a9262ce113ad3e937ba",
+        "cnt_ec884bab9a0e909da3fe88f7541e",
+        "cnt_f4cc064bba8fa4a4a09b658fe3fe",
+        "cnt_fca75dc97eb282609b398f7698e4"
+      ]
+    },
+    {
+      "text": "Food is the big draw: recent dessert picks cost AED 35–40 and get rave reviews.",
+      "videoIds": [
+        "cnt_fca75dc97eb282609b398f7698e4",
+        "cnt_21ebaaa32708bf4555da93877751",
+        "cnt_d01d58110a9262ce113ad3e937ba",
+        "cnt_ec884bab9a0e909da3fe88f7541e"
+      ]
+    },
+    {
+      "text": "New for December: a 21-metre Christmas tree, festive market, drone shows and fireworks.",
+      "videoIds": [
+        "cnt_905fef1b0c25db90a4669691c573",
+        "cnt_f4cc064bba8fa4a4a09b658fe3fe"
+      ]
+    }
+  ],
+  "sourceSplit": {
+    "onTopic": {
+      "official": {
+        "videos": 6,
+        "views": 5101602,
+        "shareOfViews": 0.3969
+      },
+      "paid": {
+        "videos": 0,
+        "views": 0,
+        "shareOfViews": 0.0
+      },
+      "visitor": {
+        "videos": 28,
+        "views": 7753011,
+        "shareOfViews": 0.6031
+      },
+      "totalViews": 12854613
+    },
+    "allVideosInFile": {
+      "official": {
+        "videos": 10,
+        "views": 36714294,
+        "shareOfViews": 0.8143
+      },
+      "paid": {
+        "videos": 0,
+        "views": 0,
+        "shareOfViews": 0.0
+      },
+      "visitor": {
+        "videos": 29,
+        "views": 8372302,
+        "shareOfViews": 0.1857
+      },
+      "totalViews": 45086596
+    }
+  },
+  "ticker": {
+    "label": "Rising",
+    "numbers": {
+      "peakMonth": "2026-11",
+      "peakMonthViews": 3564553,
+      "last2Months": [
+        "2026-11",
+        "2026-12"
+      ],
+      "last2MonthsViews": [
+        3564553,
+        72215
+      ],
+      "last2MonthsAvgViews": 1818384,
+      "last2AvgAsShareOfPeak": 0.5101,
+      "sixMonths": [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "sixMonthAvgViews": 951341,
+      "seasonalPeakCandidates": [
+        "2026-11"
+      ],
+      "seasonalPairs": []
+    },
+    "rules": {
+      "checkedInOrder": [
+        "Seasonal",
+        "Peaked",
+        "Cooling",
+        "Rising",
+        "Steady"
+      ],
+      "Seasonal": "two peak months (each a local high and >=50% of the top month) 10-14 months apart, with a month between them under 10% of the top month",
+      "Peaked": "average of the last 2 months < 10% of the peak month",
+      "Cooling": "average of the last 2 months is 10-50% of the peak month",
+      "Rising": "average of the last 2 months > average of the last 6 months (incl. the last 2), and not Seasonal",
+      "Steady": "otherwise",
+      "note": "Only on-topic videos count. December 2026 is partial (1-12 Dec)."
+    }
+  },
+  "tickerAllSources": {
+    "label": "Rising",
+    "numbers": {
+      "peakMonth": "2026-11",
+      "peakMonthViews": 7378445,
+      "last2Months": [
+        "2026-11",
+        "2026-12"
+      ],
+      "last2MonthsViews": [
+        7378445,
+        80625
+      ],
+      "last2MonthsAvgViews": 3729535,
+      "last2AvgAsShareOfPeak": 0.5055,
+      "sixMonths": [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "sixMonthAvgViews": 1715991,
+      "seasonalPeakCandidates": [
+        "2026-11"
+      ],
+      "seasonalPairs": []
+    },
+    "rules": {
+      "checkedInOrder": [
+        "Seasonal",
+        "Peaked",
+        "Cooling",
+        "Rising",
+        "Steady"
+      ],
+      "Seasonal": "two peak months (each a local high and >=50% of the top month) 10-14 months apart, with a month between them under 10% of the top month",
+      "Peaked": "average of the last 2 months < 10% of the peak month",
+      "Cooling": "average of the last 2 months is 10-50% of the peak month",
+      "Rising": "average of the last 2 months > average of the last 6 months (incl. the last 2), and not Seasonal",
+      "Steady": "otherwise",
+      "note": "Only on-topic videos count. December 2026 is partial (1-12 Dec)."
+    }
+  },
+  "tags": [
+    {
+      "videoId": "cnt_49f5235c4e0f14303b324f44209e",
+      "videoSource": "official",
+      "tag": "price",
+      "source": "caption",
+      "quote": "Global Village – AED 25"
+    },
+    {
+      "videoId": "cnt_d01d58110a9262ce113ad3e937ba",
+      "videoSource": "visitor",
+      "tag": "quality",
+      "source": "caption",
+      "quote": "The tastiest thing since we got to the Village, honestly worth my money",
+      "originalQuote": "الذ شي وصلنا القرية والله يستاهل فلوسي",
+      "originalLanguage": "ar"
+    },
+    {
+      "videoId": "cnt_d01d58110a9262ce113ad3e937ba",
+      "videoSource": "visitor",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "Near Roots, by the African village, near the Happiness Street entrance",
+      "originalQuote": "صوب roots وين القرية الأفريقية صوب مدخل شارع السعادة",
+      "originalLanguage": "ar"
+    },
+    {
+      "videoId": "cnt_905fef1b0c25db90a4669691c573",
+      "videoSource": "visitor",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "Catch The Spectacular Drone Shows And Enjoy Fireworks Throughout The Season!"
+    },
+    {
+      "videoId": "cnt_f4cc064bba8fa4a4a09b658fe3fe",
+      "videoSource": "visitor",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "Catch The Spectacular Drone Shows And Enjoy Fireworks Throughout The Season!"
+    },
+    {
+      "videoId": "cnt_ec884bab9a0e909da3fe88f7541e",
+      "videoSource": "visitor",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "disclaimer: go with an empty stomach!"
+    },
+    {
+      "videoId": "cnt_6fcf21f4607ec5cce1d379209b75",
+      "videoSource": "visitor",
+      "tag": "quality",
+      "source": "caption",
+      "quote": "A must-try spot for anyone who grew up in the UAE!"
+    },
+    {
+      "videoId": "cnt_21ebaaa32708bf4555da93877751",
+      "videoSource": "visitor",
+      "tag": "price",
+      "source": "caption",
+      "quote": "💸35 AED"
+    },
+    {
+      "videoId": "cnt_21ebaaa32708bf4555da93877751",
+      "videoSource": "visitor",
+      "tag": "quality",
+      "source": "caption",
+      "quote": "it’s SO good you guys"
+    },
+    {
+      "videoId": "cnt_21ebaaa32708bf4555da93877751",
+      "videoSource": "visitor",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "📍Qaft Enab — KSA Pavilion"
+    },
+    {
+      "videoId": "cnt_8e446a757a405c23a594d8d80cd5",
+      "videoSource": "visitor",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "📍 Hot Mango Chamoy, Dessert District, Global Village"
+    },
+    {
+      "videoId": "cnt_c4dad815353d25e8e401d691589c",
+      "videoSource": "visitor",
+      "tag": "quality",
+      "source": "transcript",
+      "quote": "The place is worth a visit",
+      "originalQuote": "المكان يستاهل الزيارة",
+      "originalLanguage": "ar"
+    },
+    {
+      "videoId": "cnt_1a8baf3a866dbb9bc10e77ee2cba",
+      "videoSource": "visitor",
+      "tag": "price",
+      "source": "caption",
+      "quote": "Enjoy 25% to 40% OFF"
+    },
+    {
+      "videoId": "cnt_040ac8fd553b48a4c546a2ec5b09",
+      "videoSource": "visitor",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "On Happiness Street, their only branch for now",
+      "originalQuote": "في Happiness Street، وهو فرعهم الوحيد حالياً",
+      "originalLanguage": "ar"
+    },
+    {
+      "videoId": "cnt_fca75dc97eb282609b398f7698e4",
+      "videoSource": "visitor",
+      "tag": "price",
+      "source": "caption",
+      "quote": "💸 AED 35- AED 40"
+    },
+    {
+      "videoId": "cnt_fca75dc97eb282609b398f7698e4",
+      "videoSource": "visitor",
+      "tag": "quality",
+      "source": "caption",
+      "quote": "The caviar one was INSANEEE"
+    },
+    {
+      "videoId": "cnt_fca75dc97eb282609b398f7698e4",
+      "videoSource": "visitor",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "AED 5 extra gets you a cute photobooth experience"
+    },
+    {
+      "videoId": "cnt_a26836a568b21637f139f14ed4ad",
+      "videoSource": "visitor",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "Opening celebrations start from: 6 PM (reach early for better spots)"
+    },
+    {
+      "videoId": "cnt_1258538a305618a5166b19acd5c4",
+      "videoSource": "visitor",
+      "tag": "tip",
+      "source": "caption",
+      "quote": "Opening celebrations start from: 6 PM (reach early for better spots)"
+    }
+  ],
+  "recentVideoIds": [
+    "cnt_4c1d7291ff49f8178b8cd7e0394f",
+    "cnt_49f5235c4e0f14303b324f44209e",
+    "cnt_4b9139c1274d24caa6c087122b3c",
+    "cnt_d01d58110a9262ce113ad3e937ba",
+    "cnt_1ddb61373ded3357f0c451382906",
+    "cnt_70d687ad9ca7c391428a3ed66eab",
+    "cnt_6b3e02f68093576a84efbd753df4",
+    "cnt_905fef1b0c25db90a4669691c573",
+    "cnt_f4cc064bba8fa4a4a09b658fe3fe",
+    "cnt_92808af94ad9b72b9e1634462081",
+    "cnt_ec884bab9a0e909da3fe88f7541e",
+    "cnt_6fcf21f4607ec5cce1d379209b75",
+    "cnt_aa9ad014b68090f98d1b3e55ad3c",
+    "cnt_21ebaaa32708bf4555da93877751",
+    "cnt_8e446a757a405c23a594d8d80cd5",
+    "cnt_c4dad815353d25e8e401d691589c",
+    "cnt_1a8baf3a866dbb9bc10e77ee2cba",
+    "cnt_e014787604c9079731847b55fc11",
+    "cnt_040ac8fd553b48a4c546a2ec5b09",
+    "cnt_fca75dc97eb282609b398f7698e4",
+    "cnt_a26836a568b21637f139f14ed4ad",
+    "cnt_1258538a305618a5166b19acd5c4"
+  ],
+  "recentVisitorVideoIds": [
+    "cnt_4c1d7291ff49f8178b8cd7e0394f",
+    "cnt_4b9139c1274d24caa6c087122b3c",
+    "cnt_d01d58110a9262ce113ad3e937ba",
+    "cnt_1ddb61373ded3357f0c451382906",
+    "cnt_70d687ad9ca7c391428a3ed66eab",
+    "cnt_905fef1b0c25db90a4669691c573",
+    "cnt_f4cc064bba8fa4a4a09b658fe3fe",
+    "cnt_ec884bab9a0e909da3fe88f7541e",
+    "cnt_6fcf21f4607ec5cce1d379209b75",
+    "cnt_aa9ad014b68090f98d1b3e55ad3c",
+    "cnt_21ebaaa32708bf4555da93877751",
+    "cnt_8e446a757a405c23a594d8d80cd5",
+    "cnt_c4dad815353d25e8e401d691589c",
+    "cnt_1a8baf3a866dbb9bc10e77ee2cba",
+    "cnt_040ac8fd553b48a4c546a2ec5b09",
+    "cnt_fca75dc97eb282609b398f7698e4",
+    "cnt_a26836a568b21637f139f14ed4ad",
+    "cnt_1258538a305618a5166b19acd5c4"
+  ],
+  "chart": [
+    {
+      "month": "2025-05",
+      "videoCount": 1,
+      "totalViews": 77639
+    },
+    {
+      "month": "2025-06",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-07",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-08",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-09",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-10",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-11",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-12",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-01",
+      "videoCount": 5,
+      "totalViews": 837731
+    },
+    {
+      "month": "2026-02",
+      "videoCount": 2,
+      "totalViews": 1129596
+    },
+    {
+      "month": "2026-03",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-04",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-05",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-06",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-07",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-08",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-09",
+      "videoCount": 1,
+      "totalViews": 521200
+    },
+    {
+      "month": "2026-10",
+      "videoCount": 5,
+      "totalViews": 1550077
+    },
+    {
+      "month": "2026-11",
+      "videoCount": 4,
+      "totalViews": 3564553
+    },
+    {
+      "month": "2026-12",
+      "videoCount": 10,
+      "totalViews": 72215
+    }
+  ],
+  "chartAllSources": [
+    {
+      "month": "2025-05",
+      "videoCount": 1,
+      "totalViews": 77639
+    },
+    {
+      "month": "2025-06",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-07",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-08",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-09",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-10",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-11",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2025-12",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-01",
+      "videoCount": 5,
+      "totalViews": 837731
+    },
+    {
+      "month": "2026-02",
+      "videoCount": 3,
+      "totalViews": 1643296
+    },
+    {
+      "month": "2026-03",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-04",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-05",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-06",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-07",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-08",
+      "videoCount": 0,
+      "totalViews": 0
+    },
+    {
+      "month": "2026-09",
+      "videoCount": 1,
+      "totalViews": 521200
+    },
+    {
+      "month": "2026-10",
+      "videoCount": 6,
+      "totalViews": 2315677
+    },
+    {
+      "month": "2026-11",
+      "videoCount": 5,
+      "totalViews": 7378445
+    },
+    {
+      "month": "2026-12",
+      "videoCount": 13,
+      "totalViews": 80625
+    }
+  ],
+  "sourceRules": {
+    "official": "Posted by the venue, a tourism account or a brand account (see officialAccounts)",
+    "paid": "Caption or transcript contains #ad, ad, sponsored, gifted, paid partnership or \"collab with\" (words stored in paidTriggers)",
+    "visitor": "Everything else"
+  },
+  "officialAccounts": {
+    "fixdessertchocolatier": "FIX brand account",
+    "museumofthefuture": "Museum of the Future venue account",
+    "dubai.official": "Dubai tourism account",
+    "visit.dubai": "Dubai tourism account",
+    "dreamdubai": "Dream Dubai prize-draw brand",
+    "fiestastreetgv": "Food stall brand inside Global Village",
+    "alamia.spices": "Spice brand promoting its pavilion stall",
+    "organic.beauty.ae": "Cosmetics brand with Global Village stalls",
+    "theqapp_uae": "Ticket-booking brand",
+    "dubairoyaltourism": "Tour operator"
+  },
+  "notPaidOverrides": {
+    "cnt_5ffbb3eed144e294c8af0e493161": "\"ad\" here is Italian for \"to\" (\"andarla ad assaggiare\")"
+  },
+  "paidVideos": [],
+  "videoSources": [
+    {
+      "videoId": "cnt_4c1d7291ff49f8178b8cd7e0394f",
+      "profileHandle": "christina_reigns",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 1740
+    },
+    {
+      "videoId": "cnt_49f5235c4e0f14303b324f44209e",
+      "profileHandle": "theqapp_uae",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 5115
+    },
+    {
+      "videoId": "cnt_4b9139c1274d24caa6c087122b3c",
+      "profileHandle": "christina_reigns",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 47200
+    },
+    {
+      "videoId": "cnt_d01d58110a9262ce113ad3e937ba",
+      "profileHandle": "uaefoodspot",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 3388
+    },
+    {
+      "videoId": "cnt_1ddb61373ded3357f0c451382906",
+      "profileHandle": "haintohhain",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 361
+    },
+    {
+      "videoId": "cnt_70d687ad9ca7c391428a3ed66eab",
+      "profileHandle": "lifeonnrecord",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 802
+    },
+    {
+      "videoId": "cnt_6b3e02f68093576a84efbd753df4",
+      "profileHandle": "alamia.spices",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 144
+    },
+    {
+      "videoId": "cnt_905fef1b0c25db90a4669691c573",
+      "profileHandle": "gulfbuzz",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 374
+    },
+    {
+      "videoId": "cnt_f4cc064bba8fa4a4a09b658fe3fe",
+      "profileHandle": "gulfbuzz",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 15428
+    },
+    {
+      "videoId": "cnt_92808af94ad9b72b9e1634462081",
+      "profileHandle": "dubairoyaltourism",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 3151
+    },
+    {
+      "videoId": "cnt_ec884bab9a0e909da3fe88f7541e",
+      "profileHandle": "cocomignonn",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 2473
+    },
+    {
+      "videoId": "cnt_6fcf21f4607ec5cce1d379209b75",
+      "profileHandle": "safnasrecords",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 316
+    },
+    {
+      "videoId": "cnt_aa9ad014b68090f98d1b3e55ad3c",
+      "profileHandle": "ashrafkathia247",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 133
+    },
+    {
+      "videoId": "cnt_21ebaaa32708bf4555da93877751",
+      "profileHandle": "z.blogs",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 28135
+    },
+    {
+      "videoId": "cnt_8e446a757a405c23a594d8d80cd5",
+      "profileHandle": "samsvloggg",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 592049
+    },
+    {
+      "videoId": "cnt_c4dad815353d25e8e401d691589c",
+      "profileHandle": "dscvr.uae",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 10300
+    },
+    {
+      "videoId": "cnt_1a8baf3a866dbb9bc10e77ee2cba",
+      "profileHandle": "twins.dubai",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 2934069
+    },
+    {
+      "videoId": "cnt_e014787604c9079731847b55fc11",
+      "profileHandle": "visit.dubai",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 3813892
+    },
+    {
+      "videoId": "cnt_040ac8fd553b48a4c546a2ec5b09",
+      "profileHandle": "prestige.blog",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 76485
+    },
+    {
+      "videoId": "cnt_fca75dc97eb282609b398f7698e4",
+      "profileHandle": "misszuzucchini",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 645117
+    },
+    {
+      "videoId": "cnt_a26836a568b21637f139f14ed4ad",
+      "profileHandle": "mohzkhan",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 222600
+    },
+    {
+      "videoId": "cnt_1258538a305618a5166b19acd5c4",
+      "profileHandle": "mohzkhan",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 175205
+    },
+    {
+      "videoId": "cnt_ae0a2b548524228410470dce22e2",
+      "profileHandle": "fiestastreetgv",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 765600
+    },
+    {
+      "videoId": "cnt_cc7ca922e8b841cef52af122b3a6",
+      "profileHandle": "z.blogs",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 430670
+    },
+    {
+      "videoId": "cnt_58f9f3dfc5bf64180a8f4dac01b0",
+      "profileHandle": "littlefood.ie",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 521200
+    },
+    {
+      "videoId": "cnt_8b7f67332b09680f8dfa5309fe29",
+      "profileHandle": "ayatjumaili",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 548100
+    },
+    {
+      "videoId": "cnt_da6ce68baffe242de1cd5cddb2e2",
+      "profileHandle": "ayatjumaili",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 581496
+    },
+    {
+      "videoId": "cnt_c0b89db4e6ee472da3e5db27a9e2",
+      "profileHandle": "fiestastreetgv",
+      "source": "official",
+      "offTopic": false,
+      "viewsCount": 513700
+    },
+    {
+      "videoId": "cnt_8acd2c5dc4184758a2ca80fdf6aa",
+      "profileHandle": "dreamdubai",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 2800000
+    },
+    {
+      "videoId": "cnt_1caa39689ebd55faf5ef415cd932",
+      "profileHandle": "dreamdubai",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 19500000
+    },
+    {
+      "videoId": "cnt_09c4a3bf6442f0c43376b2e683e8",
+      "profileHandle": "mohzkhan",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 43000
+    },
+    {
+      "videoId": "cnt_aac5e5c53b805ceca45bc96a457d",
+      "profileHandle": "mohzkhan",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 35206
+    },
+    {
+      "videoId": "cnt_4c3a8787c34552d89b5ab0866080",
+      "profileHandle": "mohzkhan",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 27600
+    },
+    {
+      "videoId": "cnt_78d606d63122be9b3010e41ad186",
+      "profileHandle": "mohzkhan",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 152725
+    },
+    {
+      "videoId": "cnt_b7ed5d9f626d523c13182fe673dc",
+      "profileHandle": "social.fayaz",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 579200
+    },
+    {
+      "videoId": "cnt_01c6bede03b4e48d8866485d9385",
+      "profileHandle": "dreamdubai",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 8100000
+    },
+    {
+      "videoId": "cnt_0f001c4996e055868eb1d7a7ad6f",
+      "profileHandle": "organic.beauty.ae",
+      "source": "official",
+      "offTopic": true,
+      "viewsCount": 1212692
+    },
+    {
+      "videoId": "cnt_92772cc81999dbf4907d2cf71d24",
+      "profileHandle": "imsidrah",
+      "source": "visitor",
+      "offTopic": false,
+      "viewsCount": 77639
+    },
+    {
+      "videoId": "cnt_d4b3367e948a9f97e0c33bcbc868",
+      "profileHandle": "realbollywoodhungama",
+      "source": "visitor",
+      "offTopic": true,
+      "viewsCount": 619291
+    }
+  ],
+  "offTopicVideos": [
+    {
+      "videoId": "cnt_8acd2c5dc4184758a2ca80fdf6aa",
+      "offTopic": true,
+      "reason": "Dream Dubai prize-draw promo, not about visiting",
+      "profileHandle": "dreamdubai",
+      "publishedAt": "2026-01-28T16:41:46.000Z"
+    },
+    {
+      "videoId": "cnt_1caa39689ebd55faf5ef415cd932",
+      "offTopic": true,
+      "reason": "Dream Dubai prize-draw promo, not about visiting",
+      "profileHandle": "dreamdubai",
+      "publishedAt": "2026-01-17T15:44:17.000Z"
+    },
+    {
+      "videoId": "cnt_01c6bede03b4e48d8866485d9385",
+      "offTopic": true,
+      "reason": "Dream Dubai prize-draw promo, not about visiting",
+      "profileHandle": "dreamdubai",
+      "publishedAt": "2026-01-05T13:27:54.000Z"
+    },
+    {
+      "videoId": "cnt_0f001c4996e055868eb1d7a7ad6f",
+      "offTopic": true,
+      "reason": "Brand anniversary ad listing its stalls, not about visiting",
+      "profileHandle": "organic.beauty.ae",
+      "publishedAt": "2025-11-04T14:59:23.000Z"
+    },
+    {
+      "videoId": "cnt_d4b3367e948a9f97e0c33bcbc868",
+      "offTopic": true,
+      "reason": "Celebrity fan clip, not about visiting",
+      "profileHandle": "realbollywoodhungama",
+      "publishedAt": "2025-01-27T11:39:14.000Z"
+    }
+  ]
+}
