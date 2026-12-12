@@ -64,3 +64,28 @@ The 4 discovery queries ("viral cafe Dubai", "Dubai viral dessert", "Dubai hidde
 | Godiva Cafe (Dubai Mall) | 1 | 4,400,000 |
 | Mara Lounge | 1 | 2,100,000 |
 | Kagura (International City) | 1 | 1,828,520 |
+
+## Category places (Fashion & shopping, Pop-ups & events, Nightlife, Beaches)
+
+Added on 2026-12-12 to fill the category chips on the bubble screen. Credits used: 2,968 of a 3,000 budget.
+
+| Step | Calls | Credits |
+|---|---|---|
+| Discovery: 14 caption searches, last 60 days, basic, 25 rows each (`raw/discovery/<category>/`) | 14 | 700 |
+| Per place: 25 most-viewed, basic (`raw/places/<slug>_top_basic.json`) | 16 | 756 |
+| Per place: 4 most-viewed of the last 60 days, default (`raw/places/<slug>_last60_default.json`) | 16 | 1,512 |
+
+Each place search matches the place name in the caption, its hashtag, or the venue's own account.
+`scripts/build_category_places.py` writes `places/<slug>.json` from those two files and lists, by id, the rows
+dropped as passing mentions (store lists, city round-ups, itineraries). Rows without `viewsCount` or
+`publishedAt` are dropped as everywhere else. No verdicts were written for these places.
+
+Kept (13): Kite Beach, The Beach JBR, Palm West Beach, J1 Beach, Surf Club, Dubai Festival City Mall,
+Ibn Battuta Mall, Palm Jumeirah Mall, Mall of the Emirates, Alserkal Avenue, MARQ Dubai, Cloud 22, Raspoutine.
+
+Fetched but not used (raw files kept): The Dubai Mall (matches were mostly videos that only carry the
+#dubaimall tag), Vault Night Club (matches were a GTA 6 venue and clubs in Florida and Bali),
+Le Martini Club (3 videos, below the 5-video minimum).
+
+Limits: only the top 25 rows per place were bought, so the weekly charts for these places are built from
+16 to 25 videos each, and only 4 videos per place have transcripts.
