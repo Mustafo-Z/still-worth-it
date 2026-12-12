@@ -25,7 +25,11 @@ python3 scripts/build_app.py      # rebuilds public/data.json and downloads thum
 python3 server.py                 # serves public/ and saves crowd flags to data/flags.json
 ```
 
-Open `/` for search, or `/?place=kagura` (also `global-village`, `museum-of-the-future`) to jump to a place.
+Open `/` for the landing page, `/?view=search` for search, `/?view=heat&cat=food` for the hype map, or `/?place=kagura` (also `global-village`, `museum-of-the-future`) to jump to a place. On Windows, run the server with `PYTHONUTF8=1` so `data.json` is read as UTF-8.
+
+## Hype map
+
+`/?view=heat` groups places into categories (`CATS` in `public/app.js`): Food & drink and Attractions have places; Bags, Fashion and Beauty have none pulled yet and show an empty state rather than invented numbers. Each row is a place, each column a month (the 12 months up to the build date), and each square is the views on videos about that place posted that month. Colour runs cream to red on a log scale within the category, so red is that category's most-hyped month; an outlined square means no videos that month. Rows are sorted by views in the last 60 days. To add a category, pull its places into `data.json` and list their slugs in `CATS`.
 
 `build_app.py` computes every number shown in the app from the Oriane rows, and stops if a quote is not a verbatim part of its source video's caption or transcript. It also leaves out rows that only mention a place in passing (listed in the script).
 
