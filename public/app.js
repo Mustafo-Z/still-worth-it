@@ -153,7 +153,7 @@
     }).join('');
     app.innerHTML =
       '<header class="brand"><h1>Still Worth It?</h1>' +
-      '<p class="sub">Is that viral Dubai place still worth going to? Answered from real TikTok and Instagram videos.</p></header>' +
+      '<p class="sub">Is that viral Dubai place still worth going to? Answered from real TikTok, Instagram and YouTube videos.</p></header>' +
       '<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
       '<input id="q" type="search" placeholder="Search a place" autocomplete="off" aria-label="Search a place"></label>' +
       '<div class="chips" id="chips">' + chips + '</div>' +
@@ -201,8 +201,67 @@
       '<div class="stat"><b class="num">' + V.recent + '</b><span>videos in last ' + DATA.recentDays + ' days</span></div>' +
       '<div class="stat"><b class="num">' + V.videos + '</b><span>videos in total</span></div></div>' +
       '<button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button>' +
+      indexBlock(p) +
       '<p class="foot">Each point is the total views on the videos posted that week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
     chart(p, V);
+    indexChart(p);
+  }
+  /* Every video Oriane has indexed that names the place, by month and platform. */
+  var IDX = [['tiktok', '#111111'], ['instagram', '#E1306C'], ['youtube', '#FF0000']];
+  function indexBlock(p) {
+    if (!p.index || !p.index.length) return '';
+    var n = 0, views = 0, per = {};
+    p.index.forEach(function (m) { IDX.forEach(function (k) { n += m[k[0]].videos; views += m[k[0]].views; per[k[0]] = (per[k[0]] || 0) + m[k[0]].videos; }); });
+    return '<h2>Across all three feeds</h2>' +
+      '<p class="segnote">Every video Oriane has indexed that names this place, not only the ones shown here.</p>' +
+      '<div class="big"><div class="v num" id="idxv">' + fmt(views) + '</div><div class="l" id="idxl">views on ' + n.toLocaleString('en') + ' videos since ' + monthLabel(p.index[0].month) + '</div></div>' +
+      '<div class="chart idx" id="idx" role="img" aria-label="Views on videos posted each month, by platform"></div>' +
+      '<div class="axis"><span>' + monthLabel(p.index[0].month) + '</span><span>' + monthLabel(p.index[p.index.length - 1].month) + '</span></div>' +
+      '<div class="legend">' + IDX.map(function (k) {
+        return '<span><i style="background:' + k[1] + '"></i>' + PLAT[k[0]] + ' <b class="num" data-idx="' + k[0] + '">' + per[k[0]].toLocaleString('en') + '</b></span>';
+      }).join('') + '</div>' +
+      '<p class="foot">Matched on the caption or hashtags naming the place. Not checked by hand, so a few unrelated videos are counted.</p>';
+  }
+  function monthLabel(ym) {
+    return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4);
+  }
+  function indexChart(p) {
+    var el = document.getElementById('idx');
+    if (!el) return;
+    var W = 390, H = 140, padX = 16, ms = p.index, n = ms.length, bw = (W - 2 * padX) / n;
+    function tot(m) { return m.tiktok.views + m.instagram.views + m.youtube.views; }
+    var max = Math.max.apply(null, ms.map(tot)) || 1, svg = '';
+    ms.forEach(function (m, i) {
+      var y = H;
+      IDX.forEach(function (k) {
+        var h = (H - 8) * m[k[0]].views / max;
+        if (!h) return;
+        y -= h;
+        svg += '<rect class="b" data-i="' + i + '" x="' + (padX + i * bw + 1).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + k[1] + '"/>';
+      });
+    });
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + svg + '</svg>';
+    var v = document.getElementById('idxv'), l = document.getElementById('idxl'), v0 = v.textContent, l0 = l.textContent;
+    var leg = {}, leg0 = {};
+    IDX.forEach(function (k) { leg[k[0]] = document.querySelector('[data-idx=' + k[0] + ']'); leg0[k[0]] = leg[k[0]].textContent; });
+    function show(i) {
+      [].forEach.call(el.querySelectorAll('.b'), function (r) { r.style.opacity = i === null || Number(r.getAttribute('data-i')) === i ? 1 : .25; });
+      if (i === null) { v.textContent = v0; l.textContent = l0; IDX.forEach(function (k) { leg[k[0]].textContent = leg0[k[0]]; }); return; }
+      var m = ms[i], c = m.tiktok.videos + m.instagram.videos + m.youtube.videos;
+      v.textContent = fmt(tot(m));
+      l.textContent = monthLabel(m.month) + ' · ' + (c === 1 ? '1 video posted' : c.toLocaleString('en') + ' videos posted');
+      IDX.forEach(function (k) { leg[k[0]].textContent = m[k[0]].videos.toLocaleString('en'); });
+    }
+    function at(e) {
+      var r = el.getBoundingClientRect();
+      show(Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width * W - padX) / bw))));
+    }
+    var down = false;
+    el.addEventListener('pointerdown', function (e) { down = true; try { el.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+    el.addEventListener('pointermove', function (e) { if (down || e.pointerType === 'mouse') at(e); });
+    el.addEventListener('pointerup', function () { down = false; });
+    el.addEventListener('pointercancel', function () { down = false; });
+    el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') show(null); });
   }
   function chart(p, V) {
     var el = document.getElementById('chart');

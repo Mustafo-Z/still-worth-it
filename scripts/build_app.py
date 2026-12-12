@@ -159,6 +159,7 @@ def summarise(videos):
     stats["split"] = dict(split)
     return facts, stats, weeks
 
+INDEX = json.load(open("data/index.json")) if os.path.exists("data/index.json") else {}
 out = []
 for slug, (name, kind) in NAMES.items():
     rows = json.load(open(f"data/places/{slug}.json"))["videos"]
@@ -194,7 +195,7 @@ for slug, (name, kind) in NAMES.items():
                 "check": bool(vd.get("check")) or bool({"thin", "promoHeavy", "trendShift"} & set(tr["flags"])),
                 "label": vd["label"], "labelReason": vd["labelReason"].format(**facts),
                 "call": vd["call"], "summary": vd["summary"], "then": vd["then"], "now": vd["now"], "tags": tags, "quotes": vd["quotes"],
-                "stats": stats, "weeks": weeks, "videos": videos})
+                "stats": stats, "weeks": weeks, "index": INDEX.get(slug), "videos": videos})
     print(slug, "split", {k: f"{x/stats['views']:.0%}" for k, x in stats["split"].items()}, "trust", tr["flags"],
           "voices", tr["voices"], "trend all/visitors", tr["labelAll"], tr["labelVisitors"])
     print(slug, len(videos), "videos", facts, "cross-post groups:", grouped,
@@ -213,7 +214,7 @@ for slug, (name, kind) in CANDIDATES.items():
                 "trust": bias.trust(videos, TODAY.isoformat()[:7]),
                 "label": "None", "labelReason": GENERIC_REASON.format(**facts),
                 "call": None, "summary": None, "then": [], "now": [], "tags": [], "quotes": [],
-                "stats": stats, "weeks": weeks, "videos": videos})
+                "stats": stats, "weeks": weeks, "index": INDEX.get(slug), "videos": videos})
     print(slug, "split", {k: f"{x/stats['views']:.0%}" for k, x in stats["split"].items()})
     print(slug, len(videos), "videos (no verdict)", facts, "cross-post groups:", grouped)
 
