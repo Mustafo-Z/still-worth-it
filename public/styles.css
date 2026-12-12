@@ -388,3 +388,11 @@ button.weektop:active{transform:scale(.98)}
 @keyframes segL{from{transform:translateX(-100%)}}
 @keyframes segR{from{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+
+/* pinned action sits on a paper strip; controls use normal-case labels */
+.ctabar{position:sticky;bottom:0;z-index:5;margin:8px -18px 0;padding:28px 18px 16px;background:linear-gradient(rgba(247,243,236,0),var(--bg) 26px);pointer-events:none}
+.ctabar .cta{position:static;margin-top:0;pointer-events:auto;box-shadow:0 8px 20px rgba(23,56,47,.3)}
+.ctabar .cta:active{box-shadow:0 3px 8px rgba(23,56,47,.3)}
+.chip,.seg button,.sheet .alt,.fbtns button{font-family:Rubik,system-ui,sans-serif;text-transform:none;letter-spacing:0;font-size:15px;font-weight:500}
+.seg button[aria-selected=true]{font-weight:700}
+.search input::placeholder{text-transform:none;letter-spacing:0;font-size:15px}
