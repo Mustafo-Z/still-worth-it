@@ -31,11 +31,29 @@ PLACE_CATEGORIES = {
     "godiva-cafe-dubai": ["food"], "mara-lounge": ["food"],
     "global-village": ["attractions", "popups"], "museum-of-the-future": ["attractions"], "ain-dubai": ["attractions"],
     "dubai-miracle-garden": ["attractions"], "house-of-hype": ["attractions"],
+    "kite-beach": ["beaches", "popups"], "the-beach-jbr": ["beaches"], "palm-west-beach": ["beaches"], "j1-beach": ["beaches"],
+    "surf-club-dubai": ["nightlife", "beaches"], "marq-dubai": ["nightlife"], "cloud-22": ["nightlife"], "raspoutine-dubai": ["nightlife"],
+    "dubai-festival-city-mall": ["shopping", "popups"], "ibn-battuta-mall": ["shopping"], "palm-jumeirah-mall": ["shopping"],
+    "mall-of-the-emirates": ["shopping"], "alserkal-avenue": ["popups"],
 }
 CANDIDATES = {"house-of-hype": ("House of Hype", "Immersive attraction"),
               "claro-speciality-coffee": ("Claro Speciality Coffee", "Speciality coffee"),
               "mara-lounge": ("Mara Lounge", "Lounge"),
-              "godiva-cafe-dubai": ("Godiva Cafe", "Cafe")}
+              "godiva-cafe-dubai": ("Godiva Cafe", "Cafe"),
+              # Found by the category discovery searches (data/raw/discovery).
+              "kite-beach": ("Kite Beach", "Public beach, Umm Suqeim"),
+              "the-beach-jbr": ("The Beach, JBR", "Beachfront mall and beach"),
+              "palm-west-beach": ("Palm West Beach", "Beach promenade, Palm Jumeirah"),
+              "j1-beach": ("J1 Beach", "Beach clubs, La Mer"),
+              "surf-club-dubai": ("Surf Club", "Beach club, Palm West Beach"),
+              "dubai-festival-city-mall": ("Dubai Festival City Mall", "Mall, Festival City"),
+              "ibn-battuta-mall": ("Ibn Battuta Mall", "Mall, Jebel Ali"),
+              "palm-jumeirah-mall": ("Palm Jumeirah Mall", "Mall, Palm Jumeirah"),
+              "mall-of-the-emirates": ("Mall of the Emirates", "Mall, Al Barsha"),
+              "alserkal-avenue": ("Alserkal Avenue", "Arts district, Al Quoz"),
+              "marq-dubai": ("MARQ Dubai", "Nightclub"),
+              "cloud-22": ("Cloud 22", "Rooftop pool lounge, Atlantis The Royal"),
+              "raspoutine-dubai": ("Raspoutine", "Nightclub, DIFC")}
 MIN_VIDEOS = 5
 # Rows Oriane matched on a passing mention; not about the place, so left out of the app.
 EXCLUDE = {
@@ -53,7 +71,12 @@ TOURISM = {"visit.dubai", "visitdubai.ar", "visitdubai.ru", "visitdubai.af", "du
 VENUE = {"kagura": {"kaguradxb", "kaguradxbuae"}, "fix-dessert-chocolatier": {"fixdessertchocolatier"}, "global-village": {"globalvillageuae", "fiestastreetgv"},
          "museum-of-the-future": {"museumofthefuture"}, "ain-dubai": {"aindubai"},
          "dubai-miracle-garden": {"dubaimiraclegarden", "dubaimiraclegarden1"}, "house-of-hype": {"househype", "houseofhype.dxb"},
-         "claro-speciality-coffee": {"clarospecialitycoffee"}, "mara-lounge": {"mara.lounge", "maralounge"}}
+         "claro-speciality-coffee": {"clarospecialitycoffee"}, "mara-lounge": {"mara.lounge", "maralounge"},
+         "the-beach-jbr": {"thebeachdubai"}, "palm-west-beach": {"palmwestbeach"}, "j1-beach": {"j1beachdubai"},
+         "surf-club-dubai": {"surfclubdubai"}, "dubai-festival-city-mall": {"dubaifestivalcitymall", "dfcmall.official"},
+         "ibn-battuta-mall": {"ibnbattutamall"}, "palm-jumeirah-mall": {"palmjumeirahmall"},
+         "mall-of-the-emirates": {"malloftheemirates"}, "alserkal-avenue": {"alserkalavenue"}, "marq-dubai": {"marqdubai"},
+         "cloud-22": {"cloud22dubai"}, "raspoutine-dubai": {"raspoutine.dubai"}}
 BRANDS = {"organic.beauty.ae", "theqapp_uae", "alamia.spices", "dubairoyaltourism", "dsk.travels.dubai", "cobonedubai",
           "du", "makemytrip", "wondergifts.ae", "mehzclavibes", "apronsandhammers", "etchstudio.ae", "pearlslilyevents", "dreamdubai", "emirates"}
 PAID_RE = re.compile(r"(?i)#ad\b|\bad\b|#?sponsored\b|#?gifted\b|paid partnership|collab with")
@@ -217,8 +240,10 @@ for slug, (name, kind) in NAMES.items():
 
 for slug, (name, kind) in CANDIDATES.items():
     path = f"data/candidates/{slug}.json"
+    if not os.path.exists(path): path = f"data/places/{slug}.json"
     if not os.path.exists(path): continue
-    rows = [r for r in json.load(open(path)) if usable(r)]
+    rows = json.load(open(path))
+    rows = [r for r in (rows["videos"] if isinstance(rows, dict) else rows) if usable(r)]
     videos = make_videos(slug, rows, local_thumbs=False)
     if len(videos) < MIN_VIDEOS:
         print(slug, "skipped:", len(videos), "videos"); continue
