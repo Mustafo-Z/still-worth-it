@@ -751,58 +751,29 @@
   }
   function shaky(p) { var t = p.trust || {}; return (t.flags || []).indexOf('thin') >= 0; }
 
-  // Circle packing: biggest first, each one as high up as it fits. A bubble's name sits in a box under it.
-  function pack(items, W) {
-    var gap = 10, placed = [];
-    function label(o, x, y) { var hw = Math.max(o.r, 60); return [x - hw, y + o.r, x + hw, y + o.r + 54]; }
-    function boxHit(a, b) { return a[0] < b[2] + gap && b[0] < a[2] + gap && a[1] < b[3] + gap && b[1] < a[3] + gap; }
-    function circBox(cx, cy, r, b) {
-      var dx = Math.max(b[0] - cx, 0, cx - b[2]), dy = Math.max(b[1] - cy, 0, cy - b[3]);
-      return Math.hypot(dx, dy) < r + gap;
-    }
-    function fits(it, x, y) {
-      var L = label(it, x, y);
-      if (L[0] < 0 || L[2] > W || y - it.r < 0) return false;
-      return placed.every(function (q) {
-        var Q = label(q, q.x, q.y);
-        return Math.hypot(q.x - x, q.y - y) >= q.r + it.r + gap && !boxHit(L, Q) && !circBox(q.x, q.y, q.r, L) && !circBox(x, y, it.r, Q);
-      });
-    }
-    var floor = 0;
-    items.forEach(function (it) {
-      var best = null;
-      for (var y = Math.max(it.r, floor); !best && y < 8000; y += 6) {
-        for (var x = it.r; x <= W - it.r; x += 6) {
-          if (fits(it, x, y) && (!best || Math.abs(x - W / 2) < Math.abs(best.x - W / 2))) best = { x: x, y: y };
-        }
-      }
-      it.x = best ? best.x : W / 2; it.y = best ? best.y : it.r; placed.push(it);
-      floor = it.y;
-    });
-    return Math.max.apply(null, placed.map(function (o) { return o.y + o.r + 60; }));
-  }
-
-  // One bubble: clear glass that fills with hype. Full ones pop.
-  var seenPop = {};
+  var seenPop = {}; // when each popped bubble first burst on screen
+  // One bubble: frosted glass with the place's photo inside. The more hype, the more solid the photo.
+  // Clear glass = regular visitors; a fully solid bubble pops.
   function bubble(p, size, extra) {
-    var h = 1 - buzz(p).real, k = band(h), popped = h >= POP_AT, pct = Math.round(h * 100);
+    var h = 1 - buzz(p).real, popped = h >= POP_AT, pct = Math.round(h * 100), v = topVideo(p);
     var drops = '';
-    for (var i = 0; i < 10; i++) drops += '<i style="--a:' + (i * 36 + (i % 3) * 9) + 'deg;--d:' + (0.55 + (i * 7) % 5 * 0.12) + ';--s:' + (5 + (i * 3) % 6) + 'px"></i>';
+    for (var i = 0; i < 10; i++) drops += '<i style="--a:' + (i * 36 + (i % 3) * 9) + 'deg;--d:' + (0.55 + (i * 7) % 5 * 0.12) + ';--s:' + (4 + (i * 3) % 5) + 'px"></i>';
     // pops once per visit; a re-render in the first moments replays it instead of skipping it
     var key = p.slug + size, now = Date.now();
     if (popped && !seenPop[key]) seenPop[key] = now;
     var fresh = popped && now - seenPop[key] < 1500;
-    return '<span class="bb ' + k + (popped ? ' popped' + (fresh ? ' fresh' : '') : '') + (extra || '') + '" style="--c:' + BAND[k][1] + ';--h:' + h.toFixed(3) + '">' +
-      '<span class="bb-glass"><span class="bb-fill"></span></span>' +
-      '<span class="bb-drops">' + drops + '</span><span class="bb-puddle"><i></i><i></i></span>' +
-      '<span class="bb-pct"><b class="num">' + pct + '%</b><small>' + (popped ? 'popped' : 'hype') + '</small></span></span>';
+    return '<span class="gb' + (popped ? ' popped' + (fresh ? ' fresh' : '') : '') + (extra || '') + '" style="--h:' + Math.max(0.04, h).toFixed(3) + '">' +
+      '<span class="gb-glass">' + (v && v.thumb ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy">' : '') + '</span>' +
+      '<span class="gb-drops">' + drops + '</span>' +
+      '<span class="gb-pct num">' + (popped ? 'Popped' : pct + '% hype') + '</span></span>';
   }
+
 
   // The landing page: category stories on top, then one bubble per place.
   function readKey() {
-    return '<section class="hb-key"><p>How to read it</p><div class="hb-scale">' + [[0.15, 'low', 'Real buzz', 'under 35% hype'], [0.5, 'bal', 'Mixed', '35 to 65%'], [0.8, 'over', 'Mostly hype', '65 to 90%'], [1, 'over', 'Popped', '90% and up']].map(function (e) {
-      return '<span><i class="bb-mini' + (e[0] >= 1 ? ' gone' : '') + '" style="--c:' + BAND[e[1]][1] + ';--h:' + e[0] + '"></i><b>' + e[2] + '</b><small>' + e[3] + '</small></span>';
-    }).join('') + '</div><span class="hb-key-n">Each bubble fills with hype: views from the last ' + DATA.recentDays + ' days on posts by the place itself, brands, media and ads. The clear part is regular visitors. Bigger bubble, more views. Full bubbles pop and sink to the bottom. Tap any bubble for the details.</span></section>';
+    return '<section class="hb-key"><p>How to read it</p><div class="hb-scale">' + [[0.08, 'Real buzz', 'under 35% hype'], [0.5, 'Mixed', '35 to 65%'], [0.8, 'Mostly hype', '65 to 90%'], [1, 'Popped', '90% and up']].map(function (e) {
+      return '<span><i class="gb-mini' + (e[0] >= 1 ? ' gone' : '') + '" style="--h:' + e[0] + '"></i><b>' + e[1] + '</b><small>' + e[2] + '</small></span>';
+    }).join('') + '</div><span class="hb-key-n">Each bubble is glass with the place inside. The more of its last ' + DATA.recentDays + ' days of views come from the place itself, brands, media and ads, the more solid the picture. Clear glass means regular visitors are doing the talking. A solid bubble pops and drops to the bottom. Tap any bubble for the details.</span></section>';
   }
   function renderBubbles() {
     var W = Math.min(app.clientWidth || 358, 448) - 32;
@@ -812,43 +783,33 @@
       app.innerHTML = topRow(c) + '<div class="hype">' + emptyCat(c, 'data-cat') + '</div>' + nav('home');
       return centerCat();
     }
-    var max = Math.max.apply(null, list.map(function (x) { return x.b.views; })) || 1;
-    // Size is the buzz (views in the last 60 days); the fill is the hype share. Most hyped first.
-    list.forEach(function (x) {
-      x.h = 1 - x.b.real; x.popped = x.h >= POP_AT;
-      x.r = Math.round(Math.min(W / 4.4, 36 + 34 * Math.sqrt(x.b.views / max)));
-    });
-    list.sort(function (a, b) { return b.h - a.h || b.r - a.r; });
-    // Layout A: in hype order, full bubbles on top. Layout B: the popped ones, now small puddles, sunk below the rest.
-    function layout(items, small) {
-      var xs = items.map(function (x) { return { x: 0, y: 0, r: small && x.popped ? 34 : x.r, src: x }; });
-      var H = pack(xs, W);
-      return { H: H, at: function (x) { for (var k = 0; k < xs.length; k++) if (xs[k].src === x) return xs[k]; } };
-    }
-    var A = layout(list, false);
-    var B = layout(list.filter(function (x) { return !x.popped; }).concat(list.filter(function (x) { return x.popped; })), true);
+    list.forEach(function (x) { x.h = 1 - x.b.real; x.popped = x.h >= POP_AT; });
+    // A plain grid, most hyped first. Popped bubbles start on top, burst, then drop to the bottom.
+    list.sort(function (a, b) { return b.h - a.h || b.b.views - a.b.views; });
+    var COLS = 3, cw = W / COLS, d = Math.round(cw - 18), rowH = d + 56;
+    var settled = list.filter(function (x) { return !x.popped; }).concat(list.filter(function (x) { return x.popped; }));
+    function spot(order, x) { var n = order.indexOf(x); return { left: Math.round((n % COLS) * cw + (cw - d) / 2), top: Math.floor(n / COLS) * rowH }; }
     var willPop = list.some(function (x) { return x.popped && !(seenPop[x.p.slug + 'sm'] && Date.now() - seenPop[x.p.slug + 'sm'] > 1500); });
-    var L = willPop ? A : B;
+    var order = willPop ? list : settled, H = Math.ceil(list.length / COLS) * rowH;
     app.innerHTML = topRow(c) + '<div class="hype">' + readKey() +
       '<label class="hb-search"><input id="hbq" type="search" placeholder="' + (cat0 ? 'Find in ' + esc(c.name) : 'Find a place') + '" autocomplete="off" aria-label="Find a place"></label>' +
-      '<div class="hb-field" style="height:' + L.H + 'px">' + list.map(function (x, i) {
-        var p = x.p, k = band(x.h), word = x.popped ? 'Popped' : BAND[k][0], o = L.at(x);
+      '<div class="hb-field" style="height:' + H + 'px">' + list.map(function (x, i) {
+        var p = x.p, word = x.popped ? 'Popped' : BAND[band(x.h)][0], o = spot(order, x);
         return '<button class="hb' + (x.popped ? ' gone' : '') + '" data-pop="' + p.slug + '" data-name="' + esc((p.name + ' ' + p.kind).toLowerCase()) + '" aria-label="' + esc(p.name) + ', ' + Math.round(x.h * 100) + '% hype, ' + word + '"' +
-          ' style="--r:' + o.r + 'px;--c:' + BAND[k][1] + ';--i:' + i + ';left:' + (o.x - o.r) + 'px;top:' + (o.y - o.r) + 'px">' +
+          ' style="--r:' + d / 2 + 'px;--i:' + order.indexOf(x) + ';left:' + o.left + 'px;top:' + o.top + 'px">' +
           bubble(p, 'sm') + '<span class="hb-name">' + esc(p.name) + '<em>' + word + '</em></span></button>';
       }).join('') + '</div>' +
       '<button class="hb-list" data-nav="feed">See them as a feed</button></div>' + nav('home');
     if (willPop) {
-      // once the last full bubble has burst, the puddles sink and the rest move up
-      var field = app.querySelector('.hb-field'), last = list.filter(function (x) { return x.popped; }).length;
+      var field = app.querySelector('.hb-field');
       setTimeout(function () {
         if (!field.isConnected) return;
-        field.classList.add('settle'); field.style.height = B.H + 'px';
+        field.classList.add('settle');
         list.forEach(function (x) {
-          var el = field.querySelector('[data-pop="' + x.p.slug + '"]'), o = B.at(x);
-          el.style.setProperty('--r', o.r + 'px'); el.style.left = (o.x - o.r) + 'px'; el.style.top = (o.y - o.r) + 'px';
+          var el = field.querySelector('[data-pop="' + x.p.slug + '"]'), o = spot(settled, x);
+          el.style.left = o.left + 'px'; el.style.top = o.top + 'px';
         });
-      }, 2500 + last * 120);
+      }, 2700);
     }
     centerCat();
     var q = document.getElementById('hbq');
@@ -1116,8 +1077,8 @@
     if (q.view === 'verdict') return renderVerdict(p, q.when === 'then' ? 'then' : 'now');
     if (q.view === 'pop') {
       renderPop(p);
-      var big = app.querySelector('.bb.big.fresh');
-      if (big) setTimeout(function () { if (big.isConnected) burst(big, getComputedStyle(big).getPropertyValue('--c').trim()); }, 1750);
+      var big = app.querySelector('.gb.big.fresh');
+      if (big) setTimeout(function () { if (big.isConnected) burst(big, '#2B86B0'); }, 1750);
       return;
     }
     if (q.view === 'replay') return renderReplay(p);
@@ -1204,7 +1165,11 @@
     else splash.addEventListener('click', hideSplash);
   }
   fetch('data.json').then(function (r) { return r.json(); }).then(function (d) {
-    DATA = d; render();
+    DATA = d;
+    // Opening the app always starts at the top of All; only a link to a place keeps its spot.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (!params().place && params().cat) history.replaceState(null, '', location.pathname + (params().view ? '?view=' + params().view : ''));
+    render(); window.scrollTo(0, 0);
     if (splash) setTimeout(hideSplash, Math.max(0, SPLASH - (Date.now() - opened)));
     // Crowd flags need server.py; on a plain static host this fails quietly and the buttons stay hidden.
     fetch('/api/flags').then(function (r) { if (!r.ok) throw r; return r.json(); })

@@ -720,3 +720,41 @@ body.shake #app{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
 .meter-l b{font-size:15px;color:var(--ink)}
 .pop .who{margin-top:18px;text-align:left}
 @media (prefers-reduced-motion:reduce){.meter .needle{transform:rotate(var(--deg)) !important}}
+
+/* ---------- glass bubbles: the place's photo behind frosted glass, more solid with more hype ---------- */
+.hype .hb{width:calc(var(--r)*2);height:calc(var(--r)*2);animation:none}
+.hb-field.settle .hb{transition:left .8s cubic-bezier(.4,0,.2,1),top .8s cubic-bezier(.4,0,.2,1)}
+.gb{position:absolute;inset:0;display:block;--t:calc(var(--i,0)*.08s)}
+.gb-glass{position:absolute;inset:0;border-radius:50% !important;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(255,255,255,.35));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 0 0 2px rgba(28,43,51,.08),0 6px 16px rgba(28,43,51,.07)}
+.gb-glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:var(--h);animation:gb-solid 1.3s cubic-bezier(.3,.6,.3,1) var(--t) both}
+.gb-glass::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(150deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,0) 40%);pointer-events:none}
+@keyframes gb-solid{from{opacity:0}}
+.gb-pct{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);padding:3px 8px;border-radius:999px !important;background:rgba(251,249,244,.92);font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap;box-shadow:0 1px 3px rgba(28,43,51,.12)}
+.gb-drops{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.gb-drops i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50% !important;background:rgba(28,43,51,.55);opacity:0}
+
+/* popped: after the burst only a faint, grey ring of glass is left */
+.gb.popped .gb-glass{transform:scale(.82);background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 1px rgba(28,43,51,.12)}
+.gb.popped .gb-glass img{opacity:.22;filter:grayscale(1);animation:none}
+.gb.popped .gb-glass::after{display:none}
+.gb.popped .gb-pct{background:var(--sunk);color:var(--ink2)}
+.gb.popped.fresh .gb-glass{animation:gb-burst 2.3s ease-in var(--t) both}
+.gb.popped.fresh .gb-glass img{animation:gb-full 2.3s ease-in var(--t) both}
+.gb.popped.fresh .gb-drops i{animation:bb-fly .8s cubic-bezier(.15,.7,.4,1) calc(var(--t) + 1.95s) both}
+.gb.popped.fresh .gb-pct{animation:fade .3s ease-out calc(var(--t) + 2.1s) both}
+@keyframes gb-full{0%{opacity:0;filter:none}55%,82%{opacity:1;filter:none}100%{opacity:.22;filter:grayscale(1)}}
+@keyframes gb-burst{0%,62%{transform:scale(1);background:rgba(255,255,255,.55)}72%{transform:scale(1.04,.97)}78%{transform:scale(.98,1.04)}84%{transform:scale(1.1)}86%{transform:scale(.7)}100%{transform:scale(.82)}}
+
+.hype .hb-name{top:calc(100% + 6px);max-width:110px;font-size:12px}
+.hype .hb-name em{color:var(--muted);filter:none;font-weight:500}
+
+/* key minis and the big bubble */
+.hb-scale i.gb-mini{width:30px !important;height:30px !important;border-radius:50% !important;margin-bottom:4px;
+  background:linear-gradient(rgba(28,43,51,var(--h)),rgba(28,43,51,var(--h))),rgba(255,255,255,.6) !important;box-shadow:inset 0 0 0 1px rgba(28,43,51,.15)}
+.hb-scale i.gb-mini.gone{transform:scale(.8);background:var(--sunk) !important}
+.hype .pop-stage{width:220px;height:220px;margin:18px auto 6px;--r:110px;position:relative}
+.gb.big .gb-pct{font-size:14px;padding:5px 12px}
+.gb.big .gb-drops{display:none}
+@media (prefers-reduced-motion:reduce){.gb-glass img{opacity:var(--h) !important}.gb.popped .gb-glass img{opacity:.22 !important}}
