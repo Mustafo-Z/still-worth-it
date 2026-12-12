@@ -2,6 +2,7 @@
  "slug": "museum-of-the-future",
  "label": "Steady",
  "labelReason": "Videos posted in {monthsOver1M} different months since {firstMonth} drew over 1M views each.",
+ "check": true,
  "call": "Check before you go",
  "summary": "People keep filming it, but one recent video says it closed on 1 September 2026 for a revamp. We could not confirm that from other videos.",
  "then": [

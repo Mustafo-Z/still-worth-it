@@ -23,12 +23,31 @@
   function complete(v) {
     return v && v.handle && PLAT[v.platform] && typeof v.views === 'number' && v.date;
   }
+  var ICON = {
+    tiktok: '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.7 4 4v3.1c-1.5 0-2.9-.4-4-1.2v6.6a5.6 5.6 0 1 1-5.6-5.6l.9.1v3.2a2.5 2.5 0 1 0 1.6 2.3V3h3.1z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="#fff" stroke="none"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M9 7.5v9l7.5-4.5z"/></svg>'
+  };
+  // Shown under the thumbnail while it loads, and alone if there is no thumbnail.
+  function tile(v) {
+    return '<span class="tile ' + esc(v.platform) + '" role="img" aria-label="' + esc(PLAT[v.platform]) + '">' + (ICON[v.platform] || '') + '</span>';
+  }
   function thumb(v, eager) {
-    var tile = '<span class="tile ' + esc(v.platform) + '">' + esc(PLAT[v.platform]) + '</span>';
     var img = v.thumb
       ? '<img src="' + esc(v.thumb) + '" alt="" ' + (eager ? '' : 'loading="lazy" ') + 'decoding="async" onerror="this.remove()">'
       : '';
-    return '<span class="thumb">' + tile + img + '</span>';
+    return '<span class="thumb">' + tile(v) + img + '</span>';
+  }
+  // The trend pill; places without a verdict get a grey one, flagged verdicts a "Check" pill.
+  function pill(p, mode) {
+    var trend = p.verdict ? '<span class="pill ' + esc(p.label) + '">' + esc(p.label) + '</span>' : '<span class="pill None">No verdict yet</span>';
+    if (!p.check) return trend;
+    var check = '<span class="pill Check">Check</span>';
+    return mode === 'both' ? '<span class="pills">' + trend + check + '</span>' : check;
+  }
+  // One creator posting the same video on several platforms counts once on screen.
+  function group(p, v) {
+    return v.dupOf ? (video(p, v.dupOf) || v) : v;
   }
   function place(slug) {
     for (var i = 0; i < DATA.places.length; i++) if (DATA.places[i].slug === slug) return DATA.places[i];
@@ -77,10 +96,11 @@
       return;
     }
     el.innerHTML = '<ul class="rows">' + list.map(function (p) {
-      var top = p.videos.filter(complete).sort(function (a, b) { return b.views - a.views; })[0];
+      var ranked = p.videos.filter(complete).sort(function (a, b) { return b.views - a.views; });
+      var top = ranked.filter(function (v) { return v.thumb; })[0] || ranked[0];
       return '<li><button class="row" data-place="' + p.slug + '">' + thumb(top, true) +
         '<span class="t"><b>' + esc(p.name) + '</b><span class="meta num">' + p.stats.videos + ' videos · ' + fmt(p.stats.views) + ' views</span></span>' +
-        '<span class="pill ' + p.label + '">' + p.label + '</span></button></li>';
+        pill(p) + '</button></li>';
     }).join('') + '</ul>';
   }
 
@@ -90,7 +110,7 @@
   }
   function renderPlace(p) {
     app.innerHTML = topBar('Search') +
-      '<div class="head"><h1>' + esc(p.name) + '</h1><span class="pill ' + p.label + '">' + p.label + '</span></div>' +
+      '<div class="head"><h1>' + esc(p.name) + '</h1>' + pill(p, 'both') + '</div>' +
       '<p class="reason" id="reason">' + esc(p.labelReason) + '</p>' +
       '<div class="big"><div class="v num" id="bigv"></div><div class="l" id="bigl"></div></div>' +
       '<div class="chart" id="chart" role="img" aria-label="Views on videos posted each week"></div>' +
@@ -101,7 +121,7 @@
       '<div class="stat"><b>' + esc(p.stats.peakMonth) + '</b><span>peak month</span></div>' +
       '<div class="stat"><b class="num">' + p.stats.recentVideos + '</b><span>videos in last ' + DATA.recentDays + ' days</span></div>' +
       '<div class="stat"><b class="num">' + p.stats.videos + '</b><span>videos in total</span></div></div>' +
-      '<button class="cta" data-verdict="' + p.slug + '">Is it still worth it?</button>' +
+      '<button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button>' +
       '<p class="foot">Each point is the total views on the videos posted that week. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
     chart(p);
   }
@@ -165,7 +185,9 @@
     var lines = p[when].map(function (l) {
       var vs = l.sources.map(function (id) { return video(p, id); }).filter(complete);
       if (!vs.length) return '';
-      return '<li><p>' + esc(l.text) + '</p><div class="srcs">' + vs.map(function (v) {
+      var seen = {}, shown = [];
+      vs.forEach(function (v) { var g = group(p, v); if (!seen[g.id]) { seen[g.id] = 1; shown.push(g); } });
+      return '<li><p>' + esc(l.text) + '</p><div class="srcs">' + shown.map(function (v) {
         return '<button data-video="' + v.id + '" aria-label="Source: @' + esc(v.handle) + ' on ' + PLAT[v.platform] + '">' + thumb(v, true) + '</button>';
       }).join('') + '<span>' + (vs.length === 1 ? '1 video' : vs.length + ' videos') + '</span></div></li>';
     }).join('');
@@ -174,22 +196,26 @@
       return '<button class="quote" data-video="' + v.id + '">' + thumb(v, false) + '<span><p>“' + esc(q.text) + '”</p><span class="meta num">@' + esc(v.handle) + ' · ' + metaLine(v) + '</span></span></button>';
     }).join('');
     var vids = p.videos.filter(function (v) { return complete(v) && v.recent === recent; }).sort(function (a, b) { return b.views - a.views; });
-    var cards = vids.map(function (v) {
+    var cards = vids.filter(function (v) { return !v.dupOf; }).map(function (v) {
+      var all = [v].concat(v.also || []), plats = [], views = 0;
+      all.forEach(function (a) { views += a.views; if (plats.indexOf(PLAT[a.platform]) < 0) plats.push(PLAT[a.platform]); });
       return '<a class="card" href="' + esc(v.url) + '" target="_blank" rel="noopener">' +
-        '<span class="thumb">' + '<span class="tile ' + v.platform + '">' + PLAT[v.platform] + '</span>' +
+        '<span class="thumb">' + tile(v) +
         (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') +
-        '<span class="plat">' + PLAT[v.platform] + '</span><span class="views num">' + fmt(v.views) + ' views</span></span>' +
-        '<span class="h">@' + esc(v.handle) + '</span><span class="d num">' + day(v.date) + '</span></a>';
+        '<span class="plat">' + plats.join(' + ') + '</span><span class="views num">' + fmt(views) + ' views</span></span>' +
+        '<span class="h">@' + esc(v.handle) + '</span><span class="d num">' + day(v.date) + (all.length > 1 ? ' · posted ' + all.length + ' times' : '') + '</span></a>';
     }).join('');
+    var call = p.verdict ? p.call : 'No verdict yet';
+    var summary = p.verdict ? p.summary : 'These are real videos about it from Oriane. We have not summarised them into a verdict yet.';
     app.innerHTML = topBar(p.name) +
-      '<span class="pill ' + p.label + '">' + p.label + '</span>' +
-      '<div class="call">' + esc(p.call) + '</div>' +
-      '<p class="sub" style="margin:0;font-size:16px">' + esc(p.summary) + '</p>' +
+      pill(p) +
+      '<div class="call">' + esc(call) + '</div>' +
+      '<p class="sub" style="margin:0;font-size:16px">' + esc(summary) + '</p>' +
       '<div class="seg" role="tablist"><button role="tab" data-when="then" aria-selected="' + !recent + '">Then</button><button role="tab" data-when="now" aria-selected="' + recent + '">Now</button></div>' +
       '<p class="segnote">' + (recent ? 'Videos posted in the last ' + DATA.recentDays + ' days' : 'Videos posted more than ' + DATA.recentDays + ' days ago') + ' · ' + vids.length + ' videos</p>' +
       '<ul class="lines">' + lines + '</ul>' +
-      '<h2>Often mentioned</h2><div class="tags">' + p.tags.map(function (t) { return '<span class="tag">' + esc(t.tag) + ' <b class="num">' + t.count + '</b></span>'; }).join('') + '</div>' +
-      '<p class="segnote">Number of videos, out of ' + p.stats.videos + ', that mention each one.</p>' +
+      (p.tags.length ? '<h2>Often mentioned</h2><div class="tags">' + p.tags.map(function (t) { return '<span class="tag">' + esc(t.tag) + ' <b class="num">' + t.count + '</b></span>'; }).join('') + '</div>' +
+      '<p class="segnote">Number of videos, out of ' + p.stats.videos + ', that mention each one.</p>' : '') +
       (quotes ? '<h2>In their words</h2>' + quotes : '') +
       '<h2>The videos</h2><div class="grid">' + cards + '</div>' +
       '<p class="foot">Summary lines are written from the captions and transcripts of the videos shown under them. View counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
@@ -202,7 +228,10 @@
       (v.followers != null ? '<br><span class="meta num">' + fmt(v.followers) + ' followers</span>' : '') + '</div>' +
       '<button class="x" data-close aria-label="Close">×</button></div>' +
       (v.caption ? '<p class="cap">' + esc(v.caption) + '</p>' : '') +
-      '<a class="cta" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open on ' + PLAT[v.platform] + '</a></div>';
+      '<a class="cta" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open on ' + PLAT[v.platform] + '</a>' +
+      (v.also || []).map(function (a) {
+        return '<a class="alt" href="' + esc(a.url) + '" target="_blank" rel="noopener">Also posted on ' + PLAT[a.platform] + ' · ' + fmt(a.views) + ' views</a>';
+      }).join('') + '</div>';
     sheet.hidden = false;
   }
   function closeSheet() { sheet.hidden = true; sheet.innerHTML = ''; }
