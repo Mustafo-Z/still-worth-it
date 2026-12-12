@@ -121,6 +121,7 @@
       '<div class="stat"><b>' + esc(p.stats.peakMonth) + '</b><span>peak month</span></div>' +
       '<div class="stat"><b class="num">' + p.stats.recentVideos + '</b><span>videos in last ' + DATA.recentDays + ' days</span></div>' +
       '<div class="stat"><b class="num">' + p.stats.videos + '</b><span>videos in total</span></div></div>' +
+      (p.sourceSplit && p.sourceSplit.officialOrPaidPct >= 20 ? '<p class="segnote">' + p.sourceSplit.officialOrPaidPct + '% of views came from official or paid posts</p>' : '') +
       '<button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button>' +
       '<p class="foot">Each point is the total views on the videos posted that week. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
     chart(p);

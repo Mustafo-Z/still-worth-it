@@ -35,6 +35,42 @@ EXCLUDE = {
                              "bed66d": "drone demo, hashtag only", "04518a": "drone demo, hashtag only",
                              "d8cc08": "drone demo, hashtag only", "16cb30": "drone demo, hashtag only"},
 }
+# Source split, same rules as data/sourced/README.md (verdicts branch): official = venue, tourism or
+# brand account; paid = caption or transcript has #ad, ad, sponsored, gifted, paid partnership or
+# "collab with"; visitor = everything else.
+OFFICIAL = {
+    "fixdessertchocolatier": "FIX brand account", "museumofthefuture": "Museum of the Future venue account",
+    "dubai.official": "Dubai tourism account", "visit.dubai": "Dubai tourism account",
+    "dreamdubai": "Dream Dubai prize-draw brand", "fiestastreetgv": "Food stall brand inside Global Village",
+    "alamia.spices": "Spice brand promoting its pavilion stall", "organic.beauty.ae": "Cosmetics brand with Global Village stalls",
+    "theqapp_uae": "Ticket-booking brand", "dubairoyaltourism": "Tour operator",
+    # added for the places not in data/sourced
+    "globalvillageuae": "Global Village venue account", "visitdubai.ar": "Dubai tourism account",
+    "dubaifestivals": "Dubai festivals tourism account", "dubaimiraclegarden": "Dubai Miracle Garden venue account",
+    "dubaimiraclegarden1": "Dubai Miracle Garden venue account", "emirates": "Airline brand account",
+    "wondergifts.ae": "Gift-experience seller",
+}
+PAID_RE = re.compile(r"(?i)#ad\b|\bad\b|#?sponsored\b|#?gifted\b|paid partnership|collab with")
+NOT_PAID = {"cnt_5ffbb3eed144e294c8af0e493161": '"ad" here is Italian for "to"',
+            "cnt_36fda380191eb6aed70c2d83de4e": '"AD 139" in the transcript is the price in dirhams'}
+
+def classify(r):
+    if r["profileHandle"] in OFFICIAL: return "official"
+    text = " ".join([r.get("caption") or ""] + [(m.get("transcript") or "") for m in r.get("media") or []])
+    if PAID_RE.search(text) and r["id"] not in NOT_PAID: return "paid"
+    return "visitor"
+
+def source_split(rows):
+    total = sum(r["viewsCount"] for r in rows)
+    out = {}
+    for src in ("official", "paid", "visitor"):
+        vs = [r for r in rows if classify(r) == src]
+        views = sum(r["viewsCount"] for r in vs)
+        out[src] = {"videos": len(vs), "views": views, "shareOfViews": round(views / total, 4) if total else 0}
+    out["totalViews"] = total
+    out["officialOrPaidPct"] = round(100 * (out["official"]["views"] + out["paid"]["views"]) / total) if total else 0
+    return out
+
 MONTHS = "January February March April May June July August September October November December".split()
 GENERIC_REASON = "Videos posted in {peakMonth} drew {peakViews} views. Videos from the last 60 days total {last60Views}."
 
@@ -156,8 +192,8 @@ for slug, (name, kind) in NAMES.items():
     out.append({"slug": slug, "name": name, "kind": kind, "verdict": True, "check": bool(vd.get("check")),
                 "label": vd["label"], "labelReason": vd["labelReason"].format(**facts),
                 "call": vd["call"], "summary": vd["summary"], "then": vd["then"], "now": vd["now"], "tags": tags, "quotes": vd["quotes"],
-                "stats": stats, "weeks": weeks, "videos": videos})
-    print(slug, len(videos), "videos", facts, "cross-post groups:", grouped,
+                "sourceSplit": source_split(rows), "stats": stats, "weeks": weeks, "videos": videos})
+    print(slug, len(videos), "videos", facts, "sourceSplit", {k: out[-1]["sourceSplit"][k]["shareOfViews"] for k in ("official", "paid", "visitor")}, [(r["profileHandle"], r["viewsCount"]) for r in rows if classify(r) == "paid"], "cross-post groups:", grouped,
           "thumbs missing:", sum(1 for v in videos if not v["thumb"]), "tags", tags)
 
 for slug, (name, kind) in CANDIDATES.items():
