@@ -204,7 +204,7 @@
     }).join('');
     app.innerHTML =
       '<header class="brand"><h1>Still Worth It?</h1>' +
-      '<p class="sub">Is that viral Dubai place still worth going to? Answered from real TikTok and Instagram videos.</p></header>' +
+      '<p class="sub">Is that viral Dubai place still worth going to? Answered from real TikTok, Instagram and YouTube videos.</p></header>' +
       '<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
       '<input id="q" type="search" placeholder="Search a place" autocomplete="off" aria-label="Search a place"></label>' +
       '<div class="chips" id="chips">' + chips + '</div>' +
@@ -218,6 +218,8 @@
     var list = DATA.places.filter(function (p) {
       return !t || (p.name + ' ' + p.kind).toLowerCase().indexOf(t) !== -1;
     });
+    // Places with a written verdict come first.
+    list = list.filter(function (p) { return p.verdict; }).concat(list.filter(function (p) { return !p.verdict; }));
     var el = document.getElementById('results');
     if (!list.length) {
       el.innerHTML = '<div class="empty"><b>No videos about that place yet</b><span class="meta">Try one of the places above.</span></div>';
@@ -236,24 +238,100 @@
   function topBar(label) {
     return '<div class="top"><button class="back" data-back aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="meta">' + esc(label) + '</span></div>';
   }
+  var RANGES = [['3M', 13], ['6M', 26], ['1Y', 52], ['All', 0]];
   function renderPlace(p) {
-    var V = view(p);
+    var V = view(p), r = params().r || 'All', keep = 0;
+    RANGES.forEach(function (x) { if (x[0] === r) keep = x[1]; });
+    if (keep && V.weeks.length > keep) {
+      V.weeks = V.weeks.slice(-keep);
+      var from = V.weeks[0].start, vs = shown(p).filter(function (v) { return v.date >= from; });
+      V.views = 0; vs.forEach(function (v) { V.views += v.views; });
+      V.videos = vs.length; V.first = from;
+    }
+    var strip = shown(p).filter(function (v) { return v.thumb && !v.dupOf; }).sort(function (a, b) { return b.views - a.views; }).slice(0, 8).map(function (v) {
+      return '<button class="shot" data-video="' + v.id + '" aria-label="@' + esc(v.handle) + ' on ' + PLAT[v.platform] + '">' + thumb(v, true) +
+        '<span class="plat">' + PLAT[v.platform] + '</span><span class="views num">' + fmt(v.views) + '</span></button>';
+    }).join('');
     app.innerHTML = topBar('Search') +
-      '<div class="head"><h1>' + esc(p.name) + '</h1>' + pill(p, 'both') + '</div>' +
-      '<p class="reason" id="reason">' + esc(p.labelReason) + '</p>' +
-      shareLine(p) + srcToggle() +
+      '<div class="head"><div><h1>' + esc(p.name) + '</h1><p class="meta kind">' + esc(p.kind) + '</p></div>' + pill(p, 'both') + '</div>' +
+      (strip ? '<div class="strip">' + strip + '</div>' : '') +
+      (p.verdict ? '<button class="answer" data-verdict="' + p.slug + '"><span><b>' + esc(p.call) + '</b><span class="sub">' + esc(p.labelReason) + '</span></span>' +
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'
+        : '<p class="reason" id="reason">' + esc(p.labelReason) + '</p>') +
       '<div class="big"><div class="v num" id="bigv"></div><div class="l" id="bigl"></div></div>' +
       '<div class="chart" id="chart" role="img" aria-label="Views on videos posted each week"></div>' +
-      '<div class="axis"><span>' + day(p.weeks[0].start) + '</span><span>' + day(p.weeks[p.weeks.length - 1].start) + '</span></div>' +
+      '<div class="axis"><span>' + day(V.weeks[0].start) + '</span><span>' + day(V.weeks[V.weeks.length - 1].start) + '</span></div>' +
+      '<div class="ranges" role="tablist" aria-label="Time range">' + RANGES.map(function (x) {
+        return '<button role="tab" data-range="' + x[0] + '" aria-selected="' + (x[0] === r) + '">' + x[0] + '</button>';
+      }).join('') + '</div>' +
       '<div id="weektop"></div>' +
-      '<p class="hint">Drag along the chart to see each week</p>' +
+      srcToggle() + shareLine(p) +
       '<div class="stats">' +
-      '<div class="stat"><b>' + esc(V.peakMonth) + '</b><span>peak month</span></div>' +
-      '<div class="stat"><b class="num">' + V.recent + '</b><span>videos in last ' + DATA.recentDays + ' days</span></div>' +
-      '<div class="stat"><b class="num">' + V.videos + '</b><span>videos in total</span></div></div>' +
-      '<div class="ctabar"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div>' +
-      '<p class="foot">Each point is the total views on the videos posted that week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
+      '<div class="stat"><span>Peak month</span><b>' + esc(V.peakMonth) + '</b></div>' +
+      '<div class="stat"><span>Last ' + DATA.recentDays + ' days</span><b class="num">' + V.recent + ' videos</b></div>' +
+      '<div class="stat"><span>In total</span><b class="num">' + shown(p).length + ' videos</b></div></div>' +
+      indexBlock(p) +
+      '<p class="foot">Each point is the total views on the videos posted that week. Drag along the chart to see each week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>' +
+      '<div class="ctabar"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div>';
     chart(p, V);
+    indexChart(p);
+  }
+  /* Every video Oriane has indexed that names the place, by month and platform. */
+  var IDX = [['tiktok', '#111111'], ['instagram', '#E1306C'], ['youtube', '#FF0000']];
+  function indexBlock(p) {
+    if (!p.index || !p.index.length) return '';
+    var n = 0, views = 0, per = {};
+    p.index.forEach(function (m) { IDX.forEach(function (k) { n += m[k[0]].videos; views += m[k[0]].views; per[k[0]] = (per[k[0]] || 0) + m[k[0]].videos; }); });
+    return '<h2>Across all three feeds</h2>' +
+      '<p class="segnote">Every video Oriane has indexed that names this place, not only the ones shown here.</p>' +
+      '<div class="big"><div class="v num" id="idxv">' + fmt(views) + '</div><div class="l" id="idxl">views on ' + n.toLocaleString('en') + ' videos since ' + monthLabel(p.index[0].month) + '</div></div>' +
+      '<div class="chart idx" id="idx" role="img" aria-label="Views on videos posted each month, by platform"></div>' +
+      '<div class="axis"><span>' + monthLabel(p.index[0].month) + '</span><span>' + monthLabel(p.index[p.index.length - 1].month) + '</span></div>' +
+      '<div class="legend">' + IDX.map(function (k) {
+        return '<span><i style="background:' + k[1] + '"></i>' + PLAT[k[0]] + ' <b class="num" data-idx="' + k[0] + '">' + per[k[0]].toLocaleString('en') + '</b></span>';
+      }).join('') + '</div>' +
+      '<p class="foot">Matched on the caption or hashtags naming the place. Not checked by hand, so a few unrelated videos are counted.</p>';
+  }
+  function monthLabel(ym) {
+    return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4);
+  }
+  function indexChart(p) {
+    var el = document.getElementById('idx');
+    if (!el) return;
+    var W = 390, H = 140, padX = 16, ms = p.index, n = ms.length, bw = (W - 2 * padX) / n;
+    function tot(m) { return m.tiktok.views + m.instagram.views + m.youtube.views; }
+    var max = Math.max.apply(null, ms.map(tot)) || 1, svg = '';
+    ms.forEach(function (m, i) {
+      var y = H;
+      IDX.forEach(function (k) {
+        var h = (H - 8) * m[k[0]].views / max;
+        if (!h) return;
+        y -= h;
+        svg += '<rect class="b" data-i="' + i + '" x="' + (padX + i * bw + 1).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + k[1] + '"/>';
+      });
+    });
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + svg + '</svg>';
+    var v = document.getElementById('idxv'), l = document.getElementById('idxl'), v0 = v.textContent, l0 = l.textContent;
+    var leg = {}, leg0 = {};
+    IDX.forEach(function (k) { leg[k[0]] = document.querySelector('[data-idx=' + k[0] + ']'); leg0[k[0]] = leg[k[0]].textContent; });
+    function show(i) {
+      [].forEach.call(el.querySelectorAll('.b'), function (r) { r.style.opacity = i === null || Number(r.getAttribute('data-i')) === i ? 1 : .25; });
+      if (i === null) { v.textContent = v0; l.textContent = l0; IDX.forEach(function (k) { leg[k[0]].textContent = leg0[k[0]]; }); return; }
+      var m = ms[i], c = m.tiktok.videos + m.instagram.videos + m.youtube.videos;
+      v.textContent = fmt(tot(m));
+      l.textContent = monthLabel(m.month) + ' · ' + (c === 1 ? '1 video posted' : c.toLocaleString('en') + ' videos posted');
+      IDX.forEach(function (k) { leg[k[0]].textContent = m[k[0]].videos.toLocaleString('en'); });
+    }
+    function at(e) {
+      var r = el.getBoundingClientRect();
+      show(Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width * W - padX) / bw))));
+    }
+    var down = false;
+    el.addEventListener('pointerdown', function (e) { down = true; try { el.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+    el.addEventListener('pointermove', function (e) { if (down || e.pointerType === 'mouse') at(e); });
+    el.addEventListener('pointerup', function () { down = false; });
+    el.addEventListener('pointercancel', function () { down = false; });
+    el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') show(null); });
   }
   function chart(p, V) {
     var el = document.getElementById('chart');
@@ -359,6 +437,7 @@
       '<div class="call">' + esc(call) + '</div>' +
       '<p class="sub" style="margin:0;font-size:16px">' + esc(summary) + '</p>' +
       whoBlock(p) +
+      moodBlock(p) +
       '<div class="seg" role="tablist"><button role="tab" data-when="then" aria-selected="' + !recent + '">Then</button><button role="tab" data-when="now" aria-selected="' + recent + '">Now</button></div>' +
       '<p class="segnote">' + (recent ? 'Videos posted in the last ' + DATA.recentDays + ' days' : 'Videos posted more than ' + DATA.recentDays + ' days ago') + ' · ' + vids.length + ' videos</p>' +
       '<ul class="lines">' + lines + '</ul>' +
@@ -370,6 +449,23 @@
       '<p class="foot">Summary lines are written from the captions and transcripts of the videos shown under them. View counts are from Oriane on ' + day(DATA.builtAt) + '.</p>';
   }
 
+  /* What the comments under the videos say, where Oriane scored them. */
+  function moodOf(v) { return typeof v.mood !== 'number' ? null : v.mood >= 0.5 ? 'pos' : v.mood <= -0.25 ? 'neg' : 'mix'; }
+  var MOOD = { pos: 'mostly positive', mix: 'mixed', neg: 'mostly negative' };
+  function moodBlock(p) {
+    var vs = shown(p).filter(function (v) { return moodOf(v); });
+    if (vs.length < 5) return '';
+    var n = { pos: 0, mix: 0, neg: 0 }, comments = 0;
+    vs.forEach(function (v) { n[moodOf(v)]++; comments += v.comments || 0; });
+    var odd = vs.filter(function (v) { return moodOf(v) !== 'pos'; }).sort(function (a, b) { return a.mood - b.mood; }).slice(0, 4);
+    return '<h2>What the comments say</h2>' +
+      '<div class="moodbar"><i class="pos" style="flex:' + n.pos + '"></i><i class="mix" style="flex:' + n.mix + '"></i><i class="neg" style="flex:' + n.neg + '"></i></div>' +
+      '<p class="segnote num">' + n.pos + ' mostly positive · ' + n.mix + ' mixed · ' + n.neg + ' mostly negative. Oriane scored the comments under ' + vs.length + ' of these videos, ' + comments.toLocaleString('en') + ' comments in total.</p>' +
+      (odd.length ? '<div class="srcs">' + odd.map(function (v) {
+        return '<button data-video="' + v.id + '" aria-label="Comments ' + MOOD[moodOf(v)] + ': @' + esc(v.handle) + '">' + thumb(v, true) + '</button>';
+      }).join('') + '<span>where the comments were not mostly positive</span></div>' : '');
+  }
+
   /* ---------- sheet ---------- */
   function openSheet(p, v) {
     sheet.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd">' + thumb(v, true) +
@@ -378,6 +474,7 @@
       '<button class="x" data-close aria-label="Close">×</button></div>' +
       (v.source ? '<p class="srcnote">' + srcBadge(v) + ' ' + SRC[v.source].sheet + (v.paidWord ? (v.source === 'paid' || v.source === 'promo' ? ' (“' + esc(v.paidWord) + '”)' : ': ' + esc(v.paidWord)) : '') + '</p>' : '') +
       flagBox(v) +
+      (moodOf(v) ? '<p class="srcnote mood"><i class="' + moodOf(v) + '"></i>Comments under it read ' + MOOD[moodOf(v)] + (v.comments ? ' · ' + v.comments.toLocaleString('en') + ' comments' : '') + '</p>' : '') +
       (v.caption ? '<p class="cap">' + esc(v.caption) + '</p>' : '') +
       '<a class="cta" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open on ' + PLAT[v.platform] + '</a>' +
       (v.also || []).map(function (a) {
@@ -406,7 +503,7 @@
   document.addEventListener('click', function (e) {
     var f = e.target.closest('[data-flag]');
     if (f) return vote(f.getAttribute('data-id'), f.getAttribute('data-flag'));
-    var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-video],[data-close]');
+    var t = e.target.closest('[data-place],[data-back],[data-verdict],[data-when],[data-src],[data-range],[data-video],[data-close]');
     if (e.target === sheet) return closeSheet();
     if (!t) return;
     var q = params();
@@ -418,9 +515,14 @@
       go({ place: q.place, view: 'verdict', when: t.getAttribute('data-when'), src: q.src }, true);
       return window.scrollTo(0, y);
     }
+    if (t.hasAttribute('data-range')) {
+      var y3 = window.scrollY;
+      go({ place: q.place, src: q.src, r: t.getAttribute('data-range') }, true);
+      return window.scrollTo(0, y3);
+    }
     if (t.hasAttribute('data-src')) {
       var y2 = window.scrollY;
-      go({ place: q.place, view: q.view, when: q.when, src: t.getAttribute('data-src') }, true);
+      go({ place: q.place, view: q.view, when: q.when, src: t.getAttribute('data-src'), r: q.r }, true);
       return window.scrollTo(0, y2);
     }
     if (t.hasAttribute('data-back')) return q.view === 'verdict' ? go({ place: q.place, src: q.src }) : go({});

@@ -110,9 +110,11 @@ def make_videos(slug, rows, local_thumbs):
             else:
                 thumb = r["thumbnailMediaUrl"]
         src, word = source_of(slug, r)
+        # Oriane's read of the comments under the video, -1 to 1. Confidence 0 means it was not scored.
+        mood = r.get("commentsGlobalSentimentPolarity") if r.get("commentsGlobalSentimentPolarityConfidence") else None
         videos.append({"source": src, "paidWord": word, "id": r["id"], "platform": r["platform"], "handle": r["profileHandle"],
                        "followers": r.get("profileFollowersCount"), "views": r["viewsCount"], "likes": r.get("likesCount"),
-                       "date": r["publishedAt"][:10], "caption": (r.get("caption") or r.get("title") or "").strip(),
+                       "comments": r.get("commentsCount"), "mood": mood, "date": r["publishedAt"][:10], "caption": (r.get("caption") or r.get("title") or "").strip(),
                        "thumb": thumb, "url": url, "recent": (TODAY - d).days <= RECENT_DAYS})
     videos.sort(key=lambda v: v["date"])
     return videos
@@ -162,6 +164,7 @@ def summarise(videos):
     stats["split"] = dict(split)
     return facts, stats, weeks
 
+INDEX = json.load(open("data/index.json")) if os.path.exists("data/index.json") else {}
 out = []
 for slug, (name, kind) in NAMES.items():
     rows = json.load(open(f"data/places/{slug}.json"))["videos"]
@@ -197,7 +200,7 @@ for slug, (name, kind) in NAMES.items():
                 "check": bool(vd.get("check")) or bool({"thin", "promoHeavy", "trendShift"} & set(tr["flags"])),
                 "label": vd["label"], "labelReason": vd["labelReason"].format(**facts),
                 "call": vd["call"], "summary": vd["summary"], "then": vd["then"], "now": vd["now"], "tags": tags, "quotes": vd["quotes"],
-                "stats": stats, "weeks": weeks, "videos": videos})
+                "stats": stats, "weeks": weeks, "index": INDEX.get(slug), "videos": videos})
     print(slug, "split", {k: f"{x/stats['views']:.0%}" for k, x in stats["split"].items()}, "trust", tr["flags"],
           "voices", tr["voices"], "trend all/visitors", tr["labelAll"], tr["labelVisitors"])
     print(slug, len(videos), "videos", facts, "cross-post groups:", grouped,
@@ -216,7 +219,7 @@ for slug, (name, kind) in CANDIDATES.items():
                 "trust": bias.trust(videos, TODAY.isoformat()[:7]),
                 "label": "None", "labelReason": GENERIC_REASON.format(**facts),
                 "call": None, "summary": None, "then": [], "now": [], "tags": [], "quotes": [],
-                "stats": stats, "weeks": weeks, "videos": videos})
+                "stats": stats, "weeks": weeks, "index": INDEX.get(slug), "videos": videos})
     print(slug, "split", {k: f"{x/stats['views']:.0%}" for k, x in stats["split"].items()})
     print(slug, len(videos), "videos (no verdict)", facts, "cross-post groups:", grouped)
 
