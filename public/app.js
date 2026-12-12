@@ -50,6 +50,7 @@
     venue: { badge: 'Official', sheet: "Posted by the place's own account" },
     tourism: { badge: 'Official', sheet: 'Posted by a Dubai tourism account' },
     brand: { badge: 'Brand', sheet: 'Posted by a business account' },
+    media: { badge: 'Media', sheet: 'Posted by a magazine, news or city-guide account' },
     paid: { badge: 'Ad', sheet: 'Marked as an ad in the post' },
     campaign: { badge: 'Campaign', sheet: 'Part of a campaign' },
     promo: { badge: 'Promo', sheet: 'Not marked as an ad, but sells' },
@@ -61,6 +62,7 @@
     { key: 'promo', label: 'Likely promo', of: ['promo'] },
     { key: 'paid', label: 'Ads and campaigns', of: ['paid', 'campaign'] },
     { key: 'brand', label: 'Businesses', of: ['brand'] },
+    { key: 'media', label: 'Media', of: ['media'] },
     { key: 'venue', label: 'Official', of: ['venue', 'tourism'] }
   ];
   function pct(x) { return x > 0 && x < 0.005 ? '<1%' : Math.round(x * 100) + '%'; }
@@ -75,7 +77,7 @@
     if (t.flags.indexOf('thin') >= 0) notes.push(t.voices === 0 ? 'No regular visitor has posted about it in the last ' + DATA.recentDays + ' days.'
       : 'Only ' + t.voices + ' regular visitor' + (t.voices === 1 ? '' : 's') + ' posted about it in the last ' + DATA.recentDays + ' days. That is too few to be sure.');
     if (t.oneVoice) notes.push('@' + t.oneVoice.handle + ' posted ' + t.oneVoice.videos + ' of the ' + t.oneVoice.of + ' recent videos, so one account sets the picture.');
-    if (t.flags.indexOf('promoHeavy') >= 0) notes.push(pct(t.soldShare) + ' of recent views are on posts by the place, brands, ads or promos, not regular visitors.');
+    if (t.flags.indexOf('promoHeavy') >= 0) notes.push(pct(t.soldShare) + ' of recent views are on posts by the place, brands, media, ads or promos, not regular visitors.');
     if (t.flags.indexOf('trendShift') >= 0) notes.push('Counting only visitors, views read ' + t.labelVisitors + ', not ' + t.labelAll + '. Posts by the place and ads change the trend.');
     return '<section class="who"><h2>Who is behind the recent views</h2>' +
       '<div class="stack" role="img" aria-label="Share of views in the last ' + DATA.recentDays + ' days by who posted">' +
@@ -151,10 +153,10 @@
   }
   function shareLine(p) {
     var s = p.stats.split || {}, total = p.stats.views || 1;
-    var sold = (s.venue || 0) + (s.tourism || 0) + (s.brand || 0) + (s.paid || 0) + (s.campaign || 0) + (s.promo || 0);
+    var sold = (s.venue || 0) + (s.tourism || 0) + (s.brand || 0) + (s.paid || 0) + (s.campaign || 0) + (s.promo || 0) + (s.media || 0);
     var pct = Math.round(100 * sold / total);
     if (pct < 5) return '<p class="share ok">Almost all of these views are on posts by regular visitors.</p>';
-    return '<p class="share' + (pct >= 40 ? ' warn' : '') + '"><b class="num">' + pct + '%</b> of these views are on posts by the place itself, Dubai tourism accounts, brands, ads, campaigns or promos.</p>';
+    return '<p class="share' + (pct >= 40 ? ' warn' : '') + '"><b class="num">' + pct + '%</b> of these views are on posts by the place itself, Dubai tourism accounts, brands, media, ads, campaigns or promos.</p>';
   }
   // Weekly series and totals for the posts currently shown (all, or visitors only).
   function view(p) {
@@ -274,7 +276,7 @@
       '<div class="stat"><span>Last ' + DATA.recentDays + ' days</span><b class="num">' + V.recent + ' videos</b></div>' +
       '<div class="stat"><span>In total</span><b class="num">' + shown(p).length + ' videos</b></div></div>' +
       indexBlock(p) +
-      '<p class="foot">Each point is the total views on the videos posted that week. Drag along the chart to see each week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>' +
+      '<p class="foot">Each point is the total views on the videos posted that week. Drag along the chart to see each week. "Visitors only" leaves out posts by the place itself, Dubai tourism accounts, other businesses, magazines and news pages, campaign posts, and posts marked #ad, sponsored, gifted or paid partnership. Counts are from Oriane on ' + day(DATA.builtAt) + '.</p>' +
       '<div class="ctabar"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'Is it still worth it?' : 'See the videos') + '</button></div>';
     chart(p, V);
     indexChart(p);
@@ -756,7 +758,7 @@
     var s = p.stats.split || {}, all = p.stats.views || 1;
     return { views: 0, real: (s.visitor || 0) / all, recent: false };
   }
-  // Hype share: the part of the views on posts by the place itself, brands, ads and promos.
+  // Hype share: the part of the views on posts by the place itself, brands, media, ads and promos.
   function band(h) { return h >= 0.65 ? 'over' : h >= 0.35 ? 'bal' : 'low'; }
   var BAND = { over: ['Overhyped', '#C2461A'], bal: ['Balanced', '#C9962B'], low: ['Low hype', '#1F7A4D'] };
   function shaky(p) { var t = p.trust || {}; return (t.flags || []).indexOf('thin') >= 0; }
@@ -808,7 +810,7 @@
       }).join('') + '</div>' +
       '<div class="hb-key"><p>How to read it</p><div class="hb-scale">' + ['low', 'bal', 'over'].map(function (k, n) {
         return '<span><i class="' + k + '" style="--c:' + BAND[k][1] + ';--s:' + [18, 30, 44][n] + 'px"></i><b>' + BAND[k][0] + '</b><small>' + ['under 35%', '35 to 65%', 'over 65%'][n] + '</small></span>';
-      }).join('') + '</div><span class="hb-key-n">The number is the hype share: how much of the last ' + DATA.recentDays + ' days of views are on posts by the place itself, brands, ads and promos, not regular visitors. Bubble size is drawn to that number. ? = too few visitors to be sure.</span></div>' +
+      }).join('') + '</div><span class="hb-key-n">The number is the hype share: how much of the last ' + DATA.recentDays + ' days of views are on posts by the place itself, brands, media, ads and promos, not regular visitors. Bubble size is drawn to that number. ? = too few visitors to be sure.</span></div>' +
       '<button class="hb-list" data-nav="feed">See them as a feed</button></div>' + nav('home');
     centerCat();
     var q = document.getElementById('hbq');
@@ -843,7 +845,7 @@
       '<div class="pop-stage" style="--c:' + c + ';--core:' + core.toFixed(3) + '">' +
       '<span class="pop-shell"></span><span class="pop-core"><b>' + esc(p.verdict ? p.call : 'No verdict yet') + '</b></span><span class="pop-air">' + bubbles + '</span></div>' +
       '<div class="pop-read">' + gauge(1 - b.real, shaky(p)) +
-      '<p class="pop-score"><b class="num">' + Math.round((1 - b.real) * 100) + '% hype.</b> That share of ' + (b.recent ? 'the last ' + DATA.recentDays + ' days’' : 'all') + ' views is on posts by the place itself, brands, ads and promos. <span>' + BAND[band(1 - b.real)][0] + (shaky(p) ? ', but shaky' : '') + '.</span></p>' +
+      '<p class="pop-score"><b class="num">' + Math.round((1 - b.real) * 100) + '% hype.</b> That share of ' + (b.recent ? 'the last ' + DATA.recentDays + ' days’' : 'all') + ' views is on posts by the place itself, brands, media, ads and promos. <span>' + BAND[band(1 - b.real)][0] + (shaky(p) ? ', but shaky' : '') + '.</span></p>' +
       (p.verdict ? '<p class="pop-sum">' + esc(p.summary) + '</p>' : '') +
       (notes.length ? '<ul class="pop-notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
       '<div class="pop-go"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'See the videos behind it' : 'See the videos') + '</button>' +
@@ -963,7 +965,7 @@
       document.getElementById('rpm').textContent = monthName(m.k);
       var S = document.getElementById('rps'); S.textContent = m.stage[0]; S.style.setProperty('--c', COL[k]);
       document.getElementById('rpl').innerHTML = m.n
-        ? '<b class="num">' + fmt(m.views) + '</b> views on ' + m.n + ' video' + (m.n === 1 ? '' : 's') + (m.hype ? ' · <b class="num">' + Math.round(100 * m.hype / m.views) + '%</b> on posts by the place, brands, ads or promos' : ' · all from regular visitors')
+        ? '<b class="num">' + fmt(m.views) + '</b> views on ' + m.n + ' video' + (m.n === 1 ? '' : 's') + (m.hype ? ' · <b class="num">' + Math.round(100 * m.hype / m.views) + '%</b> on posts by the place, brands, media, ads or promos' : ' · all from regular visitors')
         : 'No videos from this month in what we pulled.';
       document.getElementById('rpt').innerHTML = m.top
         ? '<button class="rp-vid" data-video="' + m.top.id + '"><span class="thumb" style="background-image:url(' + m.top.thumb + ')"></span><span><b>@' + esc(m.top.handle) + '</b><small>' + PLAT[m.top.platform] + ' · ' + fmt(m.top.views) + ' views · ' + day(m.top.date) + '</small><em>Most viewed that month</em></span></button>'

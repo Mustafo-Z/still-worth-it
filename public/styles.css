@@ -80,6 +80,7 @@ h2{font-family:var(--head);font-size:19px;font-weight:700;letter-spacing:-.01em;
 .src{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.03em;vertical-align:middle;white-space:nowrap;text-transform:uppercase}
 .src.venue,.src.tourism{background:var(--info-soft);color:var(--info)}
 .src.brand{background:#ECE6F7;color:#6A4BB0}
+.src.media{background:#DCEFF0;color:#0B7A84}
 .src.paid,.src.campaign{background:var(--warn-soft);color:var(--warn)}
 .src.promo{background:var(--bad-soft);color:var(--bad)}
 .src.crowd{background:var(--ink);color:#fff}
@@ -147,7 +148,7 @@ h2{font-family:var(--head);font-size:19px;font-weight:700;letter-spacing:-.01em;
 .who .stack{display:flex;gap:2px;height:12px}
 .stack span,.legend i{display:block}
 .who .stack span{border-radius:4px;transform-origin:left;animation:grow .6s .1s cubic-bezier(.4,0,.2,1) backwards}
-.w-visitor{background:var(--good)}.w-promo{background:var(--bad)}.w-paid{background:var(--hl)}.w-brand{background:#9C8CC9}.w-venue{background:#8FB2D1}
+.w-visitor{background:var(--good)}.w-promo{background:var(--bad)}.w-paid{background:var(--hl)}.w-brand{background:#9C8CC9}.w-media{background:#5FA9B0}.w-venue{background:#8FB2D1}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--ink2)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px}
