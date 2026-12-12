@@ -934,11 +934,23 @@
   });
   window.addEventListener('popstate', render);
 
+  // The cloud splash stays for at least SPLASH ms, then lifts off once the data is in. Tap to skip.
+  var splash = document.getElementById('splash'), SPLASH = 2200, opened = Date.now();
+  function hideSplash() {
+    if (!splash || splash.classList.contains('out')) return;
+    splash.classList.add('out');
+    setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 700);
+  }
+  if (splash) {
+    if (document.documentElement.classList.contains('nosplash')) splash.parentNode.removeChild(splash), splash = null;
+    else splash.addEventListener('click', hideSplash);
+  }
   fetch('data.json').then(function (r) { return r.json(); }).then(function (d) {
     DATA = d; render();
+    if (splash) setTimeout(hideSplash, Math.max(0, SPLASH - (Date.now() - opened)));
     // Crowd flags need server.py; on a plain static host this fails quietly and the buttons stay hidden.
     fetch('/api/flags').then(function (r) { if (!r.ok) throw r; return r.json(); })
       .then(function (f) { FLAGS = f; if (sheet.hidden) render(); }).catch(function () {});
   })
-    .catch(function () { app.innerHTML = '<p class="empty"><b>Could not load the video data</b></p>'; });
+    .catch(function () { hideSplash(); app.innerHTML = '<p class="empty"><b>Could not load the video data</b></p>'; });
 })();
