@@ -198,7 +198,7 @@ h1{letter-spacing:-.03em}
 @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 
 /* crowd flags */
-.flags{margin-top:20px;padding-top:16px;border-top:1px solid var(--g200)}
+.flags{margin-top:12px;padding:12px;border-radius:12px;background:var(--g50)}
 .flags .fh{margin:0 0 8px;font-size:14px;font-weight:500}
 .fbtns{display:flex;flex-wrap:wrap;gap:8px}
 .fbtns button{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--g200);font-size:13px;font-weight:500}

@@ -361,11 +361,12 @@
       (v.followers != null ? '<br><span class="meta num">' + fmt(v.followers) + ' followers</span>' : '') + '</div>' +
       '<button class="x" data-close aria-label="Close">×</button></div>' +
       (v.source ? '<p class="srcnote">' + srcBadge(v) + ' ' + SRC[v.source].sheet + (v.paidWord ? (v.source === 'paid' || v.source === 'promo' ? ' (“' + esc(v.paidWord) + '”)' : ': ' + esc(v.paidWord)) : '') + '</p>' : '') +
+      flagBox(v) +
       (v.caption ? '<p class="cap">' + esc(v.caption) + '</p>' : '') +
       '<a class="cta" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open on ' + PLAT[v.platform] + '</a>' +
       (v.also || []).map(function (a) {
         return '<a class="alt" href="' + esc(a.url) + '" target="_blank" rel="noopener">Also posted on ' + PLAT[a.platform] + ' · ' + fmt(a.views) + ' views</a>';
-      }).join('') + flagBox(v) + '</div>';
+      }).join('') + '</div>';
     sheet.hidden = false;
   }
   function closeSheet() { sheet.hidden = true; sheet.innerHTML = ''; }
