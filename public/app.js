@@ -746,48 +746,53 @@
     var s = p.stats.split || {}, all = p.stats.views || 1;
     return { views: 0, real: (s.visitor || 0) / all, recent: false };
   }
-  function realWord(x) { return x >= 0.7 ? 'Real deal' : x >= 0.4 ? 'Mixed' : 'Mostly hype'; }
+  // Hype share: the part of the views on posts by the place itself, brands, ads and promos.
+  function band(h) { return h >= 0.65 ? 'over' : h >= 0.35 ? 'bal' : 'low'; }
+  var BAND = { over: ['Overhyped', '#C2461A'], bal: ['Balanced', '#C9962B'], low: ['Low hype', '#1F7A4D'] };
   function shaky(p) { var t = p.trust || {}; return (t.flags || []).indexOf('thin') >= 0; }
 
   // Greedy circle packing: biggest first, each next one as high up as it fits.
   function pack(items, W) {
     var gap = 10, placed = [];
     items.forEach(function (it, i) {
-      var R = it.r + 18, half = Math.max(it.r, 58); // room for the name under the bubble
+      var R = it.r + 26, half = Math.max(it.r, 58); // room for the name under the bubble
       if (!i) { it.x = W / 2; it.y = R; placed.push(it); return; }
       var best = null;
       placed.forEach(function (o) {
         for (var a = 0; a < 360; a += 10) {
-          var d = o.r + 18 + R + gap, x = o.x + d * Math.cos(a * Math.PI / 180), y = o.y + d * Math.sin(a * Math.PI / 180);
+          var d = o.r + 26 + R + gap, x = o.x + d * Math.cos(a * Math.PI / 180), y = o.y + d * Math.sin(a * Math.PI / 180);
           if (x - half < 0 || x + half > W || y - R < 0) continue;
-          var ok = placed.every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + 18 + R + gap; });
+          var ok = placed.every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + 26 + R + gap; });
           if (ok && (!best || y < best.y - 0.5 || (Math.abs(y - best.y) < 0.5 && Math.abs(x - W / 2) < Math.abs(best.x - W / 2)))) best = { x: x, y: y };
         }
       });
       it.x = best ? best.x : W / 2; it.y = best ? best.y : R; placed.push(it);
     });
-    return Math.max.apply(null, placed.map(function (o) { return o.y + o.r + 30; }));
+    return Math.max.apply(null, placed.map(function (o) { return o.y + o.r + 44; }));
   }
 
   function renderBubbles() {
     var W = Math.min(app.clientWidth || 358, 448) - 32;
     var list = DATA.places.map(function (p) { return { p: p, b: buzz(p) }; });
     var max = Math.max.apply(null, list.map(function (x) { return x.b.views; })) || 1;
-    list.forEach(function (x) { x.r = 30 + (W * 0.26 - 30) * Math.pow(x.b.views / max, 0.4); });
+    // Area is to scale with the hype share; 24px floor so the number stays readable.
+    list.forEach(function (x) { x.h = 1 - x.b.real; x.r = Math.max(24, W * 0.24 * Math.sqrt(x.h)); });
     list.sort(function (a, b) { return b.r - a.r; });
     var H = pack(list, W);
     app.innerHTML = '<div class="hype">' +
-      '<header class="hb-head"><h1 class="ptitle">Hype bubbles</h1><p class="reason">Each bubble is a viral Dubai spot, sized by the buzz in the last ' + DATA.recentDays + ' days. Tap one to let the hype out.</p></header>' +
+      '<header class="hb-head"><h1 class="ptitle">Hype bubbles</h1><p class="reason">The bigger the bubble, the more of a place’s views are hype, not visitors. The biggest are about to pop. Tap one to let the hype out.</p></header>' +
       '<label class="hb-search"><input id="hbq" type="search" placeholder="Find a place" autocomplete="off" aria-label="Find a place"></label>' +
       '<div class="hb-field" style="height:' + H + 'px">' + list.map(function (x, i) {
-        var p = x.p, core = Math.max(0.18, Math.sqrt(x.b.real)), c = HUE[p.verdict ? p.label : 'None'] || HUE.None;
-        return '<button class="hb' + (shaky(p) ? ' thin' : '') + '" data-pop="' + p.slug + '" data-name="' + esc((p.name + ' ' + p.kind).toLowerCase()) + '" aria-label="' + esc(p.name) + ', ' + Math.round(x.b.real * 100) + '% real visitors"' +
-          ' style="--r:' + x.r.toFixed(1) + 'px;--c:' + c + ';--core:' + core.toFixed(3) + ';left:' + (x.x - x.r).toFixed(1) + 'px;top:' + (x.y - x.r - 12).toFixed(1) + 'px;animation-delay:-' + (i * 0.7).toFixed(1) + 's">' +
-          '<span class="hb-shell"></span><span class="hb-core"></span>' +
-          '<span class="hb-pct num">' + Math.round(x.b.real * 100) + '%' + (shaky(p) ? '?' : '') + '</span>' +
-          '<span class="hb-name">' + esc(p.name) + '</span></button>';
+        var p = x.p, k = band(x.h), pct = Math.round(x.h * 100);
+        return '<button class="hb ' + k + (shaky(p) ? ' thin' : '') + '" data-pop="' + p.slug + '" data-name="' + esc((p.name + ' ' + p.kind).toLowerCase()) + '" aria-label="' + esc(p.name) + ', ' + pct + '% hype, ' + BAND[k][0] + '"' +
+          ' style="--r:' + x.r.toFixed(1) + 'px;--c:' + BAND[k][1] + ';left:' + (x.x - x.r).toFixed(1) + 'px;top:' + (x.y - x.r - 12).toFixed(1) + 'px;animation-delay:-' + (i * 0.7).toFixed(1) + 's">' +
+          '<span class="hb-shell"></span>' +
+          '<span class="hb-pct num">' + pct + '%' + (shaky(p) ? '?' : '') + '</span>' +
+          '<span class="hb-name">' + esc(p.name) + '<em>' + BAND[k][0] + '</em></span></button>';
       }).join('') + '</div>' +
-      '<div class="hb-key"><span><i class="k-core"></i>Real visitors</span><span><i class="k-shell"></i>Ads, brands and promos</span><span class="hb-key-n">% = real share · ? = too few visitors to be sure</span></div>' +
+      '<div class="hb-key"><p>How to read it</p><div class="hb-scale">' + ['low', 'bal', 'over'].map(function (k, n) {
+        return '<span><i class="' + k + '" style="--c:' + BAND[k][1] + ';--s:' + [18, 30, 44][n] + 'px"></i><b>' + BAND[k][0] + '</b><small>' + ['under 35%', '35 to 65%', 'over 65%'][n] + '</small></span>';
+      }).join('') + '</div><span class="hb-key-n">The number is the hype share: how much of the last ' + DATA.recentDays + ' days of views are on posts by the place itself, brands, ads and promos, not regular visitors. Bubble size is drawn to that number. ? = too few visitors to be sure.</span></div>' +
       '<button class="hb-list" data-list>Show as a list</button></div>' + nav('bubbles');
     var q = document.getElementById('hbq');
     q.addEventListener('input', function () {
@@ -803,13 +808,13 @@
     function pt(f, r) { var a = Math.PI * (1 - f); return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy - r * Math.sin(a)).toFixed(1); }
     function arc(f0, f1, col) { return '<path d="M' + pt(f0, R) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(f1, R) + '" stroke="' + col + '" stroke-width="16" fill="none" stroke-linecap="butt"/>'; }
     return '<div class="hb-gauge' + (wobble ? ' wobble' : '') + '" style="--deg:' + (x * 180 - 90).toFixed(1) + 'deg">' +
-      '<svg viewBox="0 0 280 150" aria-hidden="true">' + arc(0, 0.398, '#F1B9A4') + arc(0.402, 0.698, '#F3C98B') + arc(0.702, 1, '#9CCFB0') +
+      '<svg viewBox="0 0 280 150" aria-hidden="true">' + arc(0, 0.348, '#9CCFB0') + arc(0.352, 0.648, '#F3C98B') + arc(0.652, 1, '#F1B9A4') +
       '<g class="needle"><line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R + 10) + '" stroke="#17382F" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#17382F"/></g></svg>' +
-      '<div class="hb-gl"><span>Mostly hype</span><span>Real deal</span></div></div>';
+      '<div class="hb-gl"><span>Low hype</span><span>Balanced</span><span>Overhyped</span></div></div>';
   }
 
   function renderPop(p) {
-    var b = buzz(p), t = p.trust || {}, c = HUE[p.verdict ? p.label : 'None'] || HUE.None, core = Math.max(0.18, Math.sqrt(b.real));
+    var b = buzz(p), t = p.trust || {}, c = BAND[band(1 - b.real)][1], core = Math.max(0.18, Math.sqrt(b.real));
     var notes = [];
     if (shaky(p)) notes.push('Only ' + t.voices + ' regular visitor' + (t.voices === 1 ? '' : 's') + ' posted lately, so the needle can’t settle.');
     if (t.oneVoice) notes.push('@' + t.oneVoice.handle + ' posted ' + t.oneVoice.videos + ' of the ' + t.oneVoice.of + ' recent videos.');
@@ -820,8 +825,8 @@
       '<h1 class="pop-name">' + esc(p.name) + '</h1><p class="pop-kind">' + esc(p.kind) + '</p>' +
       '<div class="pop-stage" style="--c:' + c + ';--core:' + core.toFixed(3) + '">' +
       '<span class="pop-shell"></span><span class="pop-core"><b>' + esc(p.verdict ? p.call : 'No verdict yet') + '</b></span><span class="pop-air">' + bubbles + '</span></div>' +
-      '<div class="pop-read">' + gauge(b.real, shaky(p)) +
-      '<p class="pop-score"><b class="num">' + Math.round(b.real * 100) + '%</b> of ' + (b.recent ? 'the last ' + DATA.recentDays + ' days’' : 'all') + ' views are on posts by regular visitors. <span>' + realWord(b.real) + (shaky(p) ? ', but shaky' : '') + '.</span></p>' +
+      '<div class="pop-read">' + gauge(1 - b.real, shaky(p)) +
+      '<p class="pop-score"><b class="num">' + Math.round((1 - b.real) * 100) + '% hype.</b> That share of ' + (b.recent ? 'the last ' + DATA.recentDays + ' days’' : 'all') + ' views is on posts by the place itself, brands, ads and promos. <span>' + BAND[band(1 - b.real)][0] + (shaky(p) ? ', but shaky' : '') + '.</span></p>' +
       (p.verdict ? '<p class="pop-sum">' + esc(p.summary) + '</p>' : '') +
       (notes.length ? '<ul class="pop-notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
       '<div class="pop-go"><button class="cta" data-verdict="' + p.slug + '">' + (p.verdict ? 'See the videos behind it' : 'See the videos') + '</button>' +
